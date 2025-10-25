@@ -7,6 +7,7 @@ Production-Grade Scraping Orchestrator
 - Progress tracking
 """
 import os
+import re
 import sqlite3
 import json
 import time
@@ -399,6 +400,7 @@ class ScrapingOrchestrator:
         """
         Navigate into a category page and extract all nested product URLs.
         Extracts from links AND from product tables at the bottom.
+        Handles pagination WITHIN tables.
 
         Args:
             page: Playwright page object
@@ -419,8 +421,8 @@ class ScrapingOrchestrator:
             urls_dict = self._extract_product_urls(html_content)
             all_products.update(urls_dict['products'])
 
-            # Extract products from tables (important - many products are in tables!)
-            table_products = self._extract_products_from_tables(html_content)
+            # Extract products from tables WITH PAGINATION
+            table_products = self._extract_all_table_products_with_pagination(page)
             all_products.update(table_products)
 
             return list(all_products)
@@ -430,7 +432,10 @@ class ScrapingOrchestrator:
             return []
 
     def _extract_products_from_tables(self, html):
-        """Extract product links from tables (often at bottom of category pages)."""
+        """
+        Extract product links from tables (often at bottom of category pages).
+        Enhanced to be more aggressive in capturing product variants.
+        """
         soup = BeautifulSoup(html, 'html.parser')
         product_urls = set()
 
@@ -442,14 +447,120 @@ class ScrapingOrchestrator:
             links = table.find_all('a', href=True)
             for link in links:
                 href = link['href']
-                # Check if it's a product link
-                if any(ind in href.lower() for ind in ['/product/', '/p/', '/item/', '-p-']):
-                    if not any(skip in href.lower() for skip in ['/product-list', '/products/', '/category']):
-                        url = self._make_absolute_url(href)
-                        if url and url.startswith('http'):
-                            product_urls.add(url)
+                href_lower = href.lower()
+
+                # Skip obvious non-product links
+                skip_patterns = [
+                    '/product-list', '/products/', '/category', '/categories',
+                    '/search', '/filter', '/compare', 'javascript:', '#',
+                    '/blog', '/news', '/about', '/contact', '/support',
+                    '/login', '/register', '/account', '/cart', '/checkout'
+                ]
+                if any(skip in href_lower for skip in skip_patterns):
+                    continue
+
+                # Positive patterns - be VERY inclusive for product links
+                # Include model numbers, part numbers, product codes
+                is_product = (
+                    # Standard product URL patterns
+                    any(ind in href_lower for ind in ['/product/', '/p/', '/item/', '-p-']) or
+                    # Contains model/part number patterns (alphanumeric with dashes/underscores)
+                    bool(re.search(r'/[A-Z0-9]+-[A-Z0-9]+', href, re.I)) or
+                    bool(re.search(r'/[A-Z]{2,}\d+', href, re.I)) or
+                    # Link text looks like a model number
+                    bool(re.match(r'^[A-Z]{2,}\d+[A-Z0-9]*$', link.get_text().strip(), re.I))
+                )
+
+                if is_product:
+                    url = self._make_absolute_url(href)
+                    if url and url.startswith('http'):
+                        product_urls.add(url)
 
         return list(product_urls)
+
+    def _extract_all_table_products_with_pagination(self, page):
+        """
+        Extract ALL products from tables, handling pagination WITHIN tables.
+
+        Args:
+            page: Playwright page object (already on the category page)
+
+        Returns:
+            List of all product URLs from all table pages
+        """
+        all_products = set()
+        table_page_num = 1
+        max_table_pages = 20  # Safety limit
+
+        print(f"      → Extracting from table (with pagination)...")
+
+        while table_page_num <= max_table_pages:
+            # Extract products from current table page
+            html_content = page.content()
+            current_products = self._extract_products_from_tables(html_content)
+
+            if current_products:
+                new_count = len([p for p in current_products if p not in all_products])
+                all_products.update(current_products)
+                print(f"        Page {table_page_num}: +{new_count} products (total: {len(all_products)})")
+            else:
+                print(f"        Page {table_page_num}: No products found")
+
+            # Try to find and click "next" button for table pagination
+            # Common pagination selectors for tables (multi-language support)
+            next_clicked = False
+            pagination_selectors = [
+                # Danish (Parker's site often defaults to Danish locale)
+                'button:has-text("Næste")',
+                'a:has-text("Næste")',
+                # English
+                'button:has-text("Next")',
+                'a:has-text("Next")',
+                # Symbols (universal)
+                'button:has-text("›")',
+                'a:has-text("›")',
+                'button:has-text(">")',
+                'a:has-text(">")',
+                # ARIA labels (English and Danish)
+                'button[aria-label*="next" i]',
+                'button[aria-label*="næste" i]',
+                'a[aria-label*="Next" i]',
+                '.pagination-next',
+                '.next-page',
+                # Table-specific pagination
+                'table button:has-text("Næste")',
+                'table button:has-text("Next")',
+                'table a:has-text("Næste")',
+                'table a:has-text("Next")',
+                # Material UI / common frameworks
+                'button[aria-label="Go to next page"]',
+                'button[title*="next" i]',
+            ]
+
+            for selector in pagination_selectors:
+                try:
+                    next_button = page.locator(selector).first
+                    if next_button.is_visible(timeout=1000):
+                        # Check if button is enabled (not disabled)
+                        is_disabled = next_button.get_attribute('disabled')
+                        is_aria_disabled = next_button.get_attribute('aria-disabled')
+
+                        if not is_disabled and is_aria_disabled != 'true':
+                            print(f"        → Clicking table 'Next' button...")
+                            next_button.click()
+                            time.sleep(2)  # Wait for table to update
+                            next_clicked = True
+                            break
+                except Exception:
+                    continue
+
+            if not next_clicked:
+                print(f"        → No more table pages (checked {table_page_num} pages)")
+                break
+
+            table_page_num += 1
+
+        return list(all_products)
 
     def _goto_next_page(self, page):
         """Navigate to next page."""
