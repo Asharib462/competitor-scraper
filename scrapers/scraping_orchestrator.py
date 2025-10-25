@@ -679,8 +679,9 @@ class ScrapingOrchestrator:
             # Extract and save product tables (important for product data!)
             table_count = self._extract_product_tables(html_content, product_id)
 
-            # Download PDFs (using captured HTML)
-            pdf_count = self._download_pdfs(html_content, product_id)
+            # Download PDFs (passing page object for clicking and downloading with cookies)
+            base_url = '/'.join(url.split('/')[:3])
+            pdf_count = self._download_pdfs(page, base_url, product_id)
 
             # Save JSON data (using captured HTML)
             json_saved = self._save_json_data(html_content, product_id)
@@ -708,26 +709,126 @@ class ScrapingOrchestrator:
             browser.close()
             playwright.stop()
 
-    def _download_pdfs(self, html, product_id):
-        """Download all PDFs."""
-        import re
-        soup = BeautifulSoup(html, 'html.parser')
-        pdf_links = soup.find_all('a', href=re.compile(r'\.pdf', re.I))
-        count = 0
+    def _download_pdfs(self, page, base_url, product_id):
+        """
+        Download all PDFs, prioritizing the "Relaterede dokumenter" (Related Documents) section.
+        Supports both Danish and English versions of the section.
 
-        for i, link in enumerate(pdf_links[:5], 1):  # Limit 5 PDFs per product
+        Args:
+            page: Playwright page object (needed to click and expand sections)
+            base_url: Base URL for resolving relative links
+            product_id: Product identifier for filename
+        """
+        import re
+        from urllib.parse import urljoin
+
+        count = 0
+        downloaded_urls = set()
+
+        # Section headings in multiple languages
+        section_headings = [
+            'Relaterede dokumenter',  # Danish
+            'Related documents',       # English
+            'Relaterede Dokumenter',   # Danish (capitalized)
+            'Related Documents',       # English (capitalized)
+        ]
+
+        # Step 1: Try to click on "Relaterede dokumenter" / "Related documents" section
+        section_clicked = False
+        try:
+            # Scroll down to make sure the section is visible
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            time.sleep(2)
+
+            # Try to click the section to expand it
+            for heading_text in section_headings:
+                try:
+                    element = page.get_by_text(heading_text, exact=False).first
+                    if element.is_visible(timeout=3000):
+                        element.scroll_into_view_if_needed()
+                        time.sleep(1)
+                        element.click(force=True)
+                        time.sleep(5)  # Wait for content to load
+                        section_clicked = True
+                        break
+                except:
+                    continue
+        except:
+            pass
+
+        # Step 2: Extract HTML and find PDFs
+        html = page.content()
+        soup = BeautifulSoup(html, 'html.parser')
+
+        # Find the expanded section
+        related_docs_section = None
+        if section_clicked:
+            for heading_text in section_headings:
+                for tag in ['h1', 'h2', 'h3', 'h4', 'h5', 'div', 'span']:
+                    headings = soup.find_all(tag)
+                    for heading in headings:
+                        if heading_text.lower() in heading.get_text().lower():
+                            related_docs_section = heading.find_parent(['div', 'section', 'article'])
+
+                            # Try to expand search area if no PDFs found
+                            if related_docs_section:
+                                test_links = related_docs_section.find_all('a', href=re.compile(r'\.pdf', re.I))
+                                if len(test_links) == 0:
+                                    bigger_parent = related_docs_section.find_parent(['div', 'section', 'article'])
+                                    if bigger_parent:
+                                        test_links_bigger = bigger_parent.find_all('a', href=re.compile(r'\.pdf', re.I))
+                                        if len(test_links_bigger) > 0:
+                                            related_docs_section = bigger_parent
+
+                            if related_docs_section:
+                                break
+                    if related_docs_section:
+                        break
+                if related_docs_section:
+                    break
+
+        # Step 3: Download PDFs from the related documents section (if found)
+        pdf_links_to_download = []
+
+        if related_docs_section:
+            pdf_links_to_download = related_docs_section.find_all('a', href=re.compile(r'\.pdf', re.I))
+
+        # Fallback: download any PDFs on the page if we didn't find the section
+        if len(pdf_links_to_download) == 0:
+            pdf_links_to_download = soup.find_all('a', href=re.compile(r'\.pdf', re.I))[:10]
+
+        # Download the PDFs
+        for link in pdf_links_to_download:
             href = link.get('href')
             if href:
-                pdf_url = self._make_absolute_url(href)
-                if pdf_url:
+                pdf_url = urljoin(base_url, href) if not href.startswith('http') else href
+                if pdf_url and pdf_url not in downloaded_urls:
+                    # Extract original filename from URL to preserve it
+                    filename = pdf_url.split('/')[-1]
+
                     try:
-                        response = requests.get(pdf_url, timeout=30)
+                        # Get cookies from browser session
+                        cookies = page.context.cookies()
+                        session = requests.Session()
+                        for cookie in cookies:
+                            session.cookies.set(cookie['name'], cookie['value'])
+
+                        # Download with requests using browser cookies
+                        headers = {
+                            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+                            'Referer': base_url
+                        }
+                        response = session.get(pdf_url, headers=headers, timeout=30)
+
                         if response.status_code == 200:
-                            pdf_path = self.session_dir / "pdf" / f"{product_id}_{i}.pdf"
+                            # Save with product_id prefix to organize files
+                            pdf_path = self.session_dir / "pdf" / f"{product_id}_{filename}"
                             pdf_path.write_bytes(response.content)
+                            downloaded_urls.add(pdf_url)
                             count += 1
                     except:
                         pass
+
         return count
 
     def _save_json_data(self, html, product_id):
