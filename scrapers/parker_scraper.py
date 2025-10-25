@@ -14,10 +14,10 @@ class ParkerScraper(BaseScraper):
     def search_product(self, product_name):
         """Search for products on Parker's site."""
         print(f"Navigating to {self.BASE_URL}...")
-        self.page.goto(self.BASE_URL, wait_until="networkidle", timeout=30000)
+        self.page.goto(self.BASE_URL, wait_until="load", timeout=60000)
 
-        # Wait a bit for page to fully load
-        time.sleep(2)
+        # Wait for page to fully load and JavaScript to initialize
+        time.sleep(3)
 
         # Try to find search box - common selectors
         search_selectors = [
@@ -45,6 +45,13 @@ class ParkerScraper(BaseScraper):
             print(self.page.content()[:500])  # Print first 500 chars to debug
             return []
 
+        # Click search box first to activate it
+        try:
+            search_box.click()
+            time.sleep(1)
+        except:
+            pass
+
         # Enter search term
         search_box.fill(product_name)
         time.sleep(1)
@@ -68,8 +75,8 @@ class ParkerScraper(BaseScraper):
                     continue
 
         # Wait for search results to load
-        time.sleep(3)
-        self.page.wait_for_load_state("networkidle")
+        time.sleep(5)  # Give it more time for results to appear
+        # Don't wait for networkidle - modern SPAs often keep connections open
 
         # Extract product URLs from search results
         product_urls = self._extract_product_urls_from_results()
@@ -117,8 +124,8 @@ class ParkerScraper(BaseScraper):
 
     def extract_product_data(self, product_url):
         """Extract all data from a Parker product page."""
-        self.page.goto(product_url, wait_until="networkidle", timeout=30000)
-        time.sleep(2)
+        self.page.goto(product_url, wait_until="load", timeout=60000)
+        time.sleep(3)
 
         # Initialize product data dictionary
         product = {

@@ -57,8 +57,12 @@ Thumbs.db
 # Scraped data
 data/
 exports/
+harvested_data/
 *.csv
-*.json
+*_results.json
+smart_scraper_results.json
+parker_test_results.json
+ai_agent_results.json
 
 # Cache
 .cache/

@@ -1,0 +1,58 @@
+{
+  "specifications": {
+    "operating_temperature": {
+      "aliases": ["operating temperature", "working temperature", "temp range", "temperature range", "driftstemperatur", "betriebstemperatur"]
+    },
+    "ambient_temperature": {
+      "aliases": ["ambient temperature", "ambient temp", "omgivelsestemperatur", "umgebungstemperatur"]
+    },
+    "media_temperature": {
+      "aliases": ["media temperature", "fluid temperature", "medium temp", "medietemperatur"]
+    },
+    "voltage": {
+      "aliases": ["voltage", "volt", "V", "VAC", "VDC", "spannung"]
+    },
+    "frequency": {
+      "aliases": ["frequency", "Hz", "frekvens"]
+    },
+    "power": {
+      "aliases": ["power", "watts", "W", "power consumption"]
+    },
+    "pressure_rating": {
+      "aliases": ["pressure", "max pressure", "working pressure", "MWP", "MAWP", "bar", "psi"]
+    },
+    "media": {
+      "aliases": ["media", "fluid", "refrigerant", "medium"]
+    },
+    "connection_type": {
+      "aliases": ["connection", "thread", "fitting", "NPT", "BSP", "SAE"]
+    },
+    "port_size": {
+      "aliases": ["port size", "orifice", "DN", "diameter"]
+    },
+    "material": {
+      "aliases": ["material", "body material", "housing material"]
+    },
+    "seal_material": {
+      "aliases": ["seal", "gasket", "o-ring"]
+    },
+    "flow_coefficient": {
+      "aliases": ["Cv", "Kv", "flow coefficient"]
+    },
+    "dimensions": {
+      "aliases": ["dimensions", "size", "length", "width", "height"]
+    },
+    "weight": {
+      "aliases": ["weight", "mass"]
+    },
+    "certifications": {
+      "aliases": ["certifications", "approvals", "CE", "UL", "ATEX"]
+    },
+    "coil_type": {
+      "aliases": ["coil", "coil type", "solenoid coil"]
+    },
+    "ip_rating": {
+      "aliases": ["IP", "IP rating", "protection class"]
+    }
+  }
+}

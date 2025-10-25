@@ -1,0 +1,32 @@
+{
+  "competitors": [
+    {
+      "name": "parker",
+      "display_name": "Parker",
+      "url": "https://www.parker.com",
+      "scraper_class": "ParkerScraper"
+    },
+    {
+      "name": "sporlan",
+      "display_name": "Sporlan",
+      "url": "https://www.parker.com/us/en/divisions/sporlan-division.html",
+      "scraper_class": "SporlanScraper"
+    },
+    {
+      "name": "sanhua",
+      "display_name": "Sanhua Europe",
+      "url": "https://www.sanhuaeurope.com/en",
+      "scraper_class": "SanhuaScraper"
+    },
+    {
+      "name": "copeland",
+      "display_name": "Copeland Alco Controls",
+      "url": "https://www.copeland.com/en-gb/brands/alco-controls",
+      "scraper_class": "CopelandScraper"
+    }
+  ],
+  "translation": {
+    "enabled": true,
+    "note": "If non-English data is detected, we can use Google Translate API or similar service"
+  }
+}

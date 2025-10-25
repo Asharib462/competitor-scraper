@@ -1,23 +1,17 @@
-# Web scraping
-requests==2.31.0
-beautifulsoup4==4.12.3
-lxml==5.1.0
+# AI agent
+anthropic
 
-# Browser automation (for JavaScript-heavy sites)
-playwright==1.41.0
+# Browser automation (essential for bypassing anti-bot measures)
+playwright
 
-# Data processing
-pandas==2.2.0
+# Web scraping (for fallback HTML parsing)
+requests
+beautifulsoup4
 
-# CLI
-click==8.1.7
+# PDF parsing
+PyPDF2
 
-# Database
-# sqlite3 is built into Python
+# CLI (will add later when building CLI interface)
+# click
 
-# Logging
-colorlog==6.8.2
-
-# Utilities
-python-dotenv==1.0.1
-tqdm==4.66.1  # Progress bars
+# Database - sqlite3 is built into Python

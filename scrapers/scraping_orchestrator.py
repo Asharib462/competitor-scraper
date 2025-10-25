@@ -1,0 +1,761 @@
+"""
+Production-Grade Scraping Orchestrator
+- Complete coverage: Scrapes EVERYTHING (thousands of products)
+- Job queue with persistent state (SQLite)
+- Parallel processing for speed
+- Resume capability (crash-resistant)
+- Progress tracking
+"""
+import os
+import sqlite3
+import json
+import time
+import hashlib
+from pathlib import Path
+from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from playwright.sync_api import sync_playwright
+from bs4 import BeautifulSoup
+import requests
+
+
+class ScrapingOrchestrator:
+    """
+    Orchestrates complete data scraping with job tracking and parallel processing.
+    """
+
+    def __init__(self, output_dir="harvested_data", max_workers=3):
+        """
+        Initialize orchestrator.
+
+        Args:
+            output_dir: Base directory for all scraped data
+            max_workers: Number of parallel workers (default: 3, be polite!)
+        """
+        self.output_dir = Path(output_dir)
+        self.max_workers = max_workers
+        self.max_products = None  # Limit number of products (None = unlimited)
+        self.session_dir = None
+        self.db_path = None
+        self.conn = None
+        self.base_url = None
+
+    def create_session(self, competitor_name, product_name):
+        """Create new scraping session with job database."""
+
+        # Find next version number
+        version_num = self._get_next_version()
+        version_dir = self.output_dir / f"v{version_num}"
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        session_name = f"{competitor_name}_{product_name.replace(' ', '_')}_{timestamp}"
+
+        self.session_dir = version_dir / session_name
+        (self.session_dir / "html").mkdir(parents=True, exist_ok=True)
+        (self.session_dir / "pdf").mkdir(parents=True, exist_ok=True)
+        (self.session_dir / "json").mkdir(parents=True, exist_ok=True)
+        (self.session_dir / "screenshots").mkdir(parents=True, exist_ok=True)
+
+        # Create job tracking database
+        self.db_path = self.session_dir / "jobs.db"
+        self._init_database()
+
+        print(f"📦 Version: v{version_num}")
+        print(f"📁 Session: {self.session_dir}")
+        print(f"🗄️  Job database: {self.db_path}")
+
+    def _get_next_version(self):
+        """Get the next version number by checking existing version folders."""
+        if not self.output_dir.exists():
+            return 1
+
+        existing_versions = []
+        for item in self.output_dir.iterdir():
+            if item.is_dir() and item.name.startswith('v'):
+                try:
+                    version_num = int(item.name[1:])
+                    existing_versions.append(version_num)
+                except ValueError:
+                    continue
+
+        return max(existing_versions) + 1 if existing_versions else 1
+
+    def _init_database(self):
+        """Initialize SQLite database for job tracking."""
+        self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        cursor = self.conn.cursor()
+
+        # Table for search pages to scrape
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS search_pages (
+                page_num INTEGER PRIMARY KEY,
+                status TEXT DEFAULT 'pending',
+                products_found INTEGER DEFAULT 0,
+                scraped_at TEXT,
+                error TEXT
+            )
+        ''')
+
+        # Table for product URLs to download
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS products (
+                url TEXT PRIMARY KEY,
+                status TEXT DEFAULT 'pending',
+                html_saved BOOLEAN DEFAULT 0,
+                pdf_count INTEGER DEFAULT 0,
+                json_saved BOOLEAN DEFAULT 0,
+                screenshot_saved BOOLEAN DEFAULT 0,
+                scraped_at TEXT,
+                error TEXT
+            )
+        ''')
+
+        # Metadata table
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS metadata (
+                key TEXT PRIMARY KEY,
+                value TEXT
+            )
+        ''')
+
+        self.conn.commit()
+
+    def save_metadata(self, key, value):
+        """Save metadata to database."""
+        cursor = self.conn.cursor()
+        cursor.execute(
+            'INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)',
+            (key, json.dumps(value))
+        )
+        self.conn.commit()
+
+    def get_metadata(self, key):
+        """Get metadata from database."""
+        cursor = self.conn.cursor()
+        cursor.execute('SELECT value FROM metadata WHERE key = ?', (key,))
+        row = cursor.fetchone()
+        return json.loads(row[0]) if row else None
+
+    def add_search_page(self, page_num):
+        """Add a search page to the queue."""
+        cursor = self.conn.cursor()
+        cursor.execute(
+            'INSERT OR IGNORE INTO search_pages (page_num, status) VALUES (?, ?)',
+            (page_num, 'pending')
+        )
+        self.conn.commit()
+
+    def add_product_url(self, url):
+        """Add a product URL to the queue."""
+        cursor = self.conn.cursor()
+        cursor.execute(
+            'INSERT OR IGNORE INTO products (url, status) VALUES (?, ?)',
+            (url, 'pending')
+        )
+        self.conn.commit()
+
+    def update_page_status(self, page_num, status, products_found=0, error=None):
+        """Update search page status."""
+        cursor = self.conn.cursor()
+        cursor.execute('''
+            UPDATE search_pages
+            SET status = ?, products_found = ?, scraped_at = ?, error = ?
+            WHERE page_num = ?
+        ''', (status, products_found, datetime.now().isoformat(), error, page_num))
+        self.conn.commit()
+
+    def update_product_status(self, url, status, **kwargs):
+        """Update product status."""
+        cursor = self.conn.cursor()
+
+        update_parts = ['status = ?', 'scraped_at = ?']
+        values = [status, datetime.now().isoformat()]
+
+        for key, value in kwargs.items():
+            update_parts.append(f'{key} = ?')
+            values.append(value)
+
+        values.append(url)
+
+        query = f'UPDATE products SET {", ".join(update_parts)} WHERE url = ?'
+        cursor.execute(query, values)
+        self.conn.commit()
+
+    def get_stats(self):
+        """Get current scraping statistics."""
+        cursor = self.conn.cursor()
+
+        # Search pages stats
+        cursor.execute('SELECT status, COUNT(*) FROM search_pages GROUP BY status')
+        pages_stats = dict(cursor.fetchall())
+
+        # Products stats
+        cursor.execute('SELECT status, COUNT(*) FROM products GROUP BY status')
+        products_stats = dict(cursor.fetchall())
+
+        # Total products found
+        cursor.execute('SELECT COUNT(*) FROM products')
+        total_products = cursor.fetchone()[0]
+
+        return {
+            'pages': pages_stats,
+            'products': products_stats,
+            'total_products': total_products
+        }
+
+    def print_stats(self):
+        """Print current statistics."""
+        stats = self.get_stats()
+        print(f"\n📊 PROGRESS:")
+        print(f"  Search Pages: {stats['pages']}")
+        print(f"  Products: {stats['products']}")
+        print(f"  Total Products Found: {stats['total_products']}")
+
+    def discover_all_products(self, start_url, product_name):
+        """
+        Phase 1: Discover ALL product URLs from ALL pages.
+        """
+        print(f"\n{'='*70}")
+        print("PHASE 1: DISCOVERING ALL PRODUCTS")
+        print(f"{'='*70}\n")
+
+        self.save_metadata('competitor_url', start_url)
+        self.save_metadata('product_search', product_name)
+        self.base_url = '/'.join(start_url.split('/')[:3])
+
+        # Open browser (simple approach that works)
+        playwright = sync_playwright().start()
+        browser = playwright.chromium.launch(headless=False)
+        page = browser.new_page()
+        page.set_viewport_size({"width": 1280, "height": 720})
+        page.set_extra_http_headers({
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+        })
+
+        try:
+            # Navigate and search
+            print(f"🌐 Navigating to {start_url}...")
+            page.goto(start_url, wait_until="load", timeout=60000)
+            time.sleep(3)
+
+            # Switch to English (if language selector exists)
+            print(f"🌍 Switching to English language...")
+            self._switch_to_english(page)
+
+            # Search
+            print(f"🔍 Searching for '{product_name}'...")
+            if not self._search(page, product_name):
+                print("✗ Search failed")
+                return
+
+            # Discover all pages
+            page_num = 1
+            while True:
+                print(f"\n📄 Page {page_num}:")
+
+                # Add page to queue
+                self.add_search_page(page_num)
+
+                # Save page HTML
+                html_path = self.session_dir / "html" / f"search_page_{page_num}.html"
+                html_path.write_text(page.content(), encoding='utf-8')
+
+                # Extract URLs (categories and products)
+                urls = self._extract_product_urls(page.content())
+                categories = urls['categories']
+                products = urls['products']
+
+                print(f"  → Found {len(categories)} categories, {len(products)} direct products")
+
+                # Add direct products
+                for url in products:
+                    self.add_product_url(url)
+
+                total_nested = 0
+                # Drill down into each category to find nested products
+                for cat_url in categories:
+                    print(f"    ↳ Drilling into category: {cat_url.split('/')[-1][:40]}...")
+                    nested_products = self._drill_into_category(page, cat_url)
+                    total_nested += len(nested_products)
+                    for url in nested_products:
+                        self.add_product_url(url)
+
+                if total_nested:
+                    print(f"  → Extracted {total_nested} nested products from categories")
+
+                # Update page status
+                total_found = len(products) + total_nested
+                self.update_page_status(page_num, 'completed', total_found)
+
+                # Try next page
+                if not self._goto_next_page(page):
+                    print("  → No more pages")
+                    break
+
+                page_num += 1
+                time.sleep(2)
+
+            self.print_stats()
+
+        finally:
+            page.close()
+            browser.close()
+            playwright.stop()
+
+    def _search(self, page, product_name):
+        """Execute search (using proven working method)."""
+        selectors = [
+            'input[type="search"]',
+            'input[placeholder*="search" i]',
+            'input[name="q"]',
+            'input[name="search"]',
+            'input[id*="search" i]',
+            '#search',
+            '[aria-label*="search" i]',
+        ]
+
+        for selector in selectors:
+            try:
+                search_box = page.wait_for_selector(selector, timeout=2000)
+                if search_box:
+                    print(f"  → Found search box: {selector}")
+                    search_box.click()
+                    time.sleep(0.5)
+                    search_box.fill(product_name)
+                    time.sleep(1)
+                    search_box.press("Enter")
+                    time.sleep(5)
+                    print("  ✓ Search executed")
+                    return True
+            except:
+                continue
+
+        print("  ✗ Could not find search box")
+        return False
+
+    def _switch_to_english(self, page):
+        """Switch page language to English if language selector exists."""
+        try:
+            # Common language selectors
+            lang_selectors = [
+                'a[href*="/en/"]',  # English language link
+                'a[href*="lang=en"]',
+                'button[aria-label*="English" i]',
+                'a:has-text("English")',
+                'a:has-text("EN")',
+                '[data-lang="en"]',
+                'select#language option[value*="en"]',
+            ]
+
+            for selector in lang_selectors:
+                try:
+                    lang_button = page.wait_for_selector(selector, timeout=2000)
+                    if lang_button:
+                        print(f"  → Found language selector: {selector}")
+                        lang_button.click()
+                        time.sleep(3)  # Wait for language change
+                        print("  ✓ Switched to English")
+                        return True
+                except:
+                    continue
+
+            print("  → No language selector found (may already be in English)")
+            return False
+
+        except Exception as e:
+            print(f"  → Language switch not available")
+            return False
+
+    def _extract_product_urls(self, html):
+        """
+        Extract product URLs from HTML.
+        Returns both category pages AND individual products.
+        """
+        soup = BeautifulSoup(html, 'html.parser')
+        urls = {'categories': set(), 'products': set()}
+
+        links = soup.find_all('a', href=True)
+        for link in links:
+            href = link['href']
+
+            # Category pages (like /product-list/, /products/, etc.)
+            if any(ind in href.lower() for ind in ['/product-list', '/products/', '/category']):
+                url = self._make_absolute_url(href)
+                if url and url.startswith('http'):
+                    urls['categories'].add(url)
+
+            # Individual product pages
+            elif any(ind in href.lower() for ind in ['/product/', '/p/', '/item/']):
+                url = self._make_absolute_url(href)
+                if url and url.startswith('http'):
+                    urls['products'].add(url)
+
+        return {
+            'categories': list(urls['categories']),
+            'products': list(urls['products'])
+        }
+
+    def _drill_into_category(self, page, category_url):
+        """
+        Navigate into a category page and extract all nested product URLs.
+        Extracts from links AND from product tables at the bottom.
+
+        Args:
+            page: Playwright page object
+            category_url: URL of the category page
+
+        Returns:
+            List of product URLs found in the category
+        """
+        try:
+            # Navigate to category (shorter wait for category pages)
+            page.goto(category_url, wait_until="load", timeout=30000)
+            time.sleep(2)  # Reduced from 5 to 2 seconds
+
+            html_content = page.content()
+            all_products = set()
+
+            # Extract products from regular links
+            urls_dict = self._extract_product_urls(html_content)
+            all_products.update(urls_dict['products'])
+
+            # Extract products from tables (important - many products are in tables!)
+            table_products = self._extract_products_from_tables(html_content)
+            all_products.update(table_products)
+
+            return list(all_products)
+
+        except Exception as e:
+            print(f"      ✗ Error drilling into category: {str(e)[:50]}")
+            return []
+
+    def _extract_products_from_tables(self, html):
+        """Extract product links from tables (often at bottom of category pages)."""
+        soup = BeautifulSoup(html, 'html.parser')
+        product_urls = set()
+
+        # Find all tables
+        tables = soup.find_all('table')
+
+        for table in tables:
+            # Find all links in the table
+            links = table.find_all('a', href=True)
+            for link in links:
+                href = link['href']
+                # Check if it's a product link
+                if any(ind in href.lower() for ind in ['/product/', '/p/', '/item/', '-p-']):
+                    if not any(skip in href.lower() for skip in ['/product-list', '/products/', '/category']):
+                        url = self._make_absolute_url(href)
+                        if url and url.startswith('http'):
+                            product_urls.add(url)
+
+        return list(product_urls)
+
+    def _goto_next_page(self, page):
+        """Navigate to next page."""
+        selectors = [
+            'a[rel="next"]',
+            'a[aria-label*="Next" i]',
+            'a:has-text("Next")',
+            'a:has-text("›")',
+        ]
+
+        for selector in selectors:
+            try:
+                next_btn = page.wait_for_selector(selector, timeout=2000)
+                if next_btn:
+                    classes = next_btn.get_attribute('class') or ''
+                    if 'disabled' not in classes.lower():
+                        next_btn.click()
+                        time.sleep(4)
+                        return True
+            except:
+                continue
+        return False
+
+    def _make_absolute_url(self, url):
+        """Convert to absolute URL."""
+        if not url:
+            return None
+        if url.startswith('http'):
+            return url
+        if url.startswith('//'):
+            return 'https:' + url
+        if url.startswith('/'):
+            return self.base_url + url
+        return None
+
+    def download_all_products(self):
+        """
+        Phase 2: Download ALL products in parallel.
+        """
+        print(f"\n{'='*70}")
+        print("PHASE 2: DOWNLOADING ALL PRODUCTS")
+        print(f"{'='*70}\n")
+
+        # Get all pending products (with optional limit)
+        cursor = self.conn.cursor()
+        if self.max_products:
+            cursor.execute("SELECT url FROM products WHERE status = 'pending' LIMIT ?", (self.max_products,))
+        else:
+            cursor.execute("SELECT url FROM products WHERE status = 'pending'")
+        pending_urls = [row[0] for row in cursor.fetchall()]
+
+        if not pending_urls:
+            print("✓ No pending products - all done!")
+            return
+
+        print(f"📦 {len(pending_urls)} products to download")
+        if self.max_products:
+            print(f"⚠️  Limited to {self.max_products} products (for testing)")
+        print(f"🔧 Using {self.max_workers} parallel workers\n")
+
+        # Download in parallel
+        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
+            futures = {
+                executor.submit(self._download_product, url): url
+                for url in pending_urls
+            }
+
+            completed = 0
+            for future in as_completed(futures):
+                url = futures[future]
+                completed += 1
+
+                try:
+                    future.result()
+                    print(f"[{completed}/{len(pending_urls)}] ✓")
+                except Exception as e:
+                    print(f"[{completed}/{len(pending_urls)}] ✗ Error: {str(e)[:50]}")
+
+                # Print progress every 10 items
+                if completed % 10 == 0:
+                    self.print_stats()
+
+        self.print_stats()
+
+    def _download_product(self, url):
+        """Download single product (runs in worker thread)."""
+        # Each worker gets its own browser instance (simple approach)
+        playwright = sync_playwright().start()
+        browser = playwright.chromium.launch(headless=False)
+        page = browser.new_page()
+        page.set_viewport_size({"width": 1280, "height": 720})
+        page.set_extra_http_headers({
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+        })
+
+        try:
+            # Update status to in_progress
+            self.update_product_status(url, 'in_progress')
+
+            # Navigate and wait for page to fully load
+            page.goto(url, wait_until="networkidle", timeout=60000)
+            time.sleep(10)  # Wait 10 seconds for dynamic content (balanced speed/reliability)
+
+            # Generate filename
+            url_hash = hashlib.md5(url.encode()).hexdigest()[:8]
+            product_id = self._url_to_filename(url) + "_" + url_hash
+
+            # Capture HTML content ONCE (before any other operations)
+            html_content = page.content()
+
+            # Save HTML
+            html_path = self.session_dir / "html" / f"{product_id}.html"
+            html_path.write_text(html_content, encoding='utf-8')
+            html_saved = True
+
+            # Extract and save product tables (important for product data!)
+            table_count = self._extract_product_tables(html_content, product_id)
+
+            # Download PDFs (using captured HTML)
+            pdf_count = self._download_pdfs(html_content, product_id)
+
+            # Save JSON data (using captured HTML)
+            json_saved = self._save_json_data(html_content, product_id)
+
+            # Screenshot
+            screenshot_path = self.session_dir / "screenshots" / f"{product_id}.png"
+            page.screenshot(path=str(screenshot_path))
+            screenshot_saved = True
+
+            # Update status
+            self.update_product_status(
+                url, 'completed',
+                html_saved=html_saved,
+                pdf_count=pdf_count,
+                json_saved=json_saved,
+                screenshot_saved=screenshot_saved
+            )
+
+        except Exception as e:
+            self.update_product_status(url, 'failed', error=str(e))
+            raise
+
+        finally:
+            page.close()
+            browser.close()
+            playwright.stop()
+
+    def _download_pdfs(self, html, product_id):
+        """Download all PDFs."""
+        import re
+        soup = BeautifulSoup(html, 'html.parser')
+        pdf_links = soup.find_all('a', href=re.compile(r'\.pdf', re.I))
+        count = 0
+
+        for i, link in enumerate(pdf_links[:5], 1):  # Limit 5 PDFs per product
+            href = link.get('href')
+            if href:
+                pdf_url = self._make_absolute_url(href)
+                if pdf_url:
+                    try:
+                        response = requests.get(pdf_url, timeout=30)
+                        if response.status_code == 200:
+                            pdf_path = self.session_dir / "pdf" / f"{product_id}_{i}.pdf"
+                            pdf_path.write_bytes(response.content)
+                            count += 1
+                    except:
+                        pass
+        return count
+
+    def _save_json_data(self, html, product_id):
+        """Save embedded JSON data."""
+        soup = BeautifulSoup(html, 'html.parser')
+        scripts = soup.find_all('script', type='application/json')
+
+        for i, script in enumerate(scripts, 1):
+            try:
+                json_data = json.loads(script.string)
+                json_path = self.session_dir / "json" / f"{product_id}_{i}.json"
+                json_path.write_text(json.dumps(json_data, indent=2), encoding='utf-8')
+                return True
+            except:
+                pass
+        return False
+
+    def _extract_product_tables(self, html, product_id):
+        """Extract all tables from product page (especially at bottom)."""
+        soup = BeautifulSoup(html, 'html.parser')
+        tables = soup.find_all('table')
+
+        if not tables:
+            return 0
+
+        # Create tables subdirectory if it doesn't exist
+        tables_dir = self.session_dir / "tables"
+        tables_dir.mkdir(exist_ok=True)
+
+        count = 0
+        all_tables_data = []
+
+        for i, table in enumerate(tables, 1):
+            try:
+                # Extract table data
+                table_data = {
+                    'table_number': i,
+                    'headers': [],
+                    'rows': []
+                }
+
+                # Extract headers
+                headers = table.find_all('th')
+                if headers:
+                    table_data['headers'] = [h.get_text(strip=True) for h in headers]
+
+                # Extract all rows
+                rows = table.find_all('tr')
+                for row in rows:
+                    cells = row.find_all(['td', 'th'])
+                    if cells:
+                        row_data = [cell.get_text(strip=True) for cell in cells]
+                        table_data['rows'].append(row_data)
+
+                # Only save if table has content
+                if table_data['rows']:
+                    all_tables_data.append(table_data)
+                    count += 1
+
+            except Exception as e:
+                # Skip problematic tables
+                continue
+
+        # Save all tables as single JSON file
+        if all_tables_data:
+            tables_path = tables_dir / f"{product_id}_tables.json"
+            tables_path.write_text(json.dumps(all_tables_data, indent=2), encoding='utf-8')
+
+        return count
+
+    def _url_to_filename(self, url):
+        """Convert URL to safe filename."""
+        parts = url.rstrip('/').split('/')
+        name = parts[-1] if parts else 'page'
+        import re
+        name = re.sub(r'[^\w\-]', '_', name)
+        return name[:50]
+
+    def save_summary(self):
+        """Save final summary report."""
+        stats = self.get_stats()
+        summary = {
+            'session_dir': str(self.session_dir),
+            'competitor_url': self.get_metadata('competitor_url'),
+            'product_search': self.get_metadata('product_search'),
+            'timestamp': datetime.now().isoformat(),
+            'statistics': stats
+        }
+
+        summary_path = self.session_dir / "summary.json"
+        summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
+        print(f"\n📋 Summary: {summary_path}")
+
+    def run_complete_harvest(self, competitor_url, competitor_name, product_name):
+        """
+        Run complete harvesting workflow:
+        1. Discover all products from all pages
+        2. Download all products in parallel
+        3. Generate summary
+        """
+        try:
+            # Setup
+            self.create_session(competitor_name, product_name)
+
+            # Phase 1: Discovery
+            self.discover_all_products(competitor_url, product_name)
+
+            # Phase 2: Download
+            self.download_all_products()
+
+            # Summary
+            self.save_summary()
+
+            print(f"\n{'='*70}")
+            print("✓ COMPLETE HARVEST FINISHED")
+            print(f"{'='*70}")
+            self.print_stats()
+            print(f"\n📁 All data saved to: {self.session_dir}")
+
+            return self.session_dir
+
+        finally:
+            if self.conn:
+                self.conn.close()
+
+    def resume(self, session_dir):
+        """Resume interrupted scraping session."""
+        self.session_dir = Path(session_dir)
+        self.db_path = self.session_dir / "jobs.db"
+
+        if not self.db_path.exists():
+            raise ValueError(f"No job database found in {session_dir}")
+
+        self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        self.base_url = self.get_metadata('competitor_url')
+
+        print(f"🔄 Resuming session: {session_dir}")
+        self.print_stats()
+
+        # Continue downloading
+        self.download_all_products()
+        self.save_summary()
