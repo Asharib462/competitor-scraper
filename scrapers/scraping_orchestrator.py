@@ -264,20 +264,48 @@ class ScrapingOrchestrator:
             search_html_path = self.session_dir / "html" / "search_results.html"
             search_html_path.write_text(page.content(), encoding='utf-8')
 
-            # Try to click on the first product link directly using Playwright
-            print(f"  → Looking for first clickable product link...")
-            clicked = False
+            # Collect all clickable product links from search results ONLY
+            print(f"  → Finding product links in search results...")
+            product_links_to_click = []
 
-            # Try multiple selectors to find product links
+            # Try to find search results container first, then extract links from within it
+            search_result_selectors = [
+                # Common search results container patterns
+                '.search-results',
+                '#search-results',
+                '[class*="search-result"]',
+                '[class*="product-list"]',
+                '[id*="search-result"]',
+                'main',  # Fallback to main content area
+            ]
+
+            search_container = None
+            for container_selector in search_result_selectors:
+                try:
+                    if page.locator(container_selector).count() > 0:
+                        search_container = container_selector
+                        print(f"      → Found search results container: {container_selector}")
+                        break
+                except:
+                    continue
+
+            # If we found a container, scope our link search to within it
+            if search_container:
+                base_selector = f"{search_container} "
+            else:
+                base_selector = ""
+                print(f"      → No specific container found, searching whole page")
+
+            # Try multiple selectors to find product links WITHIN search results
             selectors_to_try = [
                 # Category/product list links
-                'a[href*="/product-list"]',
-                'a[href*="/products/"]',
-                'a[href*="/category"]',
+                f'{base_selector}a[href*="/product-list"]',
+                f'{base_selector}a[href*="/products/"]',
+                f'{base_selector}a[href*="/category"]',
                 # Direct product links
-                'a[href*="/product/"]',
-                'a[href*="/p/"]',
-                'a[href*="/item/"]',
+                f'{base_selector}a[href*="/product/"]',
+                f'{base_selector}a[href*="/p/"]',
+                f'{base_selector}a[href*="/item/"]',
             ]
 
             for selector in selectors_to_try:
@@ -287,41 +315,63 @@ class ScrapingOrchestrator:
                     for link in links:
                         if link.is_visible(timeout=1000):
                             href = link.get_attribute('href')
-                            # Skip navigation links
+                            # Skip navigation/header/footer links
                             skip_patterns = [
                                 '/search', '/filter', '/compare',
                                 '/where-to-buy', '/countries', '/divisions',
-                                '/careers', '/sustainability', '/investors'
+                                '/careers', '/sustainability', '/investors',
+                                '/home', '/about', '/contact'
                             ]
                             if href and not any(skip in href.lower() for skip in skip_patterns):
-                                print(f"  → Clicking on link: {href}")
-                                link.click()
-                                time.sleep(3)  # Wait for navigation
-                                clicked = True
-                                break
-                    if clicked:
-                        break
+                                if href not in product_links_to_click:
+                                    product_links_to_click.append(href)
                 except Exception as e:
                     continue
 
-            if not clicked:
-                print(f"  ✗ Could not find clickable product link")
+            if not product_links_to_click:
+                print(f"  ✗ Could not find any clickable product links")
                 self.add_search_page(1)
-                self.update_page_status(1, 'failed', 0, error="No clickable product link found")
+                self.update_page_status(1, 'failed', 0, error="No clickable product links found")
                 return
 
-            # Extract products from tables on this page (with pagination)
-            print(f"  → Extracting products from tables on product page...")
+            print(f"  ✓ Found {len(product_links_to_click)} product links to explore")
+
+            # Click through each product link and extract products
             all_products = set()
+            for idx, product_link in enumerate(product_links_to_click, 1):
+                print(f"\n  [{idx}/{len(product_links_to_click)}] Clicking on: {product_link}")
 
-            # Extract from regular links
-            page_html = page.content()
-            urls_dict = self._extract_product_urls(page_html)
-            all_products.update(urls_dict['products'])
+                try:
+                    # Click on the link by finding it again on the page
+                    page.click(f'a[href="{product_link}"]')
+                    time.sleep(3)  # Wait for navigation
 
-            # Extract from tables WITH PAGINATION
-            table_products = self._extract_all_table_products_with_pagination(page)
-            all_products.update(table_products)
+                    # Extract products from tables on this page (with pagination)
+                    print(f"      → Extracting products from tables...")
+
+                    # Extract from regular links
+                    page_html = page.content()
+                    urls_dict = self._extract_product_urls(page_html)
+                    all_products.update(urls_dict['products'])
+
+                    # Extract from tables WITH PAGINATION
+                    table_products = self._extract_all_table_products_with_pagination(page)
+                    all_products.update(table_products)
+
+                    print(f"      ✓ Total products so far: {len(all_products)}")
+
+                    # Go back to search results
+                    page.go_back()
+                    time.sleep(2)  # Wait for page to load
+
+                except Exception as e:
+                    print(f"      ✗ Error extracting from this link: {str(e)[:50]}")
+                    # Try to go back anyway
+                    try:
+                        page.go_back()
+                        time.sleep(2)
+                    except:
+                        pass
 
             # Add all discovered products to queue
             for url in all_products:
@@ -329,7 +379,7 @@ class ScrapingOrchestrator:
 
             self.add_search_page(1)
             self.update_page_status(1, 'completed', len(all_products))
-            print(f"  ✓ Found {len(all_products)} products from tables")
+            print(f"\n  ✓ Total products found from all links: {len(all_products)}")
 
             self.print_stats()
 
