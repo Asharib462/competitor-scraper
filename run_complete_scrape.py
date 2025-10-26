@@ -43,8 +43,8 @@ def main():
     else:
         # New scraping session
         competitor_name = "Parker"
-        competitor_url = "https://ph.parker.com"
-        product_name = "G7 solenoid valves"
+        competitor_url = "https://www.parker.com/us/en/home.html"
+        product_name = "RV Refrigeration Solenoid Valve"
 
         print(f"Competitor: {competitor_name}")
         print(f"URL: {competitor_url}")
