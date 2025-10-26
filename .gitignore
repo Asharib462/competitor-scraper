@@ -64,6 +64,15 @@ smart_scraper_results.json
 parker_test_results.json
 ai_agent_results.json
 
+# Documents
+*.pdf
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.xltx
+*.xltm
+
 # Cache
 .cache/
 *.cache
