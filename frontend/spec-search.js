@@ -86,10 +86,10 @@ async function handleSearch(event) {
 function buildSearchParams(formData) {
     const params = {};
 
-    // Product ID / Model Number
-    const productId = formData.get('productId');
-    if (productId && productId.trim()) {
-        params.product_id = productId.trim();
+    // Model Number (competitor product model)
+    const modelNumber = formData.get('modelNumber');
+    if (modelNumber && modelNumber.trim()) {
+        params.model_number = modelNumber.trim();
     }
 
     // Competitor name

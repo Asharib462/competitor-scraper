@@ -434,7 +434,7 @@ async def autocomplete(
 
 @app.get("/api/v1/products/search-by-specs", response_model=SearchResponse, tags=["Search"])
 async def search_by_specifications(
-    product_id: Optional[str] = Query(None, description="Product ID / Model Number"),
+    model_number: Optional[str] = Query(None, description="Competitor model number (e.g., A3P1)"),
     competitor_name: Optional[str] = Query(None, description="Competitor or product name (optional)"),
     orifice_size_mm: Optional[float] = Query(None, description="Orifice size in mm"),
     supply_voltage_v: Optional[float] = Query(None, description="Supply voltage in volts"),
@@ -450,11 +450,11 @@ async def search_by_specifications(
     max_medium_temp_c: Optional[float] = Query(None, description="Maximum medium temperature in °C")
 ):
     """
-    Search for Danfoss products by specifications or product ID.
+    Search for Danfoss products by specifications or competitor model number.
 
     At least one parameter must be provided.
 
-    If product_id is provided, it will look up the competitor product and use its specs.
+    If model_number is provided, it will look up the competitor product and use its specs.
     Returns ALL Danfoss products that match, with dynamic result count based on match quality:
     - If best match >= 80%: returns all products >= 80%
     - Otherwise: returns products >= 30%
@@ -462,16 +462,42 @@ async def search_by_specifications(
     with get_db() as conn:
         cursor = conn.cursor()
 
-        # If product_id is provided, look up the product and use its specifications
-        if product_id:
+        # If model_number is provided, look up the product and use its specifications
+        if model_number:
+            # Try exact match first
             cursor.execute("""
                 SELECT * FROM products
-                WHERE model_number LIKE ?
+                WHERE model_number = ?
                 AND manufacturer_id != (SELECT id FROM manufacturers WHERE name = 'danfoss')
                 LIMIT 1
-            """, (f"%{product_id}%",))
+            """, (model_number,))
 
             competitor_product = cursor.fetchone()
+
+            # If no exact match or exact match has no useful specs, try partial match
+            if not competitor_product or not any([
+                dict(competitor_product).get('orifice_size_mm'),
+                dict(competitor_product).get('voltage_ac'),
+                dict(competitor_product).get('voltage_dc'),
+                dict(competitor_product).get('power_watts'),
+                dict(competitor_product).get('kv_value'),
+                dict(competitor_product).get('cv_value')
+            ]):
+                # Find best partial match with most specs
+                cursor.execute("""
+                    SELECT * FROM products
+                    WHERE model_number LIKE ?
+                    AND manufacturer_id != (SELECT id FROM manufacturers WHERE name = 'danfoss')
+                    ORDER BY
+                        CASE WHEN model_number = ? THEN 0 ELSE 1 END,
+                        (CASE WHEN orifice_size_mm IS NOT NULL THEN 1 ELSE 0 END +
+                         CASE WHEN voltage_ac IS NOT NULL OR voltage_dc IS NOT NULL THEN 1 ELSE 0 END +
+                         CASE WHEN power_watts IS NOT NULL THEN 1 ELSE 0 END +
+                         CASE WHEN kv_value IS NOT NULL OR cv_value IS NOT NULL THEN 1 ELSE 0 END) DESC
+                    LIMIT 1
+                """, (f"%{model_number}%", model_number))
+
+                competitor_product = cursor.fetchone()
 
             if competitor_product:
                 product_dict = dict(competitor_product)
@@ -512,7 +538,7 @@ async def search_by_specifications(
         if not has_params:
             raise HTTPException(
                 status_code=400,
-                detail="At least one specification parameter must be provided (or valid product_id)"
+                detail="At least one specification parameter must be provided (or valid model_number)"
             )
 
         # Convert units if needed
