@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Danfoss Solenoid Valve Selector</title>
+    <link rel="stylesheet" href="spec-search.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🔍 Danfoss Solenoid Valve Selector</h1>
+            <p class="subtitle">Find the most similar Danfoss valve by specifying a competitor or desired specifications.</p>
+        </header>
+
+        <!-- Search Form -->
+        <section class="search-section">
+            <form id="specForm" class="spec-form">
+                <!-- Row 1: Product ID / Competitor Name / Orifice -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productId">Product ID / Model Number</label>
+                        <input type="text" id="productId" name="productId"
+                               placeholder="e.g., A3P1, EV210A">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="competitorName">Competitor Name</label>
+                        <input type="text" id="competitorName" name="competitorName"
+                               placeholder="Optional">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="orificeSize">Orifice size [mm]</label>
+                        <div class="number-input">
+                            <button type="button" class="btn-minus" onclick="decrementValue('orificeSize')">−</button>
+                            <input type="number" id="orificeSize" name="orificeSize"
+                                   value="0.00" step="0.01" min="0">
+                            <button type="button" class="btn-plus" onclick="incrementValue('orificeSize')">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Supply Voltage / Frequency / Power -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="supplyVoltage">Supply Voltage [V]</label>
+                        <div class="number-input">
+                            <button type="button" class="btn-minus" onclick="decrementValue('supplyVoltage')">−</button>
+                            <input type="number" id="supplyVoltage" name="supplyVoltage"
+                                   value="0.00" step="1" min="0">
+                            <button type="button" class="btn-plus" onclick="incrementValue('supplyVoltage')">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="frequency">Frequency [Hz]</label>
+                        <div class="number-input">
+                            <button type="button" class="btn-minus" onclick="decrementValue('frequency')">−</button>
+                            <input type="number" id="frequency" name="frequency"
+                                   value="0.00" step="1" min="0">
+                            <button type="button" class="btn-plus" onclick="incrementValue('frequency')">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="powerConsumption">Power [W]</label>
+                        <div class="number-input">
+                            <button type="button" class="btn-minus" onclick="decrementValue('powerConsumption')">−</button>
+                            <input type="number" id="powerConsumption" name="powerConsumption"
+                                   value="0.00" step="1" min="0">
+                            <button type="button" class="btn-plus" onclick="incrementValue('powerConsumption')">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Flow Value / Flow Unit / Max Pressure -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="flowValue">Flow value</label>
+                        <div class="number-input">
+                            <button type="button" class="btn-minus" onclick="decrementValue('flowValue')">−</button>
+                            <input type="number" id="flowValue" name="flowValue"
+                                   value="0.00" step="0.01" min="0">
+                            <button type="button" class="btn-plus" onclick="incrementValue('flowValue')">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="flowUnit">Flow unit</label>
+                        <select id="flowUnit" name="flowUnit">
+                            <option value="Kv">Kv (m³/h)</option>
+                            <option value="Cv">Cv (gal/min)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maxPressure">Max. Working Pressure</label>
+                        <div class="number-input">
+                            <button type="button" class="btn-minus" onclick="decrementValue('maxPressure')">−</button>
+                            <input type="number" id="maxPressure" name="maxPressure"
+                                   value="0.00" step="1" min="0">
+                            <button type="button" class="btn-plus" onclick="incrementValue('maxPressure')">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 4: Min Temp / Max Temp / Units -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="minTemp">Min. Temperature [°C]</label>
+                        <div class="number-input">
+                            <button type="button" class="btn-minus" onclick="decrementValue('minTemp')">−</button>
+                            <input type="number" id="minTemp" name="minTemp"
+                                   value="0.00" step="1">
+                            <button type="button" class="btn-plus" onclick="incrementValue('minTemp')">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maxTemp">Max. Temperature [°C]</label>
+                        <div class="number-input">
+                            <button type="button" class="btn-minus" onclick="decrementValue('maxTemp')">−</button>
+                            <input type="number" id="maxTemp" name="maxTemp"
+                                   value="0.00" step="1">
+                            <button type="button" class="btn-plus" onclick="incrementValue('maxTemp')">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inletUnit">Inlet unit</label>
+                        <select id="inletUnit" name="inletUnit">
+                            <option value="mm">mm</option>
+                            <option value="in">inches</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 5: Pressure Unit -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pressureUnit">Pressure unit</label>
+                        <select id="pressureUnit" name="pressureUnit">
+                            <option value="bar">bar</option>
+                            <option value="psi">psi</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <!-- Empty spacer -->
+                    </div>
+
+                    <div class="form-group">
+                        <!-- Empty spacer -->
+                    </div>
+                </div>
+
+                <!-- Search Button -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-search">
+                        <span>🔍 Find Danfoss Match</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="results-section" style="display: none;">
+            <div class="results-header">
+                <h2>Matching Danfoss Products</h2>
+                <p id="resultsCount" class="results-count"></p>
+            </div>
+            <div id="resultsGrid" class="results-grid"></div>
+        </section>
+
+        <!-- Loading State -->
+        <section id="loadingState" class="loading-state" style="display: none;">
+            <div class="loader"></div>
+            <p>Searching for matches...</p>
+        </section>
+
+        <!-- Empty State -->
+        <section id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">🔍</div>
+            <h3>No matches found</h3>
+            <p id="emptyMessage">Try adjusting your specifications or reducing the number of criteria.</p>
+            <button onclick="resetSearch()" class="btn-secondary">Try Again</button>
+        </section>
+
+        <!-- Error State -->
+        <section id="errorState" class="error-state" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <h3>Something went wrong</h3>
+            <p id="errorMessage"></p>
+            <button onclick="resetSearch()" class="btn-secondary">Go Back</button>
+        </section>
+    </div>
+
+    <script src="spec-search.js"></script>
+</body>
+</html>
