@@ -249,52 +249,87 @@ class ScrapingOrchestrator:
                 print("✗ Search failed")
                 return
 
-            # Discover all pages
-            page_num = 1
-            while True:
-                print(f"\n📄 Page {page_num}:")
+            # Extract first product from search results
+            print(f"\n📦 Extracting first product from search results...")
+            print(f"  → Waiting for search results to load...")
+            time.sleep(8)  # Wait longer for search results to fully load
 
-                # Add page to queue
-                self.add_search_page(page_num)
+            # Scroll down to trigger lazy loading
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight / 2)")
+            time.sleep(2)
+            page.evaluate("window.scrollTo(0, 0)")
+            time.sleep(2)
 
-                # Save page HTML
-                html_path = self.session_dir / "html" / f"search_page_{page_num}.html"
-                html_path.write_text(page.content(), encoding='utf-8')
+            # Save search results HTML for debugging
+            search_html_path = self.session_dir / "html" / "search_results.html"
+            search_html_path.write_text(page.content(), encoding='utf-8')
 
-                # Extract URLs (categories and products)
-                urls = self._extract_product_urls(page.content())
-                categories = urls['categories']
-                products = urls['products']
+            # Try to click on the first product link directly using Playwright
+            print(f"  → Looking for first clickable product link...")
+            clicked = False
 
-                print(f"  → Found {len(categories)} categories, {len(products)} direct products")
+            # Try multiple selectors to find product links
+            selectors_to_try = [
+                # Category/product list links
+                'a[href*="/product-list"]',
+                'a[href*="/products/"]',
+                'a[href*="/category"]',
+                # Direct product links
+                'a[href*="/product/"]',
+                'a[href*="/p/"]',
+                'a[href*="/item/"]',
+            ]
 
-                # Add direct products
-                for url in products:
-                    self.add_product_url(url)
+            for selector in selectors_to_try:
+                try:
+                    # Find all matching links
+                    links = page.locator(selector).all()
+                    for link in links:
+                        if link.is_visible(timeout=1000):
+                            href = link.get_attribute('href')
+                            # Skip navigation links
+                            skip_patterns = [
+                                '/search', '/filter', '/compare',
+                                '/where-to-buy', '/countries', '/divisions',
+                                '/careers', '/sustainability', '/investors'
+                            ]
+                            if href and not any(skip in href.lower() for skip in skip_patterns):
+                                print(f"  → Clicking on link: {href}")
+                                link.click()
+                                time.sleep(3)  # Wait for navigation
+                                clicked = True
+                                break
+                    if clicked:
+                        break
+                except Exception as e:
+                    continue
 
-                total_nested = 0
-                # Drill down into each category to find nested products
-                for cat_url in categories:
-                    print(f"    ↳ Drilling into category: {cat_url.split('/')[-1][:40]}...")
-                    nested_products = self._drill_into_category(page, cat_url)
-                    total_nested += len(nested_products)
-                    for url in nested_products:
-                        self.add_product_url(url)
+            if not clicked:
+                print(f"  ✗ Could not find clickable product link")
+                self.add_search_page(1)
+                self.update_page_status(1, 'failed', 0, error="No clickable product link found")
+                return
 
-                if total_nested:
-                    print(f"  → Extracted {total_nested} nested products from categories")
+            # Extract products from tables on this page (with pagination)
+            print(f"  → Extracting products from tables on product page...")
+            all_products = set()
 
-                # Update page status
-                total_found = len(products) + total_nested
-                self.update_page_status(page_num, 'completed', total_found)
+            # Extract from regular links
+            page_html = page.content()
+            urls_dict = self._extract_product_urls(page_html)
+            all_products.update(urls_dict['products'])
 
-                # Try next page
-                if not self._goto_next_page(page):
-                    print("  → No more pages")
-                    break
+            # Extract from tables WITH PAGINATION
+            table_products = self._extract_all_table_products_with_pagination(page)
+            all_products.update(table_products)
 
-                page_num += 1
-                time.sleep(2)
+            # Add all discovered products to queue
+            for url in all_products:
+                self.add_product_url(url)
+
+            self.add_search_page(1)
+            self.update_page_status(1, 'completed', len(all_products))
+            print(f"  ✓ Found {len(all_products)} products from tables")
 
             self.print_stats()
 

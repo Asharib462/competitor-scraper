@@ -22,7 +22,7 @@ class GeminiProVisionExtractor:
         self.all_extracted_data = []
 
     def extract_from_page(self, page_image, page_num: int, total_pages: int, source_file: str):
-        """Extract all solenoid data from a single PDF page using Gemini Pro Vision."""
+        """Extract all solenoid data from a single PDF page using Gemini Pro Vision with retry logic."""
 
         print(f"  Processing page {page_num}/{total_pages}...", end='', flush=True)
 
@@ -110,41 +110,83 @@ EXTRACTION RULES:
 
 Return ONLY valid JSON array, no other text."""
 
-        try:
-            # Generate response with image
-            response = self.model.generate_content([prompt, page_image])
-            response_text = response.text.strip()
+        # Retry logic - try up to 3 times
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                # Generate response with image
+                response = self.model.generate_content([prompt, page_image])
+                response_text = response.text.strip()
 
-            # Parse JSON
-            import re
-            if response_text.startswith('['):
-                data = json.loads(response_text)
-            elif response_text.startswith('```json'):
-                # Remove markdown code block
-                json_text = response_text.replace('```json', '').replace('```', '').strip()
-                data = json.loads(json_text)
-            else:
-                json_match = re.search(r'\[.*\]', response_text, re.DOTALL)
-                if json_match:
-                    data = json.loads(json_match.group())
+                # Parse JSON with multiple fallback strategies
+                import re
+                data = None
+
+                if response_text.startswith('['):
+                    data = json.loads(response_text)
+                elif response_text.startswith('```json'):
+                    # Remove markdown code block
+                    json_text = response_text.replace('```json', '').replace('```', '').strip()
+                    data = json.loads(json_text)
                 else:
-                    print(" ⚠️ No JSON found")
+                    # Try to find JSON array in response
+                    json_match = re.search(r'\[.*\]', response_text, re.DOTALL)
+                    if json_match:
+                        data = json.loads(json_match.group())
+
+                if data:
+                    # Add source metadata
+                    for item in data:
+                        item['source_file'] = source_file
+                        item['source_page'] = page_num
+
+                    print(f" ✓ Extracted {len(data)} products")
+                    return data
+                else:
+                    if attempt < max_retries - 1:
+                        print(f" ⚠️ No JSON found, retrying ({attempt + 1}/{max_retries})...", end='', flush=True)
+                        import time
+                        time.sleep(2)
+                        continue
+                    else:
+                        print(" ✗ No JSON found after retries")
+                        return []
+
+            except json.JSONDecodeError as e:
+                if attempt < max_retries - 1:
+                    print(f" ⚠️ JSON Error, retrying ({attempt + 1}/{max_retries})...", end='', flush=True)
+                    import time
+                    time.sleep(2)
+                    continue
+                else:
+                    # Last attempt - try to extract partial data by fixing common JSON errors
+                    try:
+                        # Try to fix unterminated strings by truncating
+                        import re
+                        fixed_text = response_text[:response_text.rfind('}') + 1] + ']'
+                        data = json.loads(fixed_text)
+
+                        for item in data:
+                            item['source_file'] = source_file
+                            item['source_page'] = page_num
+
+                        print(f" ⚠️ Partial extraction: {len(data)} products (JSON was corrupted)")
+                        return data
+                    except:
+                        print(f" ✗ JSON Error: {e} (failed after {max_retries} retries)")
+                        return []
+
+            except Exception as e:
+                if attempt < max_retries - 1:
+                    print(f" ⚠️ Error, retrying ({attempt + 1}/{max_retries})...", end='', flush=True)
+                    import time
+                    time.sleep(3)  # Longer delay for API errors
+                    continue
+                else:
+                    print(f" ✗ Error: {e} (failed after {max_retries} retries)")
                     return []
 
-            # Add source metadata
-            for item in data:
-                item['source_file'] = source_file
-                item['source_page'] = page_num
-
-            print(f" ✓ Extracted {len(data)} products")
-            return data
-
-        except json.JSONDecodeError as e:
-            print(f" ✗ JSON Error: {e}")
-            return []
-        except Exception as e:
-            print(f" ✗ Error: {e}")
-            return []
+        return []
 
     def process_pdf(self, pdf_path: str):
         """Process entire PDF page by page."""
