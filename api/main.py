@@ -1,0 +1,504 @@
+#!/usr/bin/env python3
+"""
+Product Matching API
+
+FastAPI backend for finding Danfoss equivalents to competitor products.
+"""
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from typing import List, Optional
+import sqlite3
+import json
+import os
+from pathlib import Path
+from contextlib import contextmanager
+
+from api.models import (
+    SearchResponse,
+    AutocompleteResponse,
+    ProductDetailResponse,
+    ErrorResponse,
+    DanfossEquivalent,
+    Product,
+    KeySpec,
+    CompatibleCoil
+)
+
+app = FastAPI(
+    title="Product Matching API",
+    description="Find Danfoss equivalents to competitor HVAC products",
+    version="1.0.0"
+)
+
+# CORS configuration for frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Configure properly for production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Database path - resolve relative to project root
+PROJECT_ROOT = Path(__file__).parent.parent
+DB_PATH = str(PROJECT_ROOT / "database" / "products.db")
+
+@contextmanager
+def get_db():
+    """Database connection context manager"""
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+def get_manufacturer_id(cursor, manufacturer_name: str) -> Optional[int]:
+    """Get manufacturer ID by name"""
+    cursor.execute(
+        "SELECT id FROM manufacturers WHERE name = ? OR display_name = ?",
+        (manufacturer_name.lower(), manufacturer_name)
+    )
+    result = cursor.fetchone()
+    return result[0] if result else None
+
+
+def get_product_by_model(cursor, manufacturer_id: int, model_number: str) -> Optional[dict]:
+    """Get product by manufacturer and model number"""
+    cursor.execute("""
+        SELECT * FROM products
+        WHERE manufacturer_id = ? AND model_number = ?
+    """, (manufacturer_id, model_number))
+
+    result = cursor.fetchone()
+    if result:
+        return dict(result)
+    return None
+
+
+def get_refrigerants(cursor, product_id: int) -> List[str]:
+    """Get refrigerants for a product"""
+    cursor.execute("""
+        SELECT r.code
+        FROM refrigerants r
+        JOIN product_refrigerants pr ON r.id = pr.refrigerant_id
+        WHERE pr.product_id = ?
+    """, (product_id,))
+
+    return [row[0] for row in cursor.fetchall()]
+
+
+def get_matches(cursor, source_product_id: int, limit: int = 10) -> List[dict]:
+    """Get pre-computed matches for a product"""
+    cursor.execute("""
+        SELECT
+            pm.target_product_id,
+            pm.match_score,
+            pm.match_type,
+            pm.key_differences,
+            p.model_number,
+            p.product_name,
+            p.series,
+            p.inlet_connection_type,
+            p.inlet_size_in,
+            p.outlet_connection_type,
+            p.outlet_size_in,
+            p.max_working_pressure_psi,
+            p.max_diff_pressure_psi,
+            p.medium_temp_min_c,
+            p.medium_temp_max_c,
+            p.voltage_ac,
+            p.voltage_dc,
+            p.frequency_hz,
+            p.power_watts,
+            p.cv_value,
+            p.kv_value,
+            p.orifice_size_mm
+        FROM product_matches pm
+        JOIN products p ON pm.target_product_id = p.id
+        WHERE pm.source_product_id = ?
+        ORDER BY pm.match_score DESC
+        LIMIT ?
+    """, (source_product_id, limit))
+
+    matches = []
+    for row in cursor.fetchall():
+        match = dict(row)
+
+        # Parse key_differences JSON
+        if match['key_differences']:
+            try:
+                match['key_differences'] = json.loads(match['key_differences'])
+            except:
+                match['key_differences'] = []
+        else:
+            match['key_differences'] = []
+
+        # Get refrigerants for this Danfoss product
+        match['refrigerants'] = get_refrigerants(cursor, match['target_product_id'])
+
+        matches.append(match)
+
+    return matches
+
+
+def format_key_specs(product: dict, source_product: dict, differences: List[dict]) -> List[KeySpec]:
+    """Format key specifications with match status"""
+    specs = []
+
+    # Connection type
+    inlet_type = product.get('inlet_connection_type')
+    if inlet_type:
+        source_inlet = source_product.get('inlet_connection_type')
+        status = 'match' if inlet_type == source_inlet else 'different'
+        icon = '✅' if status == 'match' else '⚠️'
+
+        size_str = f"{product.get('inlet_size_in', 0):.3f}\"" if product.get('inlet_size_in') else 'N/A'
+        specs.append(KeySpec(
+            name="Connection",
+            value=f"{size_str} {inlet_type} inlet/outlet",
+            status=status,
+            icon=icon
+        ))
+
+    # Pressure
+    pressure = product.get('max_working_pressure_psi')
+    if pressure:
+        source_pressure = source_product.get('max_working_pressure_psi')
+        status = 'match'
+        if source_pressure:
+            diff_pct = abs(pressure - source_pressure) / source_pressure * 100
+            if diff_pct > 10:
+                status = 'different'
+
+        icon = '✅' if status == 'match' else '⚠️'
+        specs.append(KeySpec(
+            name="Max Pressure",
+            value=f"{pressure:.0f} PSI",
+            status=status,
+            icon=icon
+        ))
+
+    # Temperature range
+    temp_min = product.get('medium_temp_min_c')
+    temp_max = product.get('medium_temp_max_c')
+    if temp_min is not None and temp_max is not None:
+        specs.append(KeySpec(
+            name="Temperature",
+            value=f"{temp_min}°C to {temp_max}°C",
+            status='neutral',
+            icon='🌡️'
+        ))
+
+    # Voltage
+    voltage_ac = product.get('voltage_ac')
+    voltage_dc = product.get('voltage_dc')
+    if voltage_ac:
+        specs.append(KeySpec(
+            name="Voltage",
+            value=f"{voltage_ac:.0f}V AC",
+            status='neutral',
+            icon='⚡'
+        ))
+    elif voltage_dc:
+        specs.append(KeySpec(
+            name="Voltage",
+            value=f"{voltage_dc:.0f}V DC",
+            status='neutral',
+            icon='⚡'
+        ))
+
+    # Flow coefficient
+    cv = product.get('cv_value')
+    kv = product.get('kv_value')
+    if cv:
+        specs.append(KeySpec(
+            name="Flow (Cv)",
+            value=f"{cv:.2f}",
+            status='neutral',
+            icon='💧'
+        ))
+    elif kv:
+        specs.append(KeySpec(
+            name="Flow (Kv)",
+            value=f"{kv:.2f}",
+            status='neutral',
+            icon='💧'
+        ))
+
+    return specs
+
+
+def get_compatible_coils(cursor, valve_id: int) -> List[CompatibleCoil]:
+    """Get compatible coils for a valve"""
+    cursor.execute("""
+        SELECT
+            p.id,
+            p.model_number,
+            p.voltage_ac,
+            p.voltage_dc,
+            p.frequency_hz,
+            p.power_watts
+        FROM products p
+        JOIN valve_coil_compatibility vcc ON p.id = vcc.coil_id
+        WHERE vcc.valve_id = ?
+        ORDER BY p.model_number
+    """, (valve_id,))
+
+    coils = []
+    for row in cursor.fetchall():
+        voltage = f"{row['voltage_ac']:.0f}V AC" if row['voltage_ac'] else f"{row['voltage_dc']:.0f}V DC" if row['voltage_dc'] else "N/A"
+        power = f"{row['power_watts']:.0f}W" if row['power_watts'] else "N/A"
+
+        coils.append(CompatibleCoil(
+            model_number=row['model_number'],
+            voltage=voltage,
+            frequency=f"{row['frequency_hz']:.0f}Hz" if row['frequency_hz'] else "N/A",
+            power=power
+        ))
+
+    return coils
+
+
+@app.get("/", tags=["Health"])
+async def root():
+    """API health check"""
+    return {
+        "status": "ok",
+        "service": "Product Matching API",
+        "version": "1.0.0"
+    }
+
+
+@app.get("/api/v1/products/search", response_model=SearchResponse, tags=["Search"])
+async def search_products(
+    model_number: str = Query(..., description="Competitor product model number"),
+    manufacturer: str = Query(..., description="Competitor manufacturer name (e.g., 'sporlan', 'parker')"),
+    limit: int = Query(10, ge=1, le=50, description="Maximum number of results")
+):
+    """
+    Search for Danfoss equivalents to a competitor product.
+
+    Returns a list of matching Danfoss products with similarity scores.
+    """
+    with get_db() as conn:
+        cursor = conn.cursor()
+
+        # Get manufacturer ID
+        mfr_id = get_manufacturer_id(cursor, manufacturer)
+        if not mfr_id:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Manufacturer '{manufacturer}' not found"
+            )
+
+        # Get source product
+        source_product = get_product_by_model(cursor, mfr_id, model_number)
+        if not source_product:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Product '{model_number}' not found for manufacturer '{manufacturer}'"
+            )
+
+        # Get matches
+        matches = get_matches(cursor, source_product['id'], limit)
+
+        if not matches:
+            return SearchResponse(
+                query={
+                    "model_number": model_number,
+                    "manufacturer": manufacturer
+                },
+                total_results=0,
+                danfoss_equivalents=[]
+            )
+
+        # Format response
+        equivalents = []
+        for match in matches:
+            # Get compatible coils
+            compatible_coils = get_compatible_coils(cursor, match['target_product_id'])
+
+            # Format key specs
+            key_specs = format_key_specs(match, source_product, match['key_differences'])
+
+            # Create product object
+            product = Product(
+                id=match['target_product_id'],
+                model_number=match['model_number'],
+                product_name=match['product_name'],
+                series=match['series'],
+                manufacturer="Danfoss A/S",
+                inlet_connection_type=match['inlet_connection_type'],
+                inlet_size_in=match['inlet_size_in'],
+                outlet_connection_type=match['outlet_connection_type'],
+                outlet_size_in=match['outlet_size_in'],
+                max_working_pressure_psi=match['max_working_pressure_psi'],
+                max_diff_pressure_psi=match['max_diff_pressure_psi'],
+                medium_temp_min_c=match['medium_temp_min_c'],
+                medium_temp_max_c=match['medium_temp_max_c'],
+                voltage_ac=match['voltage_ac'],
+                voltage_dc=match['voltage_dc'],
+                frequency_hz=match['frequency_hz'],
+                power_watts=match['power_watts'],
+                cv_value=match['cv_value'],
+                kv_value=match['kv_value'],
+                orifice_size_mm=match['orifice_size_mm'],
+                refrigerants=match['refrigerants']
+            )
+
+            equivalent = DanfossEquivalent(
+                match_score=round(match['match_score'], 1),
+                match_type=match['match_type'],
+                product=product,
+                key_specs=key_specs,
+                compatible_coils=compatible_coils,
+                differences=match['key_differences']
+            )
+
+            equivalents.append(equivalent)
+
+        return SearchResponse(
+            query={
+                "model_number": model_number,
+                "manufacturer": manufacturer
+            },
+            total_results=len(equivalents),
+            danfoss_equivalents=equivalents
+        )
+
+
+@app.get("/api/v1/products/autocomplete", response_model=AutocompleteResponse, tags=["Search"])
+async def autocomplete(
+    q: str = Query(..., min_length=1, description="Search query"),
+    manufacturer: Optional[str] = Query(None, description="Filter by manufacturer"),
+    limit: int = Query(10, ge=1, le=50, description="Maximum number of suggestions")
+):
+    """
+    Autocomplete product model numbers.
+
+    Returns suggestions as the user types.
+    """
+    with get_db() as conn:
+        cursor = conn.cursor()
+
+        # Build query
+        if manufacturer:
+            mfr_id = get_manufacturer_id(cursor, manufacturer)
+            if not mfr_id:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Manufacturer '{manufacturer}' not found"
+                )
+
+            cursor.execute("""
+                SELECT DISTINCT
+                    p.model_number,
+                    m.display_name as manufacturer,
+                    p.product_name
+                FROM products p
+                JOIN manufacturers m ON p.manufacturer_id = m.id
+                WHERE p.manufacturer_id = ?
+                  AND p.model_number LIKE ?
+                ORDER BY p.model_number
+                LIMIT ?
+            """, (mfr_id, f"{q}%", limit))
+        else:
+            # Search across all competitor manufacturers (not Danfoss)
+            cursor.execute("""
+                SELECT DISTINCT
+                    p.model_number,
+                    m.display_name as manufacturer,
+                    p.product_name
+                FROM products p
+                JOIN manufacturers m ON p.manufacturer_id = m.id
+                WHERE m.is_primary = 0
+                  AND p.model_number LIKE ?
+                ORDER BY p.model_number
+                LIMIT ?
+            """, (f"{q}%", limit))
+
+        suggestions = [
+            {
+                "model_number": row[0],
+                "manufacturer": row[1],
+                "product_name": row[2]
+            }
+            for row in cursor.fetchall()
+        ]
+
+        return AutocompleteResponse(suggestions=suggestions)
+
+
+@app.get("/api/v1/products/{product_id}", response_model=ProductDetailResponse, tags=["Products"])
+async def get_product_details(product_id: int):
+    """
+    Get detailed information about a specific product.
+
+    Returns complete product specifications.
+    """
+    with get_db() as conn:
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT * FROM products WHERE id = ?", (product_id,))
+        result = cursor.fetchone()
+
+        if not result:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Product with ID {product_id} not found"
+            )
+
+        product_dict = dict(result)
+
+        # Get manufacturer name
+        cursor.execute(
+            "SELECT display_name FROM manufacturers WHERE id = ?",
+            (product_dict['manufacturer_id'],)
+        )
+        manufacturer = cursor.fetchone()[0]
+
+        # Get refrigerants
+        refrigerants = get_refrigerants(cursor, product_id)
+
+        # Get compatible coils if this is a valve
+        compatible_coils = []
+        if product_dict.get('product_type') == 'valve':
+            compatible_coils = get_compatible_coils(cursor, product_id)
+
+        # Create product object
+        product = Product(
+            id=product_dict['id'],
+            model_number=product_dict['model_number'],
+            product_name=product_dict['product_name'],
+            series=product_dict['series'],
+            manufacturer=manufacturer,
+            inlet_connection_type=product_dict['inlet_connection_type'],
+            inlet_size_in=product_dict['inlet_size_in'],
+            outlet_connection_type=product_dict['outlet_connection_type'],
+            outlet_size_in=product_dict['outlet_size_in'],
+            max_working_pressure_psi=product_dict['max_working_pressure_psi'],
+            max_diff_pressure_psi=product_dict['max_diff_pressure_psi'],
+            medium_temp_min_c=product_dict['medium_temp_min_c'],
+            medium_temp_max_c=product_dict['medium_temp_max_c'],
+            voltage_ac=product_dict['voltage_ac'],
+            voltage_dc=product_dict['voltage_dc'],
+            frequency_hz=product_dict['frequency_hz'],
+            power_watts=product_dict['power_watts'],
+            cv_value=product_dict['cv_value'],
+            kv_value=product_dict['kv_value'],
+            orifice_size_mm=product_dict['orifice_size_mm'],
+            refrigerants=refrigerants
+        )
+
+        return ProductDetailResponse(
+            product=product,
+            compatible_coils=compatible_coils
+        )
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

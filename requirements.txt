@@ -15,3 +15,10 @@ PyPDF2
 # click
 
 # Database - sqlite3 is built into Python
+pandas
+openpyxl
+
+# API Framework
+fastapi
+uvicorn[standard]
+pydantic

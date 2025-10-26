@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Matching Tool - Find Danfoss Equivalents</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>Product Matching Tool</h1>
+                <p class="subtitle">Find Danfoss equivalents to competitor products</p>
+            </div>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-card">
+                <h2>Search for Equivalent Products</h2>
+                <p class="help-text">Enter a competitor product model number to find matching Danfoss products</p>
+
+                <form id="searchForm" class="search-form">
+                    <!-- Manufacturer Selection -->
+                    <div class="form-group">
+                        <label for="manufacturer">Manufacturer</label>
+                        <select id="manufacturer" name="manufacturer" required>
+                            <option value="">Select manufacturer...</option>
+                            <option value="sporlan">Sporlan Division</option>
+                            <option value="parker">Parker Hannifin</option>
+                            <option value="sanhua">Sanhua Europe</option>
+                            <option value="alco">Copeland Alco Controls</option>
+                        </select>
+                    </div>
+
+                    <!-- Model Number with Autocomplete -->
+                    <div class="form-group">
+                        <label for="modelNumber">Model Number</label>
+                        <div class="autocomplete-wrapper">
+                            <input
+                                type="text"
+                                id="modelNumber"
+                                name="modelNumber"
+                                placeholder="e.g., B6F1"
+                                autocomplete="off"
+                                required
+                            >
+                            <div id="autocompleteResults" class="autocomplete-results"></div>
+                        </div>
+                    </div>
+
+                    <!-- Search Button -->
+                    <button type="submit" class="btn-primary" id="searchBtn">
+                        <span class="btn-text">Find Danfoss Equivalents</span>
+                        <span class="btn-loader" style="display: none;">Searching...</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="results-section" style="display: none;">
+            <!-- Query Info -->
+            <div id="queryInfo" class="query-info"></div>
+
+            <!-- Results Header -->
+            <div class="results-header">
+                <h2>Danfoss Equivalent Products</h2>
+                <p id="resultsCount" class="results-count"></p>
+            </div>
+
+            <!-- Results Grid -->
+            <div id="resultsGrid" class="results-grid"></div>
+        </section>
+
+        <!-- Empty State -->
+        <section id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">🔍</div>
+            <h3>No matches found</h3>
+            <p id="emptyMessage">We couldn't find any Danfoss products matching this search.</p>
+            <button onclick="resetSearch()" class="btn-secondary">Try Another Search</button>
+        </section>
+
+        <!-- Error State -->
+        <section id="errorState" class="error-state" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <h3>Something went wrong</h3>
+            <p id="errorMessage"></p>
+            <button onclick="resetSearch()" class="btn-secondary">Go Back</button>
+        </section>
+
+        <!-- Loading State -->
+        <section id="loadingState" class="loading-state" style="display: none;">
+            <div class="loader"></div>
+            <p>Searching for matches...</p>
+        </section>
+
+        <!-- Product Detail Modal -->
+        <div id="productModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">Product Details</h2>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+                <div id="modalBody" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

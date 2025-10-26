@@ -1,0 +1,100 @@
+"""
+Pydantic models for API request/response validation
+"""
+
+from pydantic import BaseModel, Field
+from typing import List, Optional, Dict, Any
+
+
+class KeySpec(BaseModel):
+    """Key specification with match status"""
+    name: str
+    value: str
+    status: str = Field(..., description="match, different, or neutral")
+    icon: str
+
+
+class CompatibleCoil(BaseModel):
+    """Compatible coil information"""
+    model_number: str
+    voltage: str
+    frequency: str
+    power: str
+
+
+class Product(BaseModel):
+    """Product information"""
+    id: int
+    model_number: str
+    product_name: Optional[str] = None
+    series: Optional[str] = None
+    manufacturer: str
+
+    # Physical specs
+    inlet_connection_type: Optional[str] = None
+    inlet_size_in: Optional[float] = None
+    outlet_connection_type: Optional[str] = None
+    outlet_size_in: Optional[float] = None
+
+    # Pressure
+    max_working_pressure_psi: Optional[float] = None
+    max_diff_pressure_psi: Optional[float] = None
+
+    # Temperature
+    medium_temp_min_c: Optional[float] = None
+    medium_temp_max_c: Optional[float] = None
+
+    # Electrical
+    voltage_ac: Optional[float] = None
+    voltage_dc: Optional[float] = None
+    frequency_hz: Optional[float] = None
+    power_watts: Optional[float] = None
+
+    # Flow
+    cv_value: Optional[float] = None
+    kv_value: Optional[float] = None
+
+    # Other
+    orifice_size_mm: Optional[float] = None
+    refrigerants: List[str] = []
+
+
+class DanfossEquivalent(BaseModel):
+    """Danfoss equivalent product with match information"""
+    match_score: float = Field(..., ge=0, le=100, description="Match percentage")
+    match_type: str = Field(..., description="exact, equivalent, similar, or alternative")
+    product: Product
+    key_specs: List[KeySpec]
+    compatible_coils: List[CompatibleCoil] = []
+    differences: List[str] = []
+
+
+class SearchResponse(BaseModel):
+    """Search response with Danfoss equivalents"""
+    query: Dict[str, str] = Field(..., description="Original search query")
+    total_results: int
+    danfoss_equivalents: List[DanfossEquivalent]
+
+
+class AutocompleteSuggestion(BaseModel):
+    """Autocomplete suggestion"""
+    model_number: str
+    manufacturer: str
+    product_name: Optional[str] = None
+
+
+class AutocompleteResponse(BaseModel):
+    """Autocomplete response"""
+    suggestions: List[Dict[str, Any]]
+
+
+class ProductDetailResponse(BaseModel):
+    """Detailed product information response"""
+    product: Product
+    compatible_coils: List[CompatibleCoil] = []
+
+
+class ErrorResponse(BaseModel):
+    """Error response"""
+    detail: str
+    error_code: Optional[str] = None

@@ -1,0 +1,1076 @@
+[
+  {
+    "file": "378000p_fc40a123_1.json",
+    "product_info": {
+      "part_number": "378000P",
+      "name": "Solenoid 3-Way Heat Reclaim Valve",
+      "short_description": "P12D11B           LESS COIL",
+      "information": "The Parker 3 Way heat reclaim valves primary purpose is to control automatically the flow of fluids, liquid or gas.  When the coil is de-energized the valve diverts refrigerant to the normal condenser.  When the coil id energized the valve diverts refrigerant to the reclaim condenser.  The 8D and 12D valves are powder coated steel bodies with extended copper connections.  For air conditioning or refrigeration applications it is important to use system capacity, refrigerant, type of fluid, temperature and pressures.  It is not recommended to size by line size.  Refer to literature or selection program for capacity data and details.  Each valve is factory tested to ensure positive leak-free performance.<br/><br/>Markets:<br/><br/>• Air Conditioning<br/>• Refrigeration<br/>• Industrial Refrigeration<br/>• Transportation<br/><br/>Features/Benefits:<br/><br/>• Class F coils<br/>• 3 Way pilot eliminates costly low side leaks<br/>• “B” type reduces install cost by eliminating the need for a solenoid valve on systems requiring idle condenser pump out.<br/>• Mount in vertical or horizontal lines<br/>• Synthetic seating material for tight closing<br/>• Synthetic coated metal gaskets minimize external leaks<br/>• Maximum working pressure for the (S)B5D series valves is 650 psi (45 bar),  For the (S)8D, (S)12D, and (S)16D it  is 450 psi (31 bar) and (S)8D-HP and (S)12D-HP it is 680 psi (47 bar)<br/><br/>Applications:<br/><br/>• Air Conditioning – Residential, Heat pumps, Chillers, Commercial units, Industrial<br/>• Refrigeration – Freezers, Walkin units, Racks<br/>• Industrial Refrigeration<br/>• Transportation – Truck/Trailer, Containers",
+      "technical_specifications": [
+        {
+          "Coil Type": "PKC-1"
+        },
+        {
+          "Valve Type": "12D"
+        },
+        {
+          "Connection": "1 3/8\""
+        },
+        {
+          "Product Type": "3-Way Split Condenser Valve"
+        },
+        {
+          "Modes of Control": "BP- Single Condenser Mode-Energized"
+        },
+        {
+          "Connection Type": "ODF Sweat"
+        },
+        {
+          "Port Size": "1-1/4 inch"
+        },
+        {
+          "Maximum Operating Pressure": "400 psi, 680 psi"
+        },
+        {
+          "Input Voltage": "24 VAC 50/60Hz, 120 VAC 50/60Hz, 208-240 VAC 50/60Hz, 120-208-240 VAC 50/60Hz (available at additional charge)"
+        },
+        {
+          "Power Consumption": "10 W"
+        },
+        {
+          "Additional Options": "Conduit Boss (No Additional Charge) or Junction Box (No Additional Charge)"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "",
+      "orifice_size": "",
+      "product_type": "3-Way Split Condenser Valve",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-3-way-heat-reclaim-valve/378000p",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=378000P&vendor=discrete",
+          "divisionId": "687382",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Bulletin 30-10-10 - Sporlan Solenoid Valves for Secondary Coolant CO2 XSP Series"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-030/30-10-10.pdf"
+          },
+          {
+            "document-title": [
+              "(D-1) Refrigeration Solenoid Valves & 3-Way Heat Reclaim Valves - Catalog D-1"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Aftermarket-AC-and-Refrigeration-Division/Catalogs/PDF-fies/Catalog-D-1-Reg-Sol-and-3-Way-Heat-Reclaim-Valves.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "Methods of Refrigeration Temperature Control with Solenoid Valves and Thermostats"
+            ],
+            "document-type": "URL",
+            "document-url": "https://youtu.be/pfOks1LEDvc"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "Okay, here's a structured analysis of the Parker 378000P Solenoid 3-Way Heat Reclaim Valve, based on the provided data:\n\n**Product Analysis: Parker 378000P - Solenoid 3-Way Heat Reclaim Valve**\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Solenoid 3-Way Heat Reclaim Valve (also referred to as a 3-Way Split Condenser Valve)\n*   **Function:**  Controls the flow of fluids (liquid or gas, specifically refrigerant) by diverting it between a normal condenser and a reclaim condenser based on coil energization.\n*   **Construction:** Powder-coated steel body with extended copper connections (for 8D and 12D models). Synthetic seating material and coated metal gaskets.\n*   **Coil:** Class F coils.\n*   **Mounting:** Can be mounted in vertical or horizontal lines.\n*   **Pressure Rating:**  Different models have different max working pressures.  (S)B5D series: 650 psi (45 bar); (S)8D, (S)12D, and (S)16D: 450 psi (31 bar); (S)8D-HP and (S)12D-HP: 680 psi (47 bar).\n*   **Other features:** \"B\" type reduces install cost by eliminating the need for a solenoid valve on systems requiring idle condenser pump out.\n\n**2. Target Applications/Use Cases:**\n\n*   **Air Conditioning:** Residential, Heat pumps, Chillers, Commercial units, Industrial\n*   **Refrigeration:** Freezers, Walk-in units, Racks\n*   **Industrial Refrigeration**\n*   **Transportation:** Truck/Trailer, Containers\n\n**3. Competitive Advantages (as mentioned):**\n\n*   **3-Way pilot:** Eliminates costly low-side leaks.\n*   **\"B\" Type variant:** Reduces installation costs for systems requiring idle condenser pump-out.\n*   **Versatile Mounting:** Can be installed in vertical or horizontal lines, providing flexibility in system design.\n*   **Tight Closing:**  Synthetic seating material ensures tight closing, presumably reducing refrigerant leakage.\n*   **Leak Prevention:** Synthetic coated metal gaskets minimize external leaks.\n*   **Factory Tested:** Ensures positive leak-free performance.\n\n**4. Technical Capabilities:**\n\n*   **Fluid Control:** Automatically controls refrigerant flow between normal and reclaim condensers.\n*   **Pressure Handling:**  Designed to handle specified maximum working pressures (depending on the series).\n*   **Leak Prevention:** Focus on both internal and external leak prevention.\n*   **Operating Modes:** Valve diverts refrigerant based on coil energization (de-energized = normal condenser, energized = reclaim condenser).\n\n**5. Unique Selling Points (USPs):**\n\n*   **Heat Reclaim Functionality:**  Specifically designed for heat reclaim applications in refrigeration and air conditioning.\n*   **\"B\" Type option simplifies installation:**  Addresses a specific need (idle condenser pump-out) and reduces complexity and cost.\n*   **Emphasis on Leak Prevention:** Both the 3-way pilot and gasket design highlight a focus on minimizing refrigerant leaks, which is important for efficiency, environmental impact, and cost.\n*   **Wide Range of Applications:**  Suitable for a broad range of air conditioning, refrigeration, and transportation applications.\n\n**Important Considerations (Based on Missing Data):**\n\n*   **Capacity:** The description emphasizes that sizing should *not* be based on line size, and users should refer to literature or selection programs.  This indicates that capacity is a critical performance parameter.\n*   **Specific Refrigerants:**  While the description mentions refrigerant, it doesn't specify which refrigerants the valve is compatible with.\n*   **Detailed Specifications:**  Missing data (Body Material, Connection Size, Orifice Size) limits the depth of the analysis.\n"
+  },
+  {
+    "file": "378300p_e5389b2b_1.json",
+    "product_info": {
+      "part_number": "378300P",
+      "name": "Solenoid 3-Way Heat Reclaim Valve",
+      "short_description": "P12D13B           LESS COIL",
+      "information": "The Parker 3 Way heat reclaim valves primary purpose is to control automatically the flow of fluids, liquid or gas.  When the coil is de-energized the valve diverts refrigerant to the normal condenser.  When the coil id energized the valve diverts refrigerant to the reclaim condenser.  The 8D and 12D valves are powder coated steel bodies with extended copper connections.  For air conditioning or refrigeration applications it is important to use system capacity, refrigerant, type of fluid, temperature and pressures.  It is not recommended to size by line size.  Refer to literature or selection program for capacity data and details.  Each valve is factory tested to ensure positive leak-free performance.<br/><br/>Markets:<br/><br/>• Air Conditioning<br/>• Refrigeration<br/>• Industrial Refrigeration<br/>• Transportation<br/><br/>Features/Benefits:<br/><br/>• Class F coils<br/>• 3 Way pilot eliminates costly low side leaks<br/>• “B” type reduces install cost by eliminating the need for a solenoid valve on systems requiring idle condenser pump out.<br/>• Mount in vertical or horizontal lines<br/>• Synthetic seating material for tight closing<br/>• Synthetic coated metal gaskets minimize external leaks<br/>• Maximum working pressure for the (S)B5D series valves is 650 psi (45 bar),  For the (S)8D, (S)12D, and (S)16D it  is 450 psi (31 bar) and (S)8D-HP and (S)12D-HP it is 680 psi (47 bar)<br/><br/>Applications:<br/><br/>• Air Conditioning – Residential, Heat pumps, Chillers, Commercial units, Industrial<br/>• Refrigeration – Freezers, Walkin units, Racks<br/>• Industrial Refrigeration<br/>• Transportation – Truck/Trailer, Containers",
+      "technical_specifications": [
+        {
+          "Coil Type": "PKC-1"
+        },
+        {
+          "Valve Type": "12D"
+        },
+        {
+          "Connection": "1 5/8\""
+        },
+        {
+          "Modes of Control": "BP- Single Condenser Mode-Energized"
+        },
+        {
+          "Product Type": "3-Way Split Condenser Valve"
+        },
+        {
+          "Connection Type": "ODF Sweat"
+        },
+        {
+          "Port Size": "1-1/4 inch"
+        },
+        {
+          "Maximum Operating Pressure": "400 psi, 680 psi"
+        },
+        {
+          "Input Voltage": "24 VAC 50/60Hz, 120 VAC 50/60Hz, 208-240 VAC 50/60Hz, 120-208-240 VAC 50/60Hz (available at additional charge)"
+        },
+        {
+          "Power Consumption": "10 W"
+        },
+        {
+          "Additional Options": "Conduit Boss (No Additional Charge) or Junction Box (No Additional Charge)"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "",
+      "orifice_size": "",
+      "product_type": "3-Way Split Condenser Valve",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-3-way-heat-reclaim-valve/378300p",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=378300P&vendor=discrete",
+          "divisionId": "687382",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Bulletin 30-10-10 - Sporlan Solenoid Valves for Secondary Coolant CO2 XSP Series"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-030/30-10-10.pdf"
+          },
+          {
+            "document-title": [
+              "(D-1) Refrigeration Solenoid Valves & 3-Way Heat Reclaim Valves - Catalog D-1"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Aftermarket-AC-and-Refrigeration-Division/Catalogs/PDF-fies/Catalog-D-1-Reg-Sol-and-3-Way-Heat-Reclaim-Valves.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "Methods of Refrigeration Temperature Control with Solenoid Valves and Thermostats"
+            ],
+            "document-type": "URL",
+            "document-url": "https://youtu.be/pfOks1LEDvc"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "Here's a structured analysis of the competitor product data for the Parker 3-Way Heat Reclaim Valve (378300P):\n\n**Product: 378300P - Solenoid 3-Way Heat Reclaim Valve**\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Solenoid 3-Way Heat Reclaim Valve\n*   **Function:** Automatically controls the flow of fluids (liquid or gas, specifically refrigerant). Diverts refrigerant to either the normal condenser (de-energized coil) or the reclaim condenser (energized coil).\n*   **Body:** Powder-coated steel (8D and 12D series) with extended copper connections.\n*   **Coil:** Class F coils\n*   **Seating:** Synthetic seating material for tight closing.\n*   **Gaskets:** Synthetic coated metal gaskets to minimize external leaks.\n*   **Mounting:** Vertical or horizontal lines\n*   **Pressure Ratings:**\n    *   (S)B5D Series: 650 psi (45 bar)\n    *   (S)8D, (S)12D, (S)16D: 450 psi (31 bar)\n    *   (S)8D-HP and (S)12D-HP: 680 psi (47 bar)\n*   **Pilot:** 3-Way pilot eliminates costly low side leaks.\n*   **\"B\" Type:** Reduces install cost by eliminating the need for a solenoid valve on systems requiring idle condenser pump out.\n*   **Testing:** Factory tested to ensure positive leak-free performance.\n\n**2. Target Applications/Use Cases:**\n\n*   **Air Conditioning:** Residential, Heat pumps, Chillers, Commercial units, Industrial\n*   **Refrigeration:** Freezers, Walk-in units, Racks\n*   **Industrial Refrigeration**\n*   **Transportation:** Truck/Trailer, Containers\n\n**3. Competitive Advantages (as mentioned by Parker):**\n\n*   **3-Way Pilot:** This is highlighted as eliminating costly low-side leaks, suggesting a potential point of failure with competing designs.\n*   **\"B\" Type Valve:** Reducing installation costs by eliminating the need for an additional solenoid valve.\n*   **Tight Closing:** Achieved through the synthetic seating material.\n*   **Leak Prevention:** Minimized external leaks due to synthetic coated metal gaskets.\n*   **Broad Application Range:** Suitable for a wide variety of applications.\n\n**4. Technical Capabilities:**\n\n*   **Fluid Control:** Precise automatic control of refrigerant flow.\n*   **Heat Reclaim:** Designed specifically for heat reclaim systems.\n*   **Pressure Handling:** Available in multiple pressure ratings for different system requirements.\n*   **Durability:** Steel body with protective powder coating.\n\n**5. Unique Selling Points (USPs):**\n\n*   **The 3-Way Pilot Design** eliminating low-side leaks is a potential differentiator.\n*   **\"B\" Type Option:** Offers a cost-saving advantage in specific system configurations (idle condenser pump-out).\n*   **The product can mount in vertical or horizontal lines**.\n*   **Wide range of application and industries served**\n\n**Important Considerations & Missing Information:**\n\n*   **Pricing:**  The lack of price information makes a complete competitive analysis difficult.\n*   **Connection and Orifice Sizes:** The absence of connection sizes and orifice sizes significantly limits a detailed comparison with other valves.  These are critical specifications for system integration and performance.\n*   **Detailed Technical Data:** A proper data sheet or selection program is recommended by Parker for accurate sizing and application. Accessing that information would be essential for a thorough evaluation.\n"
+  },
+  {
+    "file": "409700p_87b01e0f_1.json",
+    "product_info": {
+      "part_number": "409700P",
+      "name": "Solenoid 3-Way Heat Reclaim Valve",
+      "short_description": "P8D7C             LESS COIL",
+      "information": "The Parker 3 Way heat reclaim valves primary purpose is to control automatically the flow of fluids, liquid or gas.  When the coil is de-energized the valve diverts refrigerant to the normal condenser.  When the coil id energized the valve diverts refrigerant to the reclaim condenser.  The 8D and 12D valves are powder coated steel bodies with extended copper connections.  For air conditioning or refrigeration applications it is important to use system capacity, refrigerant, type of fluid, temperature and pressures.  It is not recommended to size by line size.  Refer to literature or selection program for capacity data and details.  Each valve is factory tested to ensure positive leak-free performance.<br/><br/>Markets:<br/><br/>• Air Conditioning<br/>• Refrigeration<br/>• Industrial Refrigeration<br/>• Transportation<br/><br/>Features/Benefits:<br/><br/>• Class F coils<br/>• 3 Way pilot eliminates costly low side leaks<br/>• “B” type reduces install cost by eliminating the need for a solenoid valve on systems requiring idle condenser pump out.<br/>• Mount in vertical or horizontal lines<br/>• Synthetic seating material for tight closing<br/>• Synthetic coated metal gaskets minimize external leaks<br/>• Maximum working pressure for the (S)B5D series valves is 650 psi (45 bar),  For the (S)8D, (S)12D, and (S)16D it  is 450 psi (31 bar) and (S)8D-HP and (S)12D-HP it is 680 psi (47 bar)<br/><br/>Applications:<br/><br/>• Air Conditioning – Residential, Heat pumps, Chillers, Commercial units, Industrial<br/>• Refrigeration – Freezers, Walkin units, Racks<br/>• Industrial Refrigeration<br/>• Transportation – Truck/Trailer, Containers",
+      "technical_specifications": [
+        {
+          "Coil Type": "PKC-1"
+        },
+        {
+          "Connection": "7/8\""
+        },
+        {
+          "Valve Type": "8D"
+        },
+        {
+          "Product Type": "3-Way Split Condenser Valve"
+        },
+        {
+          "Modes of Control": "No BP- Normal (Outdoor) Condenser- De-Energized"
+        },
+        {
+          "Connection Type": "ODF Sweat"
+        },
+        {
+          "Port Size": "3/4 inch"
+        },
+        {
+          "Maximum Operating Pressure": "400 psi, 680 psi"
+        },
+        {
+          "Input Voltage": "24 VAC 50/60Hz, 120 VAC 50/60Hz, 208-240 VAC 50/60Hz, 120-208-240 VAC 50/60Hz (available at additional charge)"
+        },
+        {
+          "Power Consumption": "10 W"
+        },
+        {
+          "Additional Options": "Conduit Boss (No Additional Charge) or Junction Box (No Additional Charge)"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "",
+      "orifice_size": "",
+      "product_type": "3-Way Split Condenser Valve",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-3-way-heat-reclaim-valve/409700p",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=409700P&vendor=discrete",
+          "divisionId": "687382",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "(D-1) Refrigeration Solenoid Valves & 3-Way Heat Reclaim Valves - Catalog D-1"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Aftermarket-AC-and-Refrigeration-Division/Catalogs/PDF-fies/Catalog-D-1-Reg-Sol-and-3-Way-Heat-Reclaim-Valves.pdf"
+          },
+          {
+            "document-title": [
+              "Bulletin 30-10-10 - Sporlan Solenoid Valves for Secondary Coolant CO2 XSP Series"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-030/30-10-10.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "Methods of Refrigeration Temperature Control with Solenoid Valves and Thermostats"
+            ],
+            "document-type": "URL",
+            "document-url": "https://youtu.be/pfOks1LEDvc"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "## Competitor Product Analysis: Parker 409700P - Solenoid 3-Way Heat Reclaim Valve\n\nHere's a structured analysis of the provided data:\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Solenoid 3-Way Heat Reclaim Valve\n*   **Function:** Automatically controls the flow of fluids (liquid or gas), specifically refrigerant.\n*   **Operation:**\n    *   De-energized coil: Diverts refrigerant to the normal condenser.\n    *   Energized coil: Diverts refrigerant to the reclaim condenser.\n*   **Body Material:** Powder coated steel bodies with extended copper connections (specifically for 8D and 12D models).\n*   **Coil Class:** Class F\n*   **Seating Material:** Synthetic\n*   **Gasket Material:** Synthetic coated metal\n*   **Mounting:** Can be mounted in vertical or horizontal lines.\n*   **Factory Tested:** Ensures positive leak-free performance.\n*   **Maximum Working Pressure:** Varies by series:\n    *   (S)B5D series: 650 psi (45 bar)\n    *   (S)8D, (S)12D, and (S)16D: 450 psi (31 bar)\n    *   (S)8D-HP and (S)12D-HP: 680 psi (47 bar)\n*   **Missing Specifications:** Connection Size, Orifice Size, and Body Material (besides coating on specific models) are not provided.\n\n**2. Target Applications/Use Cases:**\n\n*   **Air Conditioning:** Residential, Heat pumps, Chillers, Commercial units, Industrial\n*   **Refrigeration:** Freezers, Walk-in units, Racks\n*   **Industrial Refrigeration**\n*   **Transportation:** Truck/Trailer, Containers\n\n**3. Competitive Advantages (as mentioned):**\n\n*   **3-Way pilot design:**  Eliminates costly low side leaks.\n*   **\"B\" type valve:** Reduces install cost by eliminating the need for a solenoid valve on systems requiring idle condenser pump out.\n*   **Synthetic seating material:** Provides tight closing (leak prevention).\n*   **Synthetic coated metal gaskets:** Minimizes external leaks.\n*   **Factory testing:** Ensures leak-free performance.\n*   **Extended copper connections:** Probably for easier installation.\n*   **Vertical or Horizontal mounting:** Adds flexibility to installation.\n\n**4. Technical Capabilities:**\n\n*   **Fluid Control:** Precisely manages refrigerant flow between condensers.\n*   **Pressure Handling:** Supports a range of working pressures, with high-pressure options available (HP series).\n*   **Leak Prevention:** Designed to minimize both internal (low-side) and external leaks.\n*   **Durability:** Powder-coated steel body offers protection. Class F coils offer heat resistance.\n* **Eliminates the need for a solenoid valve:** Type \"B\" valve does not require a solenoid valve on systems that need an idle condenser pump out.\n\n**5. Unique Selling Points (USPs):**\n\n*   **Leak Elimination Features:** The combination of the 3-way pilot design, synthetic seating, and metal gaskets offers a strong selling point around minimizing leaks, potentially lowering maintenance and refrigerant costs for users.\n*   **\"B\" Type Valve Installation Cost Reduction:**  The ability to eliminate a separate solenoid valve for specific applications is a compelling cost-saving feature.\n*   **High-Pressure Options:** Availability of \"HP\" (High Pressure) series valves (8D-HP and 12D-HP) for applications demanding higher pressure ratings provides a key differentiator.\n*   **Versatile Applications:** Supports a wide array of markets (Air Conditioning, Refrigeration, Industrial Refrigeration, and Transportation) and the specific use cases mentioned under each.\n\n**Important Considerations:**\n\n*   **Missing Data:** The lack of specific data like Connection Size, Orifice Size, and precise Body Material (beyond the coating) makes a complete comparison difficult.\n*   **Selection Process:** The note about not sizing by line size and the recommendation to use their literature/selection program imply that choosing the correct valve requires a more in-depth engineering evaluation using Parker's tools.\n*   **Pricing:** The lack of pricing information hinders the ability to assess cost-effectiveness.\n"
+  },
+  {
+    "file": "409800p_99678e1f_1.json",
+    "product_info": {
+      "part_number": "409800P",
+      "name": "Solenoid 3-Way Heat Reclaim Valve",
+      "short_description": "P8D9B             LESS COIL",
+      "information": "The Parker 3 Way heat reclaim valves primary purpose is to control automatically the flow of fluids, liquid or gas.  When the coil is de-energized the valve diverts refrigerant to the normal condenser.  When the coil id energized the valve diverts refrigerant to the reclaim condenser.  The 8D and 12D valves are powder coated steel bodies with extended copper connections.  For air conditioning or refrigeration applications it is important to use system capacity, refrigerant, type of fluid, temperature and pressures.  It is not recommended to size by line size.  Refer to literature or selection program for capacity data and details.  Each valve is factory tested to ensure positive leak-free performance.<br/><br/>Markets:<br/><br/>• Air Conditioning<br/>• Refrigeration<br/>• Industrial Refrigeration<br/>• Transportation<br/><br/>Features/Benefits:<br/><br/>• Class F coils<br/>• 3 Way pilot eliminates costly low side leaks<br/>• “B” type reduces install cost by eliminating the need for a solenoid valve on systems requiring idle condenser pump out.<br/>• Mount in vertical or horizontal lines<br/>• Synthetic seating material for tight closing<br/>• Synthetic coated metal gaskets minimize external leaks<br/>• Maximum working pressure for the (S)B5D series valves is 650 psi (45 bar),  For the (S)8D, (S)12D, and (S)16D it  is 450 psi (31 bar) and (S)8D-HP and (S)12D-HP it is 680 psi (47 bar)<br/><br/>Applications:<br/><br/>• Air Conditioning – Residential, Heat pumps, Chillers, Commercial units, Industrial<br/>• Refrigeration – Freezers, Walkin units, Racks<br/>• Industrial Refrigeration<br/>• Transportation – Truck/Trailer, Containers",
+      "technical_specifications": [
+        {
+          "Connection": "1 1/8\""
+        },
+        {
+          "Valve Type": "8D"
+        },
+        {
+          "Coil Type": "PKC-1"
+        },
+        {
+          "Modes of Control": "BP- Single Condenser Mode-Energized"
+        },
+        {
+          "Product Type": "3-Way Split Condenser Valve"
+        },
+        {
+          "Connection Type": "ODF Sweat"
+        },
+        {
+          "Port Size": "3/4 inch"
+        },
+        {
+          "Maximum Operating Pressure": "400 psi, 680 psi"
+        },
+        {
+          "Input Voltage": "24 VAC 50/60Hz, 120 VAC 50/60Hz, 208-240 VAC 50/60Hz, 120-208-240 VAC 50/60Hz (available at additional charge)"
+        },
+        {
+          "Power Consumption": "10 W"
+        },
+        {
+          "Additional Options": "Conduit Boss (No Additional Charge) or Junction Box (No Additional Charge)"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "",
+      "orifice_size": "",
+      "product_type": "3-Way Split Condenser Valve",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-3-way-heat-reclaim-valve/409800p",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=409800P&vendor=discrete",
+          "divisionId": "687382",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Bulletin 30-10-10 - Sporlan Solenoid Valves for Secondary Coolant CO2 XSP Series"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-030/30-10-10.pdf"
+          },
+          {
+            "document-title": [
+              "(D-1) Refrigeration Solenoid Valves & 3-Way Heat Reclaim Valves - Catalog D-1"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Aftermarket-AC-and-Refrigeration-Division/Catalogs/PDF-fies/Catalog-D-1-Reg-Sol-and-3-Way-Heat-Reclaim-Valves.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "Methods of Refrigeration Temperature Control with Solenoid Valves and Thermostats"
+            ],
+            "document-type": "URL",
+            "document-url": "https://youtu.be/pfOks1LEDvc"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "## Competitor Product Analysis: Parker 409800P - Solenoid 3-Way Heat Reclaim Valve\n\nHere's a structured analysis of the Parker 409800P Solenoid 3-Way Heat Reclaim Valve based on the provided data:\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Solenoid 3-Way Heat Reclaim Valve\n*   **Function:** Automatically controls the flow of fluids (liquid or gas), diverting refrigerant between the normal condenser and reclaim condenser based on coil energization.\n*   **Coil:** Class F coils\n*   **Body Material:** Powder coated steel (8D and 12D valves)\n*   **Connections:** Extended copper connections\n*   **Seating:** Synthetic seating material for tight closing\n*   **Gaskets:** Synthetic coated metal gaskets minimize external leaks\n*   **Mounting:** Can be mounted in vertical or horizontal lines\n*   **Pressure Ratings:**\n    *   (S)B5D series: 650 psi (45 bar)\n    *   (S)8D, (S)12D, and (S)16D: 450 psi (31 bar)\n    *   (S)8D-HP and (S)12D-HP: 680 psi (47 bar)\n\n**2. Target Applications/Use Cases:**\n\n*   **Air Conditioning:** Residential, Heat pumps, Chillers, Commercial units, Industrial\n*   **Refrigeration:** Freezers, Walk-in units, Racks\n*   **Industrial Refrigeration**\n*   **Transportation:** Truck/Trailer, Containers\n\n**3. Competitive Advantages (as mentioned):**\n\n*   **3-Way Pilot:** Eliminates costly low-side leaks.\n*   **\"B\" Type (presumably referring to a specific model):** Reduces installation cost by eliminating the need for a solenoid valve on systems requiring idle condenser pump out.\n*   **Factory Tested:** Ensures positive leak-free performance.\n*   **Mounting Flexibility:** Can be mounted in vertical or horizontal lines.\n*   **Tight Closing:** Achieved with synthetic seating material.\n*   **Minimized External Leaks:** Achieved with synthetic coated metal gaskets.\n\n**4. Technical Capabilities:**\n\n*   **Automatic Refrigerant Diversion:** Controls refrigerant flow based on coil energization, enabling heat reclaim functionality.\n*   **High Pressure Rating Options:** Different models support varying pressure requirements, catering to diverse applications.\n*   **Fluid Compatibility:** Suitable for both liquid and gas refrigerants.\n\n**5. Unique Selling Points (USPs):**\n\n*   **Elimination of Low-Side Leaks:** The 3-way pilot design is a key differentiator, potentially saving on maintenance and refrigerant costs.\n*   **Reduced Installation Costs (for \"B\" Type):** The integrated functionality for idle condenser pump out simplifies system design and reduces the number of components needed.\n*   **Robust Construction:** Powder-coated steel body (for some models) and synthetic coated gaskets contribute to durability and leak-free operation.\n*   **Versatile Applications:** Suitable for a wide range of applications in air conditioning, refrigeration, industrial refrigeration, and transportation.\n"
+  },
+  {
+    "file": "s6n05nf10b34s_a3959c5b_1.json",
+    "product_info": {
+      "part_number": "S6N05NF10B34S",
+      "name": "Solenoid Valves S8F and S6N",
+      "short_description": "S6N 3/8FPT 120G CK4",
+      "information": "A solenoid valve is an electrically operated device used to control the flow of liquids or gases in a fully open or fully closed configuration. The S6N & S8F are normally closed solenoid valves to control the flow of refrigerant. Like all Refrigerating Specialties Solenoid Valves, these valves do not modulate. When electrically energized, they open wide; when de-energized, the valves close to stop flow in the normal direction. The S8F is direct acting; the valve needle is lifted and held open electrically by the solenoid coil. No pressure drop or flow is required to open or hold open this valve. Thus, the S6N Solenoid Valve is ideal for use as a pilot solenoid valve.  The S8F is a pilot operated valve which features a higher flow capacity than the S6N.  Both valves are available with ductile iron or stainless steel bodies.   <br/><br/>Market:<br/>• Industrial Refrigeration<br/>• Commercial Refrigeration<br/><br/>Features and Benefits:<br/>• Standard Coil Housing Meets NEMA 3R and NEMA 4 - Rain Tight<br/>• Coil Housing Surpasses NEMA Salt Spray Test<br/>• Plunger-Needle Assembly Same for S4A, S5A, S8F, S6A<br/>• PTFE Seat- S6N (Replaceable)<br/>• Replaceable Piston Plug Assembly<br/>• Molded Class “F” Coil Construction<br/>• Same Coil Fits All Refrigerating Specialties Solenoid Valves<br/>• Pilot Light Available<br/>• Stainless Steel Needle<br/>• MRP 28 bar (400 psig)- S6N / S8F<br/>• MOPD 20.7 (300 psig)- S6N / S8F<br/><br/>Application:<br/>• Although too small for suction line applications in most cases, the S6N is often used as a pilot solenoid valve to actuate gas powered valves in suction lines<br/>• Automatic liquid flow stop to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves<br/>• Purge Point Solenoids",
+      "technical_specifications": [
+        {
+          "Check Valve Type": "With CK4"
+        },
+        {
+          "Port Size (mm)": "5mm"
+        },
+        {
+          "Valve Material": "Standard Valve Material"
+        },
+        {
+          "Flange Type": "FPT"
+        },
+        {
+          "Port Size (inch)": "3/16\""
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Connection": "3/8\""
+        },
+        {
+          "Model Number": "S6N 3/8FPT 120G CK4"
+        },
+        {
+          "Coil Type": "120AC~60Hz-Leaded Green LED Pilot Light"
+        },
+        {
+          "Maximum Pressure Differential": "20.7 bar, 300 psig"
+        },
+        {
+          "Maximum Operating Pressure": "27.6 bar, 400 psig"
+        },
+        {
+          "Port Size": "5 mm, 3/16 inch"
+        },
+        {
+          "Valve Type": "S6N"
+        },
+        {
+          "Flange Face Type": "FPT"
+        },
+        {
+          "Connection Size": "3/8 inch"
+        },
+        {
+          "Coil Type": "120VAC (60Hz), Leaded Green LED Pilot Light"
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Valve Material": "Standard Material"
+        },
+        {
+          "Check Valve Included": "With CK-4"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "3/8 inch",
+      "orifice_size": "",
+      "product_type": "",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-valves-s8f-and-s6n/s6n05nf10b34s",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=S6N05NF10B34S&vendor=discrete",
+          "divisionId": "687475",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Mounting Instructions for Industrial Solenoid Coils"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/302736.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Valves: S8F (Bul. 30-91)"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050009.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Tube Gasket Instructions"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/313055.pdf"
+          },
+          {
+            "document-title": [
+              "Product Bulletin 30-91H - Solenoide S8F"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/Bulletin-30-91H---Solenoide-S8F.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "What is a Solenoid Valve?"
+            ],
+            "document-type": "URL",
+            "document-url": "https://www.youtube.com/watch?v=76ma0u40M7A"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "## Competitor Product Analysis: S6N05NF10B34S - Solenoid Valves S8F and S6N\n\nHere's a structured analysis of the provided competitor product data:\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Normally Closed Solenoid Valves (S6N and S8F)\n*   **Function:** Controls refrigerant flow in a fully open or fully closed manner (no modulation).\n*   **Operation:**\n    *   S6N: Ideal for pilot solenoid valve applications\n    *   S8F: Direct acting, solenoid-operated. Higher flow capacity than S6N.\n*   **Body Material:** Available in ductile iron or stainless steel\n*   **Connection Size:** 3/8 inch FPT (Female Pipe Thread)\n*   **Coil Housing:** Meets NEMA 3R and NEMA 4 (Rain Tight), surpasses NEMA salt spray test.\n*   **Coil:** Molded Class \"F\" construction. Universal coil design (fits all Refrigerating Specialties Solenoid Valves).\n*   **Pressure Ratings:**\n    *   MRP (Maximum Rated Pressure): 28 bar (400 psig) - S6N / S8F\n    *   MOPD (Maximum Operating Pressure Differential): 20.7 bar (300 psig) - S6N / S8F\n*   **Other Features:**\n    *   Replaceable PTFE Seat (S6N)\n    *   Replaceable Piston Plug Assembly\n    *   Stainless Steel Needle\n    *   Pilot Light Available\n\n**2. Target Applications/Use Cases:**\n\n*   **Industrial Refrigeration**\n*   **Commercial Refrigeration**\n*   **Pilot Solenoid Valve** (specifically for S6N) to actuate gas powered valves in suction lines.\n*   **Automatic Liquid Flow Stop** to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves.\n*   **Purge Point Solenoids**\n\n**3. Competitive Advantages (if mentioned):**\n\n*   **Universal Coil Design:** The same coil fits all Refrigerating Specialties Solenoid Valves, simplifying maintenance and inventory management.\n*   **Robust Coil Housing:** Meets NEMA 3R & 4 and surpasses NEMA salt spray test, indicating durability in harsh environments.\n*   **Interchangeability:** Plunger-Needle Assembly is the same for S4A, S5A, S8F, S6A (possible reduction in maintenance and spare parts needs).\n\n**4. Technical Capabilities:**\n\n*   **Flow Control:** Precise on/off control of refrigerant flow.\n*   **Pressure Handling:** Capable of operating at high pressures (MRP and MOPD values specified).\n*   **Environmental Resistance:** Suitable for wet/damp environments (NEMA 3R/4).\n*   **Material Compatibility:** Options for ductile iron or stainless steel bodies allow for compatibility with a range of refrigerants and corrosive environments.\n\n**5. Unique Selling Points:**\n\n*   **Pilot Valve Specialization (S6N):** Marketed explicitly as ideal for pilot solenoid valve applications, suggesting optimized performance in this specific role.\n*   **S8F Direct Acting and Higher Flow Capacity**: Provides a distinction with increased performance over S6N for appropriate applications.\n*   **Interchangeable Parts**: Highlighted with the shared plunger-needle assembly, suggesting convenience in repairs and maintenance.\n\n**Missing Information:**\n\n*   **Body Material:** Specific materials not defined beyond \"Ductile Iron or Stainless Steel\"\n*   **Orifice Size:** Not provided.\n*   **Product Type:** More detailed classification would be useful (e.g., direct acting, pilot operated, etc.)\n*   **Price:** Not available, making a cost-benefit comparison difficult.\n"
+  },
+  {
+    "file": "s6n05nf13b3xs_e5c4c106_1.json",
+    "product_info": {
+      "part_number": "S6N05NF13B3XS",
+      "name": "Solenoid Valves S8F and S6N",
+      "short_description": "S6N 1/2FPT 120G",
+      "information": "A solenoid valve is an electrically operated device used to control the flow of liquids or gases in a fully open or fully closed configuration. The S6N & S8F are normally closed solenoid valves to control the flow of refrigerant. Like all Refrigerating Specialties Solenoid Valves, these valves do not modulate. When electrically energized, they open wide; when de-energized, the valves close to stop flow in the normal direction. The S8F is direct acting; the valve needle is lifted and held open electrically by the solenoid coil. No pressure drop or flow is required to open or hold open this valve. Thus, the S6N Solenoid Valve is ideal for use as a pilot solenoid valve.  The S8F is a pilot operated valve which features a higher flow capacity than the S6N.  Both valves are available with ductile iron or stainless steel bodies.   <br/><br/>Market:<br/>• Industrial Refrigeration<br/>• Commercial Refrigeration<br/><br/>Features and Benefits:<br/>• Standard Coil Housing Meets NEMA 3R and NEMA 4 - Rain Tight<br/>• Coil Housing Surpasses NEMA Salt Spray Test<br/>• Plunger-Needle Assembly Same for S4A, S5A, S8F, S6A<br/>• PTFE Seat- S6N (Replaceable)<br/>• Replaceable Piston Plug Assembly<br/>• Molded Class “F” Coil Construction<br/>• Same Coil Fits All Refrigerating Specialties Solenoid Valves<br/>• Pilot Light Available<br/>• Stainless Steel Needle<br/>• MRP 28 bar (400 psig)- S6N / S8F<br/>• MOPD 20.7 (300 psig)- S6N / S8F<br/><br/>Application:<br/>• Although too small for suction line applications in most cases, the S6N is often used as a pilot solenoid valve to actuate gas powered valves in suction lines<br/>• Automatic liquid flow stop to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves<br/>• Purge Point Solenoids",
+      "technical_specifications": [
+        {
+          "Check Valve Type": "Without Check Valve"
+        },
+        {
+          "Port Size (mm)": "5mm"
+        },
+        {
+          "Valve Material": "Standard Valve Material"
+        },
+        {
+          "Flange Type": "FPT"
+        },
+        {
+          "Model Number": "S6N 1/2FPT 120G"
+        },
+        {
+          "Connection": "1/2\""
+        },
+        {
+          "Port Size (inch)": "3/16\""
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Coil Type": "120AC~60Hz-Leaded Green LED Pilot Light"
+        },
+        {
+          "Maximum Pressure Differential": "20.7 bar, 300 psig"
+        },
+        {
+          "Maximum Operating Pressure": "27.6 bar, 400 psig"
+        },
+        {
+          "Port Size": "5 mm, 3/16 inch"
+        },
+        {
+          "Valve Type": "S6N"
+        },
+        {
+          "Flange Face Type": "FPT"
+        },
+        {
+          "Connection Size": "1/2 inch"
+        },
+        {
+          "Coil Type": "120VAC (60Hz), Leaded Green LED Pilot Light"
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Valve Material": "Standard Material"
+        },
+        {
+          "Check Valve Included": "Without Check Valve"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "1/2 inch",
+      "orifice_size": "",
+      "product_type": "",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-valves-s8f-and-s6n/s6n05nf13b3xs",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=S6N05NF13B3XS&vendor=discrete",
+          "divisionId": "687475",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Mounting Instructions for Industrial Solenoid Coils"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/302736.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Valves: S8F (Bul. 30-91)"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050009.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Tube Gasket Instructions"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/313055.pdf"
+          },
+          {
+            "document-title": [
+              "Product Bulletin 30-91H - Solenoide S8F"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/Bulletin-30-91H---Solenoide-S8F.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "What is a Solenoid Valve?"
+            ],
+            "document-type": "URL",
+            "document-url": "https://www.youtube.com/watch?v=76ma0u40M7A"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "## Structured Analysis of S6N05NF13B3XS Solenoid Valve Data\n\nHere's a structured analysis of the provided data, extracting the requested information:\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Normally Closed Solenoid Valve (S6N & S8F series)\n*   **Function:** Controls flow of refrigerant in a fully open or fully closed configuration (on/off, non-modulating)\n*   **Connection Size:** 1/2 inch FPT (Female Pipe Thread)\n*   **S6N Specific Features:**\n    *   Ideal as a pilot solenoid valve.\n    *   PTFE Seat (replaceable).\n    *   Stainless Steel Needle\n*   **S8F Specific Features:**\n    *   Direct acting; the valve needle is lifted and held open electrically by the solenoid coil.\n    *   Higher flow capacity than S6N.\n*   **Shared Features (S6N & S8F):**\n    *   Available with ductile iron or stainless steel bodies (body material not specified in available data).\n    *   Standard Coil Housing: Meets NEMA 3R and NEMA 4 (Rain Tight).  Surpasses NEMA Salt Spray Test.\n    *   Plunger-Needle Assembly: Same for S4A, S5A, S8F, S6A (indicating potential interchangeability of parts across models)\n    *   Replaceable Piston Plug Assembly\n    *   Molded Class \"F\" Coil Construction\n    *   Same Coil Fits All Refrigerating Specialties Solenoid Valves\n    *   Pilot Light Available\n    *   MRP (Maximum Rated Pressure): 28 bar (400 psig)\n    *   MOPD (Maximum Operating Pressure Differential): 20.7 bar (300 psig)\n\n**2. Target Applications/Use Cases:**\n\n*   **Industrial Refrigeration**\n*   **Commercial Refrigeration**\n*   **Specific Applications:**\n    *   Pilot solenoid valve to actuate gas powered valves in suction lines (specifically S6N).\n    *   Automatic liquid flow stop to Thermal Expansion Valves (TXVs), Float Valves, or Hand Expansion Valves.\n    *   Purge Point Solenoids.\n\n**3. Competitive Advantages (if mentioned):**\n\n*   **Interchangeability:** Shared Plunger-Needle Assembly and Coil across multiple Refrigerating Specialties Solenoid Valve models (S4A, S5A, S8F, S6A) simplifies maintenance and inventory.\n*   **Robust Design:** NEMA 3R & 4 rated coil housing offers protection against rain. High salt spray test results.\n*   **High Pressure Rating:**  MRP of 28 bar (400 psig) and MOPD of 20.7 bar (300 psig) suggests suitability for demanding applications.\n*   **Replaceable components:** PTFE Seat & Piston Plug Assembly is replaceable.\n\n**4. Technical Capabilities:**\n\n*   **Electrical Control:** Operates on electrical signal to control refrigerant flow.\n*   **On/Off Control:** Provides binary (fully open/fully closed) control, not modulating.\n*   **Pressure Handling:**  Designed to handle refrigerant pressures up to MRP 28 bar (400 psig) and MOPD 20.7 bar (300 psig).\n*   **Environmental Resistance:** Coil housing is designed to withstand harsh environments (Rain Tight, Salt Spray).\n\n**5. Unique Selling Points (USPs):**\n\n*   **Pilot Valve Specialization (S6N):**  Highlighting the S6N's suitability as a pilot valve differentiates it and provides a specific use case.\n*   **Broad Compatibility:** The same coil can be used across different Refrigerating Specialties solenoid valves which reduces maintenance costs.\n*   **Durable Construction:** The design & materials used are fit for refrigeration applications.\n"
+  },
+  {
+    "file": "s6n05ns20b3xs_cd2e1946_1.json",
+    "product_info": {
+      "part_number": "S6N05NS20B3XS",
+      "name": "Solenoid Valves S8F and S6N",
+      "short_description": "S6N 3/4SW 120G",
+      "information": "A solenoid valve is an electrically operated device used to control the flow of liquids or gases in a fully open or fully closed configuration. The S6N & S8F are normally closed solenoid valves to control the flow of refrigerant. Like all Refrigerating Specialties Solenoid Valves, these valves do not modulate. When electrically energized, they open wide; when de-energized, the valves close to stop flow in the normal direction. The S8F is direct acting; the valve needle is lifted and held open electrically by the solenoid coil. No pressure drop or flow is required to open or hold open this valve. Thus, the S6N Solenoid Valve is ideal for use as a pilot solenoid valve.  The S8F is a pilot operated valve which features a higher flow capacity than the S6N.  Both valves are available with ductile iron or stainless steel bodies.   <br/><br/>Market:<br/>• Industrial Refrigeration<br/>• Commercial Refrigeration<br/><br/>Features and Benefits:<br/>• Standard Coil Housing Meets NEMA 3R and NEMA 4 - Rain Tight<br/>• Coil Housing Surpasses NEMA Salt Spray Test<br/>• Plunger-Needle Assembly Same for S4A, S5A, S8F, S6A<br/>• PTFE Seat- S6N (Replaceable)<br/>• Replaceable Piston Plug Assembly<br/>• Molded Class “F” Coil Construction<br/>• Same Coil Fits All Refrigerating Specialties Solenoid Valves<br/>• Pilot Light Available<br/>• Stainless Steel Needle<br/>• MRP 28 bar (400 psig)- S6N / S8F<br/>• MOPD 20.7 (300 psig)- S6N / S8F<br/><br/>Application:<br/>• Although too small for suction line applications in most cases, the S6N is often used as a pilot solenoid valve to actuate gas powered valves in suction lines<br/>• Automatic liquid flow stop to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves<br/>• Purge Point Solenoids",
+      "technical_specifications": [
+        {
+          "Check Valve Type": "Without Check Valve"
+        },
+        {
+          "Port Size (mm)": "5mm"
+        },
+        {
+          "Valve Material": "Standard Valve Material"
+        },
+        {
+          "Port Size (inch)": "3/16\""
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Connection": "3/4\""
+        },
+        {
+          "Model Number": "S6N 3/4SW 120G"
+        },
+        {
+          "Coil Type": "120AC~60Hz-Leaded Green LED Pilot Light"
+        },
+        {
+          "Flange Type": "Socket Weld"
+        },
+        {
+          "Maximum Pressure Differential": "20.7 bar, 300 psig"
+        },
+        {
+          "Maximum Operating Pressure": "27.6 bar, 400 psig"
+        },
+        {
+          "Port Size": "5 mm, 3/16 inch"
+        },
+        {
+          "Valve Type": "S6N"
+        },
+        {
+          "Flange Face Type": "Socket Weld"
+        },
+        {
+          "Connection Size": "3/4 inch"
+        },
+        {
+          "Coil Type": "120VAC (60Hz), Leaded Green LED Pilot Light"
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Valve Material": "Standard Material"
+        },
+        {
+          "Check Valve Included": "Without Check Valve"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "3/4 inch",
+      "orifice_size": "",
+      "product_type": "",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-valves-s8f-and-s6n/s6n05ns20b3xs",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=S6N05NS20B3XS&vendor=discrete",
+          "divisionId": "687475",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Mounting Instructions for Industrial Solenoid Coils"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/302736.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Tube Gasket Instructions"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/313055.pdf"
+          },
+          {
+            "document-title": [
+              "Product Bulletin 30-91H - Solenoide S8F"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/Bulletin-30-91H---Solenoide-S8F.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Valves: S8F (Bul. 30-91)"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050009.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "What is a Solenoid Valve?"
+            ],
+            "document-type": "URL",
+            "document-url": "https://www.youtube.com/watch?v=76ma0u40M7A"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "## Competitor Product Analysis: S6N05NS20B3XS - Solenoid Valves S8F and S6N\n\nHere's a structured analysis of the provided product data:\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Solenoid Valve (Normally Closed)\n*   **Function:** Controls the flow of liquids or gases in a fully open or fully closed configuration (non-modulating).\n*   **Models:** S6N (pilot solenoid) and S8F (pilot operated)\n*   **Body Material:** Ductile iron or Stainless Steel (available options)\n*   **Connection Size:** 3/4 inch SW\n*   **Coil Housing:** Meets NEMA 3R and NEMA 4 (Rain Tight), exceeds NEMA Salt Spray Test\n*   **Coil:** Molded Class \"F\" Construction, interchangeable with other Refrigerating Specialties Solenoid Valves\n*   **S6N Specific:** PTFE Seat (Replaceable)\n*   **Needle:** Stainless Steel\n*   **Pressure Rating (MRP):** 28 bar (400 psig) - S6N / S8F\n*   **Maximum Operating Pressure Differential (MOPD):** 20.7 bar (300 psig) - S6N / S8F\n*   **Plunger-Needle Assembly:** Same for S4A, S5A, S8F, S6A\n*   **Replaceable Piston Plug Assembly**\n*   **Pilot Light:** Available\n*   **Media:** Refrigerant\n\n**2. Target Applications/Use Cases:**\n\n*   **Industrial Refrigeration**\n*   **Commercial Refrigeration**\n*   **S6N:** Pilot solenoid valve for gas-powered valves in suction lines.\n*   **Both:**\n    *   Automatic liquid flow stop to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves.\n    *   Purge Point Solenoids.\n\n**3. Competitive Advantages (as mentioned):**\n\n*   **Interchangeability:**\n    *   Common coil across Refrigerating Specialties solenoid valve range.\n    *   Shared plunger-needle assembly with other models (S4A, S5A, S8F, S6A).\n*   **Durability/Reliability:**\n    *   Robust coil housing (NEMA 3R, 4, Salt Spray Test).\n    *   Stainless Steel Needle\n*   **Easy Maintenance:** Replaceable Piston Plug Assembly, Replaceable PTFE Seat (S6N)\n*   **High flow capacity**: S8F is a pilot operated valve which features a higher flow capacity than the S6N\n\n**4. Technical Capabilities:**\n\n*   **On/Off Control:** Provides simple on/off control of fluid flow in refrigeration systems.\n*   **Pressure Handling:**  Designed to handle moderate pressures common in refrigeration applications (MRP 400 psig, MOPD 300 psig).\n*   **Sealing:** PTFE seat in S6N model provides reliable sealing.\n*   **Electrical Actuation:** Electrically operated for automated control.\n\n**5. Unique Selling Points (USPs):**\n\n*   **Interchangeable Coil:** The same coil fits all Refrigerating Specialties Solenoid Valves, simplifying inventory management and maintenance.\n*   **Pilot Valve Specialization:** The S6N is explicitly highlighted as ideal for pilot valve applications, which is likely a specific need in certain refrigeration system designs.\n*   **NEMA 3R and 4 Compliance:** Coil housing is robust and rain tight for outdoor and demanding environments.\n"
+  },
+  {
+    "file": "s6n05ns20x0xs_7e9d48ef_1.json",
+    "product_info": {
+      "part_number": "S6N05NS20X0XS",
+      "name": "Solenoid Valves S8F and S6N",
+      "short_description": "S6N 3/4SW",
+      "information": "A solenoid valve is an electrically operated device used to control the flow of liquids or gases in a fully open or fully closed configuration. The S6N & S8F are normally closed solenoid valves to control the flow of refrigerant. Like all Refrigerating Specialties Solenoid Valves, these valves do not modulate. When electrically energized, they open wide; when de-energized, the valves close to stop flow in the normal direction. The S8F is direct acting; the valve needle is lifted and held open electrically by the solenoid coil. No pressure drop or flow is required to open or hold open this valve. Thus, the S6N Solenoid Valve is ideal for use as a pilot solenoid valve.  The S8F is a pilot operated valve which features a higher flow capacity than the S6N.  Both valves are available with ductile iron or stainless steel bodies.   <br/><br/>Market:<br/>• Industrial Refrigeration<br/>• Commercial Refrigeration<br/><br/>Features and Benefits:<br/>• Standard Coil Housing Meets NEMA 3R and NEMA 4 - Rain Tight<br/>• Coil Housing Surpasses NEMA Salt Spray Test<br/>• Plunger-Needle Assembly Same for S4A, S5A, S8F, S6A<br/>• PTFE Seat- S6N (Replaceable)<br/>• Replaceable Piston Plug Assembly<br/>• Molded Class “F” Coil Construction<br/>• Same Coil Fits All Refrigerating Specialties Solenoid Valves<br/>• Pilot Light Available<br/>• Stainless Steel Needle<br/>• MRP 28 bar (400 psig)- S6N / S8F<br/>• MOPD 20.7 (300 psig)- S6N / S8F<br/><br/>Application:<br/>• Although too small for suction line applications in most cases, the S6N is often used as a pilot solenoid valve to actuate gas powered valves in suction lines<br/>• Automatic liquid flow stop to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves<br/>• Purge Point Solenoids",
+      "technical_specifications": [
+        {
+          "Check Valve Type": "Without Check Valve"
+        },
+        {
+          "Port Size (mm)": "5mm"
+        },
+        {
+          "Coil Type": "No Coil AC-No Coil Style"
+        },
+        {
+          "Valve Material": "Standard Valve Material"
+        },
+        {
+          "Model Number": "S6N 3/4SW"
+        },
+        {
+          "Port Size (inch)": "3/16\""
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Flange Type": "Socket Weld"
+        },
+        {
+          "Connection": "3/4\""
+        },
+        {
+          "Maximum Pressure Differential": "20.7 bar, 300 psig"
+        },
+        {
+          "Maximum Operating Pressure": "27.6 bar, 400 psig"
+        },
+        {
+          "Port Size": "5 mm, 3/16 inch"
+        },
+        {
+          "Valve Type": "S6N"
+        },
+        {
+          "Flange Face Type": "Socket Weld"
+        },
+        {
+          "Connection Size": "3/4 inch"
+        },
+        {
+          "Coil Type": "No Coil AC, No Coil Style"
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Valve Material": "Standard Material"
+        },
+        {
+          "Check Valve Included": "Without Check Valve"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "3/4 inch",
+      "orifice_size": "",
+      "product_type": "",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-valves-s8f-and-s6n/s6n05ns20x0xs",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=S6N05NS20X0XS&vendor=discrete",
+          "divisionId": "687475",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "What is a Solenoid Valve?"
+            ],
+            "document-type": "URL",
+            "document-url": "https://www.youtube.com/watch?v=76ma0u40M7A"
+          }
+        ],
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Solenoid Valves: S8F (Bul. 30-91)"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050009.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Tube Gasket Instructions"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/313055.pdf"
+          },
+          {
+            "document-title": [
+              "Product Bulletin 30-91H - Solenoide S8F"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/Bulletin-30-91H---Solenoide-S8F.pdf"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "## Structured Analysis of S6N05NS20X0XS Solenoid Valve (S6N & S8F)\n\nHere's a structured analysis of the competitor product data:\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Normally closed solenoid valves.\n*   **Function:** Controls flow of liquids or gases in a fully open or fully closed configuration (on/off). *Does not modulate.*\n*   **Models:** S6N and S8F.\n*   **Actuation:** Electrically operated.\n*   **S8F is direct acting** No pressure drop or flow is required to open or hold open this valve\n*   **Body Material:** Ductile iron or stainless steel.\n*   **Connection Size:** 3/4 inch (S6N 3/4SW version)\n*   **Coil Housing:** Meets NEMA 3R and NEMA 4 (Rain Tight), surpasses NEMA Salt Spray Test.\n*   **Coil:** Molded Class \"F\" construction, same coil fits all Refrigerating Specialties Solenoid Valves.\n*   **Seat:** PTFE Seat- S6N (Replaceable)\n*   **Internal Components:** Stainless Steel Needle\n*   **Pressure Ratings:**\n    *   MRP (Maximum Rated Pressure): 28 bar (400 psig) - S6N / S8F\n    *   MOPD (Maximum Operating Pressure Differential): 20.7 bar (300 psig) - S6N / S8F\n*   **Other:** Replaceable Piston Plug Assembly, Pilot Light Available\n\n**2. Target Applications/Use Cases:**\n\n*   **Industrial Refrigeration**\n*   **Commercial Refrigeration**\n*   **Pilot Solenoid Valve:**  Used to actuate gas-powered valves in suction lines.\n*   **Automatic Liquid Flow Stop:** To Thermal Expansion Valves, Float Valves, or Hand Expansion Valves.\n*   **Purge Point Solenoids**\n\n**3. Competitive Advantages (if mentioned):**\n\n*   **Interchangeability:** Plunger-Needle Assembly is the same for S4A, S5A, S8F, and S6A models. The same coil fits all Refrigerating Specialties Solenoid Valves, simplifying maintenance and reducing inventory.\n*   **Durability:** Coil housing is rain-tight and surpasses NEMA salt spray test, suggesting robust design for harsh environments.\n*   **Replaceable Parts:** PTFE Seat- S6N (Replaceable), Replaceable Piston Plug Assembly for ease of maintenance and repair.\n*   **S8F Valve:** The S8F is a pilot operated valve which features a higher flow capacity than the S6N.\n\n**4. Technical Capabilities:**\n\n*   **On/Off Control:** Provides reliable on/off control of fluid flow.\n*   **Pressure Handling:** Suitable for pressures up to 28 bar (400 psig) MRP and 20.7 bar (300 psig) MOPD.\n*   **Refrigerant Compatibility:** Designed to control the flow of refrigerant.\n*   **Environmental Protection:** NEMA 3R and NEMA 4 rated coil housing provides protection against rain and other environmental factors.\n*   **Electrical Compatibility:**  Uses a common coil design across multiple valve models.\n\n**5. Any Unique Selling Points:**\n\n*   **Pilot Valve Specialization (S6N):** The S6N is specifically highlighted for use as a pilot solenoid valve, indicating a design optimization for this application.\n*   **Interchangeability for Multiple Valves:** Plunger-Needle Assembly is the same for S4A, S5A, S8F, and S6A models. The same coil fits all Refrigerating Specialties Solenoid Valves.\n*   **S8F Valve:** Pilot operated valve with higher flow capacity than the S6N.\n"
+  },
+  {
+    "file": "s6n05nw13b1xs_1fae98d8_1.json",
+    "product_info": {
+      "part_number": "S6N05NW13B1XS",
+      "name": "Solenoid Valves S8F and S6N",
+      "short_description": "S6N 1/2WN 120",
+      "information": "A solenoid valve is an electrically operated device used to control the flow of liquids or gases in a fully open or fully closed configuration. The S6N & S8F are normally closed solenoid valves to control the flow of refrigerant. Like all Refrigerating Specialties Solenoid Valves, these valves do not modulate. When electrically energized, they open wide; when de-energized, the valves close to stop flow in the normal direction. The S8F is direct acting; the valve needle is lifted and held open electrically by the solenoid coil. No pressure drop or flow is required to open or hold open this valve. Thus, the S6N Solenoid Valve is ideal for use as a pilot solenoid valve.  The S8F is a pilot operated valve which features a higher flow capacity than the S6N.  Both valves are available with ductile iron or stainless steel bodies.   <br/><br/>Market:<br/>• Industrial Refrigeration<br/>• Commercial Refrigeration<br/><br/>Features and Benefits:<br/>• Standard Coil Housing Meets NEMA 3R and NEMA 4 - Rain Tight<br/>• Coil Housing Surpasses NEMA Salt Spray Test<br/>• Plunger-Needle Assembly Same for S4A, S5A, S8F, S6A<br/>• PTFE Seat- S6N (Replaceable)<br/>• Replaceable Piston Plug Assembly<br/>• Molded Class “F” Coil Construction<br/>• Same Coil Fits All Refrigerating Specialties Solenoid Valves<br/>• Pilot Light Available<br/>• Stainless Steel Needle<br/>• MRP 28 bar (400 psig)- S6N / S8F<br/>• MOPD 20.7 (300 psig)- S6N / S8F<br/><br/>Application:<br/>• Although too small for suction line applications in most cases, the S6N is often used as a pilot solenoid valve to actuate gas powered valves in suction lines<br/>• Automatic liquid flow stop to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves<br/>• Purge Point Solenoids",
+      "technical_specifications": [
+        {
+          "Check Valve Type": "Without Check Valve"
+        },
+        {
+          "Port Size (mm)": "5mm"
+        },
+        {
+          "Flange Type": "Weld Neck"
+        },
+        {
+          "Valve Material": "Standard Valve Material"
+        },
+        {
+          "Connection": "1/2\""
+        },
+        {
+          "Coil Type": "120AC~60Hz-Leaded Standard"
+        },
+        {
+          "Port Size (inch)": "3/16\""
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Model Number": "S6N 1/2WN 120"
+        },
+        {
+          "Maximum Pressure Differential": "20.7 bar, 300 psig"
+        },
+        {
+          "Maximum Operating Pressure": "27.6 bar, 400 psig"
+        },
+        {
+          "Port Size": "5 mm, 3/16 inch"
+        },
+        {
+          "Valve Type": "S6N"
+        },
+        {
+          "Flange Face Type": "Weld Neck"
+        },
+        {
+          "Connection Size": "1/2 inch"
+        },
+        {
+          "Coil Type": "120VAC (60Hz), Leaded Standard"
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Valve Material": "Standard Material"
+        },
+        {
+          "Check Valve Included": "Without Check Valve"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "1/2 inch",
+      "orifice_size": "",
+      "product_type": "",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-valves-s8f-and-s6n/s6n05nw13b1xs",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=S6N05NW13B1XS&vendor=discrete",
+          "divisionId": "687475",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Mounting Instructions for Industrial Solenoid Coils"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/302736.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Tube Gasket Instructions"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/313055.pdf"
+          },
+          {
+            "document-title": [
+              "Product Bulletin 30-91H - Solenoide S8F"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/Bulletin-30-91H---Solenoide-S8F.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Valves: S8F (Bul. 30-91)"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050009.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "What is a Solenoid Valve?"
+            ],
+            "document-type": "URL",
+            "document-url": "https://www.youtube.com/watch?v=76ma0u40M7A"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "Here's a structured analysis of the S6N05NW13B1XS - Solenoid Valves S8F and S6N based on the provided data:\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Normally closed solenoid valves (S6N and S8F).  Do not modulate (fully open or fully closed).\n*   **Function:** Control the flow of refrigerant.\n*   **Operation:**\n    *   S6N:  Suitable as a pilot solenoid valve.\n    *   S8F: Pilot operated valve with higher flow capacity. Direct acting.\n*   **Body Material:** Ductile iron or stainless steel (available options).\n*   **Connection Size:** 1/2 inch\n*   **Coil:**\n    *   Molded Class \"F\" coil construction.\n    *   Same coil fits all Refrigerating Specialties solenoid valves.\n*   **Other Features:**\n    *   Standard coil housing meets NEMA 3R and NEMA 4 (rain tight).\n    *   Coil housing surpasses NEMA salt spray test.\n    *   Plunger-needle assembly same for S4A, S5A, S8F, S6A\n    *   PTFE seat (S6N, replaceable).\n    *   Replaceable Piston Plug Assembly\n    *   Stainless Steel Needle\n    *   Pilot light available.\n*   **Pressure Ratings:**\n    *   MRP (Maximum Rated Pressure): 28 bar (400 psig) - S6N / S8F\n    *   MOPD (Maximum Operating Pressure Differential): 20.7 bar (300 psig) - S6N / S8F\n\n**2. Target Applications/Use Cases:**\n\n*   **Industrial Refrigeration**\n*   **Commercial Refrigeration**\n*   **Pilot solenoid valve** (especially S6N) to actuate gas-powered valves in suction lines.\n*   **Automatic liquid flow stop** to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves.\n*   **Purge Point Solenoids**\n\n**3. Competitive Advantages (if mentioned):**\n\n*   **Interchangeability:** The same coil fits all Refrigerating Specialties solenoid valves, simplifying maintenance and reducing inventory.\n*   **Durability:**  Coil housing designed to meet and surpass NEMA standards for rain tightness and salt spray resistance.\n*   **Reliability:** Stainless steel needle.\n*   **Replaceable components:** PTFE Seat- S6N and Replaceable Piston Plug Assembly simplifies maintainance and upkeep.\n\n**4. Technical Capabilities:**\n\n*   **Flow Control:**  On/off control of refrigerant flow.\n*   **Pilot Operation:** The S6N's suitability as a pilot valve suggests the ability to control larger valves or systems.\n*   **Pressure Handling:**  Capable of handling pressures up to 28 bar (400 psig).\n*   **Environmental Resistance:** NEMA 3R and 4 compliance indicates resistance to rain and other environmental factors.\n\n**5. Any Unique Selling Points (USPs):**\n\n*   **Versatile Coil:** The \"one coil fits all\" feature is a significant selling point for simplifying maintenance and reducing costs for customers who use multiple Refrigerating Specialties solenoid valves.\n*   **Pilot Valve Specialization (S6N):** Being specifically suited as a pilot valve gives the S6N a niche in systems using gas-powered valves.\n*   **PTFE Seat (S6N):** Replaceable seat increases the valve's longevity.\n"
+  },
+  {
+    "file": "s6n05nw13x0xs_4612d932_1.json",
+    "product_info": {
+      "part_number": "S6N05NW13X0XS",
+      "name": "Solenoid Valves S8F and S6N",
+      "short_description": "S6N 1/2WN",
+      "information": "A solenoid valve is an electrically operated device used to control the flow of liquids or gases in a fully open or fully closed configuration. The S6N & S8F are normally closed solenoid valves to control the flow of refrigerant. Like all Refrigerating Specialties Solenoid Valves, these valves do not modulate. When electrically energized, they open wide; when de-energized, the valves close to stop flow in the normal direction. The S8F is direct acting; the valve needle is lifted and held open electrically by the solenoid coil. No pressure drop or flow is required to open or hold open this valve. Thus, the S6N Solenoid Valve is ideal for use as a pilot solenoid valve.  The S8F is a pilot operated valve which features a higher flow capacity than the S6N.  Both valves are available with ductile iron or stainless steel bodies.   <br/><br/>Market:<br/>• Industrial Refrigeration<br/>• Commercial Refrigeration<br/><br/>Features and Benefits:<br/>• Standard Coil Housing Meets NEMA 3R and NEMA 4 - Rain Tight<br/>• Coil Housing Surpasses NEMA Salt Spray Test<br/>• Plunger-Needle Assembly Same for S4A, S5A, S8F, S6A<br/>• PTFE Seat- S6N (Replaceable)<br/>• Replaceable Piston Plug Assembly<br/>• Molded Class “F” Coil Construction<br/>• Same Coil Fits All Refrigerating Specialties Solenoid Valves<br/>• Pilot Light Available<br/>• Stainless Steel Needle<br/>• MRP 28 bar (400 psig)- S6N / S8F<br/>• MOPD 20.7 (300 psig)- S6N / S8F<br/><br/>Application:<br/>• Although too small for suction line applications in most cases, the S6N is often used as a pilot solenoid valve to actuate gas powered valves in suction lines<br/>• Automatic liquid flow stop to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves<br/>• Purge Point Solenoids",
+      "technical_specifications": [
+        {
+          "Check Valve Type": "Without Check Valve"
+        },
+        {
+          "Port Size (mm)": "5mm"
+        },
+        {
+          "Flange Type": "Weld Neck"
+        },
+        {
+          "Valve Material": "Standard Valve Material"
+        },
+        {
+          "Connection": "1/2\""
+        },
+        {
+          "Port Size (inch)": "3/16\""
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Model Number": "S6N 1/2WN"
+        },
+        {
+          "Coil Type": "No Coil AC-No Coil Style"
+        },
+        {
+          "Maximum Pressure Differential": "20.7 bar, 300 psig"
+        },
+        {
+          "Maximum Operating Pressure": "27.6 bar, 400 psig"
+        },
+        {
+          "Port Size": "5 mm, 3/16 inch"
+        },
+        {
+          "Valve Type": "S6N"
+        },
+        {
+          "Flange Face Type": "Weld Neck"
+        },
+        {
+          "Connection Size": "1/2 inch"
+        },
+        {
+          "Coil Type": "No Coil AC, No Coil Style"
+        },
+        {
+          "Strainer Type": "Without Strainer"
+        },
+        {
+          "Valve Material": "Standard Material"
+        },
+        {
+          "Check Valve Included": "Without Check Valve"
+        }
+      ],
+      "body_material": "",
+      "connection_size": "1/2 inch",
+      "orifice_size": "",
+      "product_type": "",
+      "price": null,
+      "product_url": "https://ph.parker.com/us/en/solenoid-valves-s8f-and-s6n/s6n05nw13x0xs",
+      "cad_files": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkersvdaftermarket&hidePortlets=navigation&part=S6N05NW13X0XS&vendor=discrete",
+          "divisionId": "687475",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "documents": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Solenoid Valves: S8F (Bul. 30-91)"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050009.pdf"
+          },
+          {
+            "document-title": [
+              "Solenoid Tube Gasket Instructions"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/313055.pdf"
+          },
+          {
+            "document-title": [
+              "Product Bulletin 30-91H - Solenoide S8F"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/Bulletin-30-91H---Solenoide-S8F.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "What is a Solenoid Valve?"
+            ],
+            "document-type": "URL",
+            "document-url": "https://www.youtube.com/watch?v=76ma0u40M7A"
+          }
+        ]
+      }
+    },
+    "llm_analysis": "## Competitor Product Analysis: S6N05NW13X0XS - Solenoid Valves S8F and S6N\n\nHere's a structured analysis of the provided data:\n\n**1. Key Specifications and Features:**\n\n*   **Type:** Solenoid Valve (Normally Closed)\n*   **Function:** Controls flow of liquids or gases in a fully open/fully closed configuration (no modulation).\n*   **Models:** S6N (Pilot Solenoid Valve), S8F (Pilot Operated Valve)\n*   **Body Material:** Ductile Iron or Stainless Steel (available options)\n*   **Connection Size:** 1/2 inch\n*   **Coil Housing:** Meets NEMA 3R and NEMA 4 (Rain Tight), Surpasses NEMA Salt Spray Test\n*   **Coil:** Molded Class \"F\" Construction, Universal (fits all Refrigerating Specialties Solenoid Valves)\n*   **Other Features:**\n    *   PTFE Seat (S6N - Replaceable)\n    *   Replaceable Piston Plug Assembly\n    *   Pilot Light Available\n    *   Stainless Steel Needle\n\n**2. Target Applications/Use Cases:**\n\n*   **Industrial Refrigeration**\n*   **Commercial Refrigeration**\n*   **S6N:**\n    *   Pilot solenoid valve to actuate gas powered valves in suction lines\n    *   Automatic liquid flow stop to Thermal Expansion Valves, Float Valves, or Hand Expansion Valves\n    *   Purge Point Solenoids\n\n**3. Competitive Advantages (if mentioned):**\n\n*   **S8F High Flow:** The S8F has a higher flow capacity than the S6N.\n*   **Interchangeability:** Plunger-Needle Assembly is the same for multiple valve models (S4A, S5A, S8F, S6A)\n*   **Universal Coil:** The same coil fits all Refrigerating Specialties Solenoid Valves, simplifying maintenance and inventory.\n*   **Robust Construction:** Coil Housing meets stringent NEMA standards (Rain Tight and Salt Spray Test).\n*   **Replaceable Parts:** PTFE Seat (S6N) and Piston Plug Assembly are replaceable, extending valve lifespan.\n\n**4. Technical Capabilities:**\n\n*   **Flow Control:** On/Off control of refrigerants.\n*   **Pressure Rating:**\n    *   MRP (Maximum Refrigerant Pressure): 28 bar (400 psig)\n    *   MOPD (Maximum Operating Pressure Differential): 20.7 bar (300 psig)\n*   **Electrical:** Electrically operated, utilizing a solenoid coil.\n*   **Direct Acting (S8F):** Operates independently of pressure drop or flow for opening/holding open.\n\n**5. Unique Selling Points (USPs):**\n\n*   **Pilot Valve Focus (S6N):** Specifically designed for pilot valve applications, particularly in suction lines.\n*   **Universal Coil Design:** Reduces complexity and cost for users with multiple Refrigerating Specialties solenoid valves.\n*   **High Flow Option (S8F):** Provides a high flow option in the same valve family for applications requiring greater capacity.\n*   **Robust and Reliable:** Built to withstand harsh environments with NEMA-rated housing and replaceable components.\n"
+  }
+]
