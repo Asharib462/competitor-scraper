@@ -21,12 +21,88 @@ class GeminiProVisionExtractor:
         self.model = genai.GenerativeModel('gemini-2.5-pro')
         self.all_extracted_data = []
 
-    def extract_from_page(self, page_image, page_num: int, total_pages: int, source_file: str):
-        """Extract all solenoid data from a single PDF page using Gemini Pro Vision with retry logic."""
+    def extract_page_text_ocr(self, page):
+        """Extract text from PDF page using PyMuPDF OCR."""
+        try:
+            text = page.get_text("text")
+            # Clean up text - remove excessive whitespace
+            lines = [line.strip() for line in text.split('\n') if line.strip()]
+            return '\n'.join(lines)
+        except Exception as e:
+            return f"OCR failed: {e}"
+
+    def get_page_context(self, page_image, page_ocr_text: str, page_num: int):
+        """Generate a detailed summary of the page structure, content, and relationships."""
+
+        context_prompt = f"""Analyze page {page_num} of this technical solenoid valve catalog in detail.
+
+📄 OCR TEXT EXTRACTED FROM PAGE:
+{page_ocr_text}
+
+Now analyze the IMAGE along with the OCR text above:
+
+Provide a comprehensive summary covering:
+
+📍 PAGE LAYOUT & STRUCTURE:
+- What is the primary purpose of this page? (product specs, coils, valves, intro, index, etc.)
+- Describe the table structure(s): How many tables? How are they organized?
+- Where are different product types located? (top section, bottom section, left/right columns)
+
+🔧 PRODUCT IDENTIFICATION:
+- What product types are present? (valves, coils, accessories, service kits, etc.)
+- How can you distinguish between valve rows and coil rows in the tables?
+- Which columns contain model numbers/product IDs?
+- Are there any rows WITHOUT product IDs? (header rows, rating rows, note rows)
+
+📊 SHARED SPECIFICATIONS:
+- Are there shared ratings/specs that apply to multiple products? (voltage, pressure, temperature)
+- How do you know which specs belong to which product?
+- Are ratings given once for a group of products, or per product?
+
+🔗 INTER-PAGE RELATIONSHIPS:
+- Does this page reference other pages? ("continued on page X", "see page Y")
+- Is this a continuation of a table from a previous page?
+- Are there notes that affect how to interpret the data?
+
+⚠️ CRITICAL DISTINCTIONS:
+- How to avoid mixing valve and coil data?
+- How to identify which specifications belong to valves vs coils when they share a table?
+- What indicates a row should NOT be extracted? (subtotals, headers, notes)
+
+Return a detailed summary (5-10 sentences) that will help accurately extract data.
+Return ONLY the summary text, no JSON."""
+
+        try:
+            response = self.model.generate_content([context_prompt, page_image])
+            return response.text.strip()
+        except Exception as e:
+            return f"Unable to generate context: {e}"
+
+    def extract_from_page(self, page_image, page_num: int, total_pages: int, source_file: str, pdf_page=None):
+        """Extract all solenoid data from a single PDF page using three-pass approach: OCR + Context + Extraction."""
 
         print(f"  Processing page {page_num}/{total_pages}...", end='', flush=True)
 
+        # PASS 1: OCR - Extract text from PDF
+        page_ocr_text = ""
+        if pdf_page:
+            page_ocr_text = self.extract_page_text_ocr(pdf_page)
+            print(f"\n    [OCR: {len(page_ocr_text)} chars]", end='', flush=True)
+
+        # PASS 2: Get detailed page context/summary using image + OCR
+        page_context = self.get_page_context(page_image, page_ocr_text, page_num)
+        print(f"\n    [Context: {len(page_context)} chars]", end='', flush=True)
+
+        # PASS 3: Extract data using image + OCR + context
         prompt = f"""You are analyzing page {page_num} of a technical solenoid valve catalog.
+
+📄 OCR TEXT FROM PAGE:
+{page_ocr_text}
+
+📋 PAGE CONTEXT (structure and guidance):
+{page_context}
+
+Now use the IMAGE, OCR TEXT, and CONTEXT above to extract the data accurately.
 
 CRITICAL TASK: Extract ALL solenoid valve and coil data from this page with COMPLETE specifications.
 
@@ -107,6 +183,16 @@ EXTRACTION RULES:
 ✓ Use EXACT units from the source table - no conversions
 ✓ Verify character accuracy (4≠9, p≠f, case matters)
 ✓ Preserve exact model number spelling and capitalization
+
+🚨 CRITICAL: USE OCR TEXT + CONTEXT + IMAGE TOGETHER:
+✓ Use OCR text for EXACT character values (model numbers, specs) - it's more accurate than reading from image
+✓ Use IMAGE for understanding table structure and spatial relationships
+✓ Use CONTEXT to distinguish valve vs coil data and avoid mixing them
+✓ ONLY extract rows that have a model_number/product ID in the OCR text
+✓ SKIP rows without product IDs (headers, notes, subtotals, rating rows)
+✓ If context mentions shared specs, replicate them for each product as needed
+✓ Follow the context's guidance on which data belongs to valves vs coils
+✓ If a row has no model number in OCR text, do NOT extract it as a product
 
 Return ONLY valid JSON array, no other text."""
 
@@ -215,12 +301,13 @@ Return ONLY valid JSON array, no other text."""
                 img_data = pix.tobytes("png")
                 page_image = Image.open(BytesIO(img_data))
 
-                # Extract data from this page
+                # Extract data from this page with OCR + Context + Extraction
                 page_data = self.extract_from_page(
                     page_image,
                     page_num + 1,
                     total_pages,
-                    Path(pdf_path).name
+                    Path(pdf_path).name,
+                    pdf_page=page  # Pass PDF page for OCR
                 )
                 self.all_extracted_data.extend(page_data)
 
@@ -269,13 +356,17 @@ Return ONLY valid JSON array, no other text."""
             df.to_excel(writer, sheet_name='Solenoid_Data', index=False)
 
             # Auto-adjust columns
+            from openpyxl.utils import get_column_letter
             worksheet = writer.sheets['Solenoid_Data']
             for idx, col in enumerate(df.columns):
-                max_len = min(max(df[col].astype(str).apply(len).max(), len(col)) + 2, 50)
-                col_letter = chr(65 + idx) if idx < 26 else chr(65 + idx//26 - 1) + chr(65 + idx%26)
                 try:
+                    max_len = df[col].astype(str).apply(len).max()
+                    if pd.isna(max_len):
+                        max_len = len(col)
+                    max_len = min(max(max_len, len(col)) + 2, 50)
+                    col_letter = get_column_letter(idx + 1)
                     worksheet.column_dimensions[col_letter].width = max_len
-                except:
+                except Exception as e:
                     pass
 
         print(f"✓ Exported {len(df)} entries with {len(df.columns)} columns")
@@ -306,7 +397,7 @@ def main():
         output_dir = "../processed_data"
         os.makedirs(output_dir, exist_ok=True)
 
-        output_file = os.path.join(output_dir, "sporlan_extraction_gemini_pro_vision.xlsx")
+        output_file = os.path.join(output_dir, "sporlan_extraction_gemini_pro_vision_ocr_context.xlsx")
         extractor.export_to_excel(df, output_file)
 
         print(f"\n{'='*70}")

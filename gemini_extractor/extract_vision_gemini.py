@@ -269,13 +269,17 @@ Return ONLY valid JSON array, no other text."""
             df.to_excel(writer, sheet_name='Solenoid_Data', index=False)
 
             # Auto-adjust columns
+            from openpyxl.utils import get_column_letter
             worksheet = writer.sheets['Solenoid_Data']
             for idx, col in enumerate(df.columns):
-                max_len = min(max(df[col].astype(str).apply(len).max(), len(col)) + 2, 50)
-                col_letter = chr(65 + idx) if idx < 26 else chr(65 + idx//26 - 1) + chr(65 + idx%26)
                 try:
+                    max_len = df[col].astype(str).apply(len).max()
+                    if pd.isna(max_len):
+                        max_len = len(col)
+                    max_len = min(max(max_len, len(col)) + 2, 50)
+                    col_letter = get_column_letter(idx + 1)
                     worksheet.column_dimensions[col_letter].width = max_len
-                except:
+                except Exception as e:
                     pass
 
         print(f"✓ Exported {len(df)} entries with {len(df.columns)} columns")
