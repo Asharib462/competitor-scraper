@@ -73,6 +73,13 @@ ai_agent_results.json
 *.xltx
 *.xltm
 
+# Images (test/sample images)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+
 # Cache
 .cache/
 *.cache

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Image Upload</title>
+</head>
+<body>
+    <h1>Test Image Upload</h1>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <button id="uploadBtn">Upload & Identify</button>
+
+    <div id="status"></div>
+    <div id="result" style="margin-top: 20px; padding: 20px; background: #f0f0f0;"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8001';
+        const uploadBtn = document.getElementById('uploadBtn');
+        const imageInput = document.getElementById('imageInput');
+        const status = document.getElementById('status');
+        const result = document.getElementById('result');
+
+        uploadBtn.addEventListener('click', async () => {
+            const file = imageInput.files[0];
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+
+            status.textContent = 'Uploading...';
+            result.innerHTML = '';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                console.log('Uploading to:', `${API_BASE_URL}/api/v1/products/identify-from-image`);
+
+                const response = await fetch(`${API_BASE_URL}/api/v1/products/identify-from-image`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log('Response status:', response.status);
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed');
+                }
+
+                const data = await response.json();
+                console.log('Success:', data);
+
+                status.textContent = 'Success!';
+                result.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+
+            } catch (error) {
+                console.error('Error:', error);
+                status.textContent = 'Error: ' + error.message;
+                result.innerHTML = '<div style="color: red;">Error: ' + error.message + '</div>';
+            }
+        });
+    </script>
+</body>
+</html>

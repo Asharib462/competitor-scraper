@@ -1,5 +1,5 @@
 // Configuration
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = 'http://localhost:8001';
 
 // DOM Elements
 const searchForm = document.getElementById('searchForm');
@@ -400,6 +400,179 @@ function resetSearch() {
     modelNumberInput.focus();
 }
 
+// Image Upload Functionality - Initialize after DOM is ready
+let selectedImageFile = null;
+
+function setupImageUpload() {
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const fileName = document.getElementById('fileName');
+    const identifyBtn = document.getElementById('identifyBtn');
+    const imageResult = document.getElementById('imageResult');
+    const imageResultContent = document.getElementById('imageResultContent');
+
+    console.log('Setting up image upload...');
+    console.log('Elements found:', {
+        imageInput: !!imageInput,
+        imagePreview: !!imagePreview,
+        previewImg: !!previewImg,
+        fileName: !!fileName,
+        identifyBtn: !!identifyBtn
+    });
+
+    // Handle image selection
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            console.log('Image selected');
+            const file = e.target.files[0];
+            if (file) {
+                console.log('File details:', file.name, file.size, file.type);
+                selectedImageFile = file;
+                fileName.textContent = file.name;
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    console.log('Image loaded, displaying preview');
+                    previewImg.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    imageResult.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        console.log('Image input listener attached');
+    } else {
+        console.error('imageInput element not found!');
+    }
+
+    // Handle identify button click
+    if (identifyBtn) {
+        identifyBtn.addEventListener('click', async function() {
+            console.log('Identify button clicked');
+            if (!selectedImageFile) {
+                alert('Please select an image first');
+                return;
+            }
+
+            console.log('Starting identification...');
+            // Show loading
+            identifyBtn.disabled = true;
+            identifyBtn.textContent = '🔄 Identifying...';
+            imageResult.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedImageFile);
+
+                console.log('Calling API:', `${API_BASE_URL}/api/v1/products/identify-from-image`);
+
+                const response = await fetch(`${API_BASE_URL}/api/v1/products/identify-from-image`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log('API response status:', response.status);
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    console.error('API error:', errorData);
+                    throw new Error(errorData.detail || 'Failed to identify product');
+                }
+
+                const data = await response.json();
+                console.log('API response data:', data);
+                displayImageResult(data);
+
+            } catch (error) {
+                console.error('Image identification error:', error);
+                imageResultContent.innerHTML = `
+                    <div style="color: #dc3545;">
+                        <strong>Error:</strong> ${escapeHtml(error.message)}
+                    </div>
+                `;
+                imageResult.style.display = 'block';
+            } finally {
+                identifyBtn.disabled = false;
+                identifyBtn.innerHTML = '🔍 Identify Product';
+            }
+        });
+        console.log('Identify button listener attached');
+    } else {
+        console.error('identifyBtn element not found!');
+    }
+}
+
+// Call setup when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupImageUpload);
+} else {
+    setupImageUpload();
+}
+
+function displayImageResult(data) {
+    let html = '<table style="width: 100%; border-collapse: collapse;">';
+
+    const fields = [
+        { key: 'model_number', label: 'Model Number' },
+        { key: 'brand', label: 'Brand/Manufacturer' },
+        { key: 'product_name', label: 'Product Name' },
+        { key: 'series', label: 'Series' },
+        { key: 'catalog_number', label: 'Catalog Number' },
+        { key: 'serial_number', label: 'Serial Number' },
+        { key: 'confidence', label: 'Confidence', format: (v) => `${(v * 100).toFixed(1)}%` },
+        { key: 'source_text', label: 'Extracted Text' }
+    ];
+
+    fields.forEach(field => {
+        const value = data[field.key];
+        if (value !== null && value !== undefined && value !== '') {
+            const displayValue = field.format ? field.format(value) : escapeHtml(value);
+            html += `
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 10px; font-weight: 600; width: 40%;">${field.label}:</td>
+                    <td style="padding: 10px;">${displayValue}</td>
+                </tr>
+            `;
+        }
+    });
+
+    html += '</table>';
+
+    // Add search button if model number and brand are available
+    if (data.model_number && data.brand) {
+        const brandLower = data.brand.toLowerCase();
+        html += `
+            <div style="margin-top: 20px;">
+                <button
+                    onclick="searchFromImage('${escapeHtml(data.model_number)}', '${escapeHtml(brandLower)}')"
+                    class="btn-primary"
+                    style="width: 100%;">
+                    🔍 Find Danfoss Equivalent for ${escapeHtml(data.model_number)}
+                </button>
+            </div>
+        `;
+    }
+
+    imageResultContent.innerHTML = html;
+    imageResult.style.display = 'block';
+}
+
+function searchFromImage(modelNumber, manufacturer) {
+    // Populate search form
+    manufacturerSelect.value = manufacturer;
+    modelNumberInput.value = modelNumber;
+
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Trigger search
+    setTimeout(() => {
+        searchForm.dispatchEvent(new Event('submit'));
+    }, 500);
+}
+
 // Utility functions
 function escapeHtml(text) {
     if (text === null || text === undefined) return '';
@@ -413,3 +586,4 @@ window.selectAutocomplete = selectAutocomplete;
 window.showProductDetails = showProductDetails;
 window.closeModal = closeModal;
 window.resetSearch = resetSearch;
+window.searchFromImage = searchFromImage;
