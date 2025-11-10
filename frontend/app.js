@@ -139,20 +139,27 @@ async function handleSearch(e) {
     const manufacturer = manufacturerSelect.value;
     const modelNumber = modelNumberInput.value.trim();
 
-    if (!manufacturer || !modelNumber) {
-        showError('Please select a manufacturer and enter a model number');
+    if (!modelNumber) {
+        showError('Please enter a model number');
         return;
     }
 
     // Store current search
     currentSearch = { manufacturer, modelNumber };
 
-    // Show loading state
-    showLoading();
+    // Hide all states first, then show loading
     hideAllStates();
+    showLoading();
 
+    // Perform the search
+    await performSearch(modelNumber);
+}
+
+// Extracted search logic that can be called from both form and image upload
+async function performSearch(modelNumber) {
     try {
-        const url = `${API_BASE_URL}/api/v1/products/search?model_number=${encodeURIComponent(modelNumber)}&manufacturer=${encodeURIComponent(manufacturer)}&limit=20`;
+        // Use search-by-specs endpoint which handles model number search better
+        const url = `${API_BASE_URL}/api/v1/products/search-by-specs?model_number=${encodeURIComponent(modelNumber)}`;
 
         const response = await fetch(url);
 
@@ -532,17 +539,20 @@ if (document.readyState === 'loading') {
 }
 
 function displayImageResult(data) {
+    const imageResultContent = document.getElementById('imageResultContent');
+    const imageResult = document.getElementById('imageResult');
+
+    // Display extracted information
     let html = '<table style="width: 100%; border-collapse: collapse;">';
 
     const fields = [
         { key: 'model_number', label: 'Model Number' },
         { key: 'brand', label: 'Brand/Manufacturer' },
+        { key: 'product_type', label: 'Product Type' },
         { key: 'product_name', label: 'Product Name' },
         { key: 'series', label: 'Series' },
         { key: 'catalog_number', label: 'Catalog Number' },
-        { key: 'serial_number', label: 'Serial Number' },
-        { key: 'confidence', label: 'Confidence', format: (v) => `${(v * 100).toFixed(1)}%` },
-        { key: 'source_text', label: 'Extracted Text' }
+        { key: 'serial_number', label: 'Serial Number' }
     ];
 
     fields.forEach(field => {
@@ -560,18 +570,13 @@ function displayImageResult(data) {
 
     html += '</table>';
 
-    // Add search button if model number and brand are available
-    if (data.model_number && data.brand) {
-        const brandLower = data.brand.toLowerCase();
+    // Add search button if model number is available
+    if (data.model_number) {
         html += `
-            <div style="margin-top: 20px;">
-                <button
-                    onclick="searchFromImage('${escapeHtml(data.model_number)}', '${escapeHtml(brandLower)}')"
-                    class="btn-primary"
-                    style="width: 100%;">
-                    🔍 Find Danfoss Equivalent for ${escapeHtml(data.model_number)}
-                </button>
-            </div>
+            <button onclick="searchFromImageData('${escapeHtml(data.model_number)}', '${escapeHtml(data.brand || '')}')"
+                    class="btn-primary" style="width: 100%; margin-top: 15px;">
+                🔍 Find Danfoss Equivalent for ${escapeHtml(data.model_number)}
+            </button>
         `;
     }
 
@@ -579,18 +584,18 @@ function displayImageResult(data) {
     imageResult.style.display = 'block';
 }
 
-function searchFromImage(modelNumber, manufacturer) {
-    // Populate search form
-    manufacturerSelect.value = manufacturer;
-    modelNumberInput.value = modelNumber;
+// Search from image data
+function searchFromImageData(modelNumber, brand) {
+    // Store the search info
+    currentSearch = { manufacturer: brand, modelNumber: modelNumber };
 
-    // Scroll to top
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Hide image result and show loading
+    document.getElementById('imageResult').style.display = 'none';
+    hideAllStates();
+    showLoading();
 
-    // Trigger search
-    setTimeout(() => {
-        searchForm.dispatchEvent(new Event('submit'));
-    }, 500);
+    // Perform the search
+    performSearch(modelNumber);
 }
 
 // Utility functions

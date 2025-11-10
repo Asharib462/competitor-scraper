@@ -289,7 +289,7 @@ async def root():
 @app.get("/api/v1/products/search", response_model=SearchResponse, tags=["Search"])
 async def search_products(
     model_number: str = Query(..., description="Competitor product model number"),
-    manufacturer: str = Query(..., description="Competitor manufacturer name (e.g., 'sporlan', 'parker')"),
+    manufacturer: Optional[str] = Query(None, description="Competitor manufacturer name (optional, e.g., 'sporlan', 'parker')"),
     limit: int = Query(10, ge=1, le=50, description="Maximum number of results")
 ):
     """
@@ -488,6 +488,10 @@ async def search_by_specifications(
     frequency_hz: Optional[float] = Query(None, description="Frequency in Hz"),
     inlet_connection_size: Optional[float] = Query(None, description="Inlet connection size"),
     inlet_unit: Optional[str] = Query("mm", description="Inlet size unit: 'mm' or 'in'"),
+    outlet_connection_size: Optional[float] = Query(None, description="Outlet connection size"),
+    outlet_unit: Optional[str] = Query("mm", description="Outlet size unit: 'mm' or 'in'"),
+    connection_size: Optional[float] = Query(None, description="General connection size"),
+    connection_unit: Optional[str] = Query("mm", description="Connection size unit: 'mm' or 'in'"),
     power_consumption_w: Optional[float] = Query(None, description="Power consumption in watts"),
     flow_value: Optional[float] = Query(None, description="Flow coefficient value"),
     flow_unit: Optional[str] = Query("Kv", description="Flow unit: 'Kv' or 'Cv'"),
@@ -523,74 +527,118 @@ async def search_by_specifications(
             danfoss_product = cursor.fetchone()
 
             if danfoss_product:
-                # This is a Danfoss product - return it directly as a perfect match
+                # This is a Danfoss product
                 is_danfoss_product = True
                 product_dict = dict(danfoss_product)
 
-                # Get refrigerants
-                cursor.execute("""
-                    SELECT r.code FROM refrigerants r
-                    JOIN product_refrigerants pr ON r.id = pr.refrigerant_id
-                    WHERE pr.product_id = ?
-                """, (product_dict['id'],))
-                refrigerants = [row[0] for row in cursor.fetchall()]
+                # Check if any specifications were provided (beyond just model_number)
+                specs_provided = any([
+                    orifice_size_mm, supply_voltage_v, frequency_hz, inlet_connection_size,
+                    outlet_connection_size, connection_size, power_consumption_w, flow_value,
+                    max_working_pressure, min_medium_temp_c is not None, max_medium_temp_c is not None
+                ])
 
-                # Build product response
-                product = Product(
-                    id=product_dict['id'],
-                    model_number=product_dict['model_number'],
-                    product_name=product_dict['product_name'],
-                    series=product_dict['series'],
-                    manufacturer="Danfoss A/S",
-                    product_type=product_dict.get('product_type'),
-                    inlet_connection_type=product_dict.get('inlet_connection_type'),
-                    inlet_size_in=product_dict.get('inlet_size_in'),
-                    outlet_connection_type=product_dict.get('outlet_connection_type'),
-                    outlet_size_in=product_dict.get('outlet_size_in'),
-                    connection_type=product_dict.get('connection_type'),
-                    connection_size_in=product_dict.get('connection_size_in'),
-                    port_size_in=product_dict.get('port_size_in'),
-                    max_working_pressure_psi=product_dict.get('max_working_pressure_psi'),
-                    max_diff_pressure_psi=product_dict.get('max_diff_pressure_psi'),
-                    min_diff_pressure_psi=product_dict.get('min_diff_pressure_psi'),
-                    medium_temp_min_c=product_dict.get('medium_temp_min_c'),
-                    medium_temp_max_c=product_dict.get('medium_temp_max_c'),
-                    ambient_temp_min_c=product_dict.get('ambient_temp_min_c'),
-                    ambient_temp_max_c=product_dict.get('ambient_temp_max_c'),
-                    voltage_ac=product_dict.get('voltage_ac'),
-                    voltage_dc=product_dict.get('voltage_dc'),
-                    voltage_range=product_dict.get('voltage_range'),
-                    frequency_hz=product_dict.get('frequency_hz'),
-                    frequency_range=product_dict.get('frequency_range'),
-                    power_watts=product_dict.get('power_watts'),
-                    cv_value=product_dict.get('cv_value'),
-                    kv_value=product_dict.get('kv_value'),
-                    orifice_size_mm=product_dict.get('orifice_size_mm'),
-                    body_material=product_dict.get('body_material'),
-                    seal_material=product_dict.get('seal_material'),
-                    valve_operation=product_dict.get('valve_operation'),
-                    enclosure=product_dict.get('enclosure'),
-                    coil_compatibility=product_dict.get('coil_compatibility'),
-                    notes=product_dict.get('notes'),
-                    refrigerants=refrigerants
-                )
+                # If no specs provided, return as 100% exact match (just model lookup)
+                if not specs_provided:
+                    # Get refrigerants
+                    cursor.execute("""
+                        SELECT r.code FROM refrigerants r
+                        JOIN product_refrigerants pr ON r.id = pr.refrigerant_id
+                        WHERE pr.product_id = ?
+                    """, (product_dict['id'],))
+                    refrigerants = [row[0] for row in cursor.fetchall()]
 
-                # Return as exact match (100%)
-                danfoss_match = DanfossEquivalent(
-                    match_score=100.0,
-                    match_type="exact",
-                    product=product,
-                    key_specs=[],
-                    compatible_coils=[],
-                    differences=[],
-                    field_matches=[]
-                )
+                    # Build product response
+                    product = Product(
+                        id=product_dict['id'],
+                        model_number=product_dict['model_number'],
+                        product_name=product_dict['product_name'],
+                        series=product_dict['series'],
+                        manufacturer="Danfoss A/S",
+                        product_type=product_dict.get('product_type'),
+                        inlet_connection_type=product_dict.get('inlet_connection_type'),
+                        inlet_size_in=product_dict.get('inlet_size_in'),
+                        outlet_connection_type=product_dict.get('outlet_connection_type'),
+                        outlet_size_in=product_dict.get('outlet_size_in'),
+                        connection_type=product_dict.get('connection_type'),
+                        connection_size_in=product_dict.get('connection_size_in'),
+                        port_size_in=product_dict.get('port_size_in'),
+                        max_working_pressure_psi=product_dict.get('max_working_pressure_psi'),
+                        max_diff_pressure_psi=product_dict.get('max_diff_pressure_psi'),
+                        min_diff_pressure_psi=product_dict.get('min_diff_pressure_psi'),
+                        medium_temp_min_c=product_dict.get('medium_temp_min_c'),
+                        medium_temp_max_c=product_dict.get('medium_temp_max_c'),
+                        ambient_temp_min_c=product_dict.get('ambient_temp_min_c'),
+                        ambient_temp_max_c=product_dict.get('ambient_temp_max_c'),
+                        voltage_ac=product_dict.get('voltage_ac'),
+                        voltage_dc=product_dict.get('voltage_dc'),
+                        voltage_range=product_dict.get('voltage_range'),
+                        frequency_hz=product_dict.get('frequency_hz'),
+                        frequency_range=product_dict.get('frequency_range'),
+                        power_watts=product_dict.get('power_watts'),
+                        cv_value=product_dict.get('cv_value'),
+                        kv_value=product_dict.get('kv_value'),
+                        orifice_size_mm=product_dict.get('orifice_size_mm'),
+                        body_material=product_dict.get('body_material'),
+                        seal_material=product_dict.get('seal_material'),
+                        valve_operation=product_dict.get('valve_operation'),
+                        enclosure=product_dict.get('enclosure'),
+                        coil_compatibility=product_dict.get('coil_compatibility'),
+                        notes=product_dict.get('notes'),
+                        refrigerants=refrigerants
+                    )
 
-                return SearchResponse(
-                    query={"model_number": model_number, "source": "Danfoss direct search"},
-                    total_results=1,
-                    danfoss_equivalents=[danfoss_match]
-                )
+                    # Return as exact match (100%) - model number lookup only
+                    danfoss_match = DanfossEquivalent(
+                        match_score=100.0,
+                        match_type="exact",
+                        product=product,
+                        key_specs=[],
+                        compatible_coils=[],
+                        differences=[],
+                        field_matches=[]
+                    )
+
+                    return SearchResponse(
+                        query={"model_number": model_number, "source": "Danfoss direct search"},
+                        total_results=1,
+                        danfoss_equivalents=[danfoss_match]
+                    )
+
+                # If specs were provided, use this Danfoss product's specs as the search criteria
+                # Extract specs from the found Danfoss product and use them for matching
+                if not orifice_size_mm and product_dict.get('orifice_size_mm'):
+                    orifice_size_mm = product_dict['orifice_size_mm']
+                # IMPORTANT: port_size and orifice_size are the same concept!
+                # If no orifice_size, check port_size and convert to mm
+                if not orifice_size_mm and product_dict.get('port_size_in'):
+                    orifice_size_mm = product_dict['port_size_in'] * 25.4  # Convert inches to mm
+                if not supply_voltage_v and (product_dict.get('voltage_ac') or product_dict.get('voltage_dc')):
+                    supply_voltage_v = product_dict.get('voltage_ac') or product_dict.get('voltage_dc')
+                if not frequency_hz and product_dict.get('frequency_hz'):
+                    frequency_hz = product_dict['frequency_hz']
+                if not inlet_connection_size and product_dict.get('inlet_size_in'):
+                    inlet_connection_size = product_dict['inlet_size_in']
+                    inlet_unit = 'in'
+                if not outlet_connection_size and product_dict.get('outlet_size_in'):
+                    outlet_connection_size = product_dict['outlet_size_in']
+                    outlet_unit = 'in'
+                if not connection_size and product_dict.get('connection_size_in'):
+                    connection_size = product_dict['connection_size_in']
+                    connection_unit = 'in'
+                if not power_consumption_w and product_dict.get('power_watts'):
+                    power_consumption_w = product_dict['power_watts']
+                if not flow_value and (product_dict.get('kv_value') or product_dict.get('cv_value')):
+                    if product_dict.get('kv_value'):
+                        flow_value = product_dict['kv_value']
+                        flow_unit = 'Kv'
+                    elif product_dict.get('cv_value'):
+                        flow_value = product_dict['cv_value']
+                        flow_unit = 'Cv'
+                if not max_working_pressure and product_dict.get('max_working_pressure_psi'):
+                    max_working_pressure = product_dict['max_working_pressure_psi']
+                    pressure_unit = 'psi'
+                # Continue with the normal matching flow below...
 
             # Not a Danfoss product - look for competitor product
             # Try exact match first
@@ -606,20 +654,21 @@ async def search_by_specifications(
             # If no exact match or exact match has no useful specs, try partial match
             if not competitor_product or not any([
                 dict(competitor_product).get('orifice_size_mm'),
+                dict(competitor_product).get('port_size_in'),  # Also check port_size
                 dict(competitor_product).get('voltage_ac'),
                 dict(competitor_product).get('voltage_dc'),
                 dict(competitor_product).get('power_watts'),
                 dict(competitor_product).get('kv_value'),
                 dict(competitor_product).get('cv_value')
             ]):
-                # Find best partial match with most specs
+                # Find best partial match with most specs (including port_size as an alternative to orifice_size)
                 cursor.execute("""
                     SELECT * FROM products
                     WHERE model_number LIKE ?
                     AND manufacturer_id != (SELECT id FROM manufacturers WHERE name = 'danfoss')
                     ORDER BY
                         CASE WHEN model_number = ? THEN 0 ELSE 1 END,
-                        (CASE WHEN orifice_size_mm IS NOT NULL THEN 1 ELSE 0 END +
+                        (CASE WHEN orifice_size_mm IS NOT NULL OR port_size_in IS NOT NULL THEN 1 ELSE 0 END +
                          CASE WHEN voltage_ac IS NOT NULL OR voltage_dc IS NOT NULL THEN 1 ELSE 0 END +
                          CASE WHEN power_watts IS NOT NULL THEN 1 ELSE 0 END +
                          CASE WHEN kv_value IS NOT NULL OR cv_value IS NOT NULL THEN 1 ELSE 0 END) DESC
@@ -633,6 +682,10 @@ async def search_by_specifications(
                 # Use competitor product specs to search
                 if not orifice_size_mm and product_dict.get('orifice_size_mm'):
                     orifice_size_mm = product_dict['orifice_size_mm']
+                # IMPORTANT: port_size and orifice_size are the same concept!
+                # If no orifice_size, check port_size and convert to mm
+                if not orifice_size_mm and product_dict.get('port_size_in'):
+                    orifice_size_mm = product_dict['port_size_in'] * 25.4  # Convert inches to mm
                 if not supply_voltage_v and (product_dict.get('voltage_ac') or product_dict.get('voltage_dc')):
                     supply_voltage_v = product_dict.get('voltage_ac') or product_dict.get('voltage_dc')
                 if not frequency_hz and product_dict.get('frequency_hz'):
@@ -640,6 +693,12 @@ async def search_by_specifications(
                 if not inlet_connection_size and product_dict.get('inlet_size_in'):
                     inlet_connection_size = product_dict['inlet_size_in']
                     inlet_unit = 'in'
+                if not outlet_connection_size and product_dict.get('outlet_size_in'):
+                    outlet_connection_size = product_dict['outlet_size_in']
+                    outlet_unit = 'in'
+                if not connection_size and product_dict.get('connection_size_in'):
+                    connection_size = product_dict['connection_size_in']
+                    connection_unit = 'in'
                 if not power_consumption_w and product_dict.get('power_watts'):
                     power_consumption_w = product_dict['power_watts']
                 if not flow_value and (product_dict.get('kv_value') or product_dict.get('cv_value')):
@@ -660,8 +719,8 @@ async def search_by_specifications(
         # Check if at least one parameter is provided
         has_params = any([
             orifice_size_mm, supply_voltage_v, frequency_hz, inlet_connection_size,
-            power_consumption_w, flow_value, max_working_pressure,
-            min_medium_temp_c is not None, max_medium_temp_c is not None
+            outlet_connection_size, connection_size, power_consumption_w, flow_value,
+            max_working_pressure, min_medium_temp_c is not None, max_medium_temp_c is not None
         ])
 
         if not has_params:
@@ -677,6 +736,20 @@ async def search_by_specifications(
                 inlet_size_in = inlet_connection_size / 25.4
             else:
                 inlet_size_in = inlet_connection_size
+
+        outlet_size_in = None
+        if outlet_connection_size:
+            if outlet_unit == "mm":
+                outlet_size_in = outlet_connection_size / 25.4
+            else:
+                outlet_size_in = outlet_connection_size
+
+        connection_size_in = None
+        if connection_size:
+            if connection_unit == "mm":
+                connection_size_in = connection_size / 25.4
+            else:
+                connection_size_in = connection_size
 
         max_pressure_psi = None
         if max_working_pressure:
@@ -743,6 +816,36 @@ async def search_by_specifications(
                 })
                 if diff_ratio > 0.05:
                     differences.append(f"Inlet size: {product_dict['inlet_size_in']:.3f}\" vs {inlet_size_in:.3f}\"")
+
+            if outlet_size_in and product_dict.get('outlet_size_in'):
+                params_checked += 1
+                diff_ratio = abs(product_dict['outlet_size_in'] - outlet_size_in) / outlet_size_in
+                param_score = max(0, 100 * (1 - diff_ratio))
+                score += param_score
+                field_matches_list.append({
+                    'field_name': 'Outlet Size',
+                    'competitor_value': f"{outlet_size_in:.3f}\"",
+                    'danfoss_value': f"{product_dict['outlet_size_in']:.3f}\"",
+                    'match_score': param_score,
+                    'icon': '📏'
+                })
+                if diff_ratio > 0.05:
+                    differences.append(f"Outlet size: {product_dict['outlet_size_in']:.3f}\" vs {outlet_size_in:.3f}\"")
+
+            if connection_size_in and product_dict.get('connection_size_in'):
+                params_checked += 1
+                diff_ratio = abs(product_dict['connection_size_in'] - connection_size_in) / connection_size_in
+                param_score = max(0, 100 * (1 - diff_ratio))
+                score += param_score
+                field_matches_list.append({
+                    'field_name': 'Connection Size',
+                    'competitor_value': f"{connection_size_in:.3f}\"",
+                    'danfoss_value': f"{product_dict['connection_size_in']:.3f}\"",
+                    'match_score': param_score,
+                    'icon': '📏'
+                })
+                if diff_ratio > 0.05:
+                    differences.append(f"Connection size: {product_dict['connection_size_in']:.3f}\" vs {connection_size_in:.3f}\"")
 
             if supply_voltage_v:
                 voltage = product_dict.get('voltage_ac') or product_dict.get('voltage_dc')

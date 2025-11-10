@@ -781,8 +781,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const fields = [
                     { key: 'model_number', label: 'Model Number' },
                     { key: 'brand', label: 'Brand/Manufacturer' },
-                    { key: 'product_name', label: 'Product Name' },
-                    { key: 'confidence', label: 'Confidence', format: (v) => `${(v * 100).toFixed(1)}%` }
+                    { key: 'product_name', label: 'Product Name' }
                 ];
 
                 fields.forEach(field => {
