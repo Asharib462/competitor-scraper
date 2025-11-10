@@ -19,13 +19,46 @@ def clean_text(value):
     return str(value).strip()
 
 def extract_float(value):
-    """Extract float from value"""
+    """
+    Extract float from value, handling ranges and complex formats
+
+    Examples:
+        "60-50" -> 60.0 (takes first value from range)
+        "50/60" -> 50.0 (takes first value)
+        "120V" -> 120.0 (strips units)
+        "11.0 W" -> 11.0 (strips units)
+    """
     if pd.isna(value):
         return None
-    try:
-        return float(value)
-    except:
+
+    # Convert to string
+    value_str = str(value).strip()
+
+    # Handle empty strings
+    if not value_str:
         return None
+
+    # Try direct float conversion first
+    try:
+        return float(value_str)
+    except:
+        pass
+
+    # Handle ranges (e.g., "60-50", "50/60", "110-120")
+    # Take the first number
+    import re
+
+    # Pattern to find numbers (including decimals)
+    number_pattern = r'(\d+\.?\d*)'
+    matches = re.findall(number_pattern, value_str)
+
+    if matches:
+        try:
+            return float(matches[0])
+        except:
+            pass
+
+    return None
 
 def convert_temp_to_celsius(value):
     """Convert temperature to Celsius (handles F or C input)"""
@@ -177,6 +210,15 @@ def import_competitor_products(db_path, manufacturer, excel_path):
                 'frequency_hz': extract_float(get_field_value(row, manufacturer, 'frequency_hz')),
                 'power_watts': extract_float(get_field_value(row, manufacturer, 'power_watts')),
 
+                # Store exact text values (preserves ranges like "60-50")
+                'frequency_range': clean_text(get_field_value(row, manufacturer, 'frequency_hz')),
+                'voltage_range': clean_text(get_field_value(row, manufacturer, 'voltage_ac')),
+
+                # Additional fields
+                'enclosure': clean_text(row.get('enclosure')),
+                'coil_compatibility': clean_text(row.get('coil_compatibility')),
+                'notes': clean_text(row.get('description')) or clean_text(row.get('notes')),
+
                 # Pressure (normalized to PSI)
                 'max_working_pressure_psi': max_pressure_psi,
                 'max_diff_pressure_psi': extract_float(get_field_value(row, manufacturer, 'max_diff_pressure_psi')),
@@ -213,11 +255,12 @@ def import_competitor_products(db_path, manufacturer, excel_path):
                     inlet_connection_type, inlet_size_in, outlet_connection_type, outlet_size_in,
                     connection_type, connection_size_in, port_size_in, orifice_size_mm,
                     voltage_ac, voltage_dc, frequency_hz, power_watts,
+                    frequency_range, voltage_range, enclosure, coil_compatibility, notes,
                     max_working_pressure_psi, max_diff_pressure_psi, min_diff_pressure_psi,
                     medium_temp_min_c, medium_temp_max_c,
                     cv_value, kv_value, body_material, seal_material, valve_operation,
                     data_completeness
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 product['manufacturer_id'], product['model_number'], product['product_name'],
                 product['series'], product['product_type'],
@@ -226,6 +269,8 @@ def import_competitor_products(db_path, manufacturer, excel_path):
                 product['connection_type'], product['connection_size_in'],
                 product['port_size_in'], product['orifice_size_mm'],
                 product['voltage_ac'], product['voltage_dc'], product['frequency_hz'], product['power_watts'],
+                product['frequency_range'], product['voltage_range'], product['enclosure'],
+                product['coil_compatibility'], product['notes'],
                 product['max_working_pressure_psi'], product['max_diff_pressure_psi'], product['min_diff_pressure_psi'],
                 product['medium_temp_min_c'], product['medium_temp_max_c'],
                 product['cv_value'], product['kv_value'],

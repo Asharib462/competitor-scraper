@@ -98,3 +98,15 @@ class ErrorResponse(BaseModel):
     """Error response"""
     detail: str
     error_code: Optional[str] = None
+
+
+class ImageIdentificationResponse(BaseModel):
+    """Response from image-based product identification"""
+    model_number: Optional[str] = None
+    product_name: Optional[str] = None
+    series: Optional[str] = None
+    brand: Optional[str] = None
+    catalog_number: Optional[str] = None
+    serial_number: Optional[str] = None
+    confidence: float = Field(..., ge=0, le=1, description="Confidence score 0-1")
+    source_text: Optional[str] = None

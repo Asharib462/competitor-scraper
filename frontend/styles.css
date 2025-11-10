@@ -6,9 +6,15 @@
 }
 
 :root {
-    /* Colors - Professional blue/gray palette */
-    --primary-color: #0066CC;
-    --primary-hover: #0052A3;
+    /* Danfoss Brand Colors */
+    --danfoss-red: #ED1C24;
+    --danfoss-red-hover: #C41118;
+    --danfoss-blue: #003366;
+    --danfoss-blue-light: #0055AA;
+
+    --primary-color: #ED1C24;
+    --primary-hover: #C41118;
+    --accent-color: #003366;
     --success-color: #28A745;
     --warning-color: #FFC107;
     --danger-color: #DC3545;
@@ -37,7 +43,7 @@ body {
 
 /* Header */
 .header {
-    background: linear-gradient(135deg, #0066CC 0%, #0052A3 100%);
+    background: linear-gradient(135deg, var(--danfoss-red) 0%, var(--danfoss-blue) 100%);
     color: white;
     padding: 40px 30px;
     border-radius: 12px;
@@ -564,7 +570,246 @@ body {
     font-size: 1rem;
 }
 
+/* Main Content Layout with Side Panel */
+.main-content-wrapper {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Competitor Product Side Panel */
+.competitor-panel {
+    width: 380px;
+    background: var(--bg-white);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    position: sticky;
+    top: 20px;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.competitor-panel.collapsed {
+    width: 50px;
+}
+
+.panel-header {
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--danfoss-blue-light) 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.panel-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.panel-toggle {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.panel-toggle:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.competitor-panel.collapsed .panel-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+.competitor-panel.collapsed .panel-toggle {
+    transform: rotate(180deg);
+}
+
+.panel-content {
+    padding: 20px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.panel-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.panel-content::-webkit-scrollbar-track {
+    background: var(--bg-light);
+}
+
+.panel-content::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+.panel-content::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+
+.competitor-panel.collapsed .panel-content {
+    display: none;
+}
+
+.competitor-context {
+    background: var(--bg-light);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--danfoss-red);
+}
+
+.competitor-context h4 {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.competitor-context p {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.competitor-details {
+    margin-bottom: 20px;
+}
+
+.competitor-details h3 {
+    font-size: 1.2rem;
+    color: var(--accent-color);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--bg-light);
+}
+
+.competitor-model {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--danfoss-red);
+    margin-bottom: 4px;
+}
+
+.competitor-manufacturer {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+}
+
+.spec-table {
+    margin-top: 16px;
+}
+
+.spec-table-row {
+    display: flex;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--bg-light);
+}
+
+.spec-table-row:last-child {
+    border-bottom: none;
+}
+
+.spec-table-row:nth-child(even) {
+    background: var(--bg-light);
+}
+
+.spec-table-label {
+    flex: 1;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.spec-table-value {
+    flex: 1;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    text-align: right;
+}
+
+/* Comparison Table */
+.comparison-section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 2px solid var(--bg-light);
+}
+
+.comparison-section h4 {
+    font-size: 1rem;
+    color: var(--accent-color);
+    margin-bottom: 12px;
+}
+
+.comparison-table {
+    width: 100%;
+    font-size: 0.85rem;
+}
+
+.comparison-table th {
+    background: var(--bg-light);
+    padding: 8px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.comparison-table td {
+    padding: 8px;
+    border-bottom: 1px solid var(--bg-light);
+}
+
+.comparison-table .spec-name-col {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
 /* Responsive Design */
+@media (max-width: 1200px) {
+    .main-content-wrapper {
+        flex-direction: column-reverse;
+    }
+
+    .competitor-panel {
+        width: 100%;
+        position: relative;
+        top: 0;
+        margin-bottom: 20px;
+    }
+
+    .competitor-panel.collapsed {
+        width: 100%;
+    }
+
+    .competitor-panel.collapsed .panel-title {
+        writing-mode: horizontal-tb;
+        transform: none;
+    }
+}
+
 @media (max-width: 768px) {
     .container {
         padding: 10px;

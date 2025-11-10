@@ -5,7 +5,7 @@ Product Matching API
 FastAPI backend for finding Danfoss equivalents to competitor products.
 """
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 import sqlite3
@@ -13,6 +13,8 @@ import json
 import os
 from pathlib import Path
 from contextlib import contextmanager
+import tempfile
+import logging
 
 from api.models import (
     SearchResponse,
@@ -22,8 +24,19 @@ from api.models import (
     DanfossEquivalent,
     Product,
     KeySpec,
-    CompatibleCoil
+    CompatibleCoil,
+    ImageIdentificationResponse
 )
+
+# Import the product identifier
+try:
+    from gemini_extractor.product_identifier import GeminiProductIdentifier
+    GEMINI_AVAILABLE = True
+except ImportError:
+    GEMINI_AVAILABLE = False
+    logging.warning("Gemini product identifier not available")
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Product Matching API",
@@ -877,6 +890,121 @@ async def get_product_details(product_id: int):
             product=product,
             compatible_coils=compatible_coils
         )
+
+
+@app.get("/api/v1/products/by-model/{model_number}", tags=["Products"])
+async def get_product_by_model(model_number: str):
+    """
+    Get product information by model number.
+
+    Returns the product with all its specifications.
+    """
+    with get_db() as conn:
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT * FROM products WHERE model_number = ?", (model_number,))
+        result = cursor.fetchone()
+
+        if not result:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Product with model number {model_number} not found"
+            )
+
+        # Convert row to dictionary with all fields
+        product_dict = dict(result)
+
+        # Return as-is with all database fields
+        return product_dict
+
+
+@app.post("/api/v1/products/identify-from-image", response_model=ImageIdentificationResponse, tags=["Image"])
+async def identify_product_from_image(
+    file: UploadFile = File(..., description="Image file (JPG, PNG, etc.)")
+):
+    """
+    Extract product identification information from an uploaded image using AI vision.
+
+    Extracts:
+    - Model number
+    - Product name
+    - Brand/manufacturer
+    - Series
+    - Catalog/serial numbers
+
+    Returns confidence score and extracted text.
+    """
+    if not GEMINI_AVAILABLE:
+        raise HTTPException(
+            status_code=503,
+            detail="Image identification service not available. Gemini API not configured."
+        )
+
+    # Check API key
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="GEMINI_API_KEY not configured on server"
+        )
+
+    # Validate file type
+    if not file.content_type or not file.content_type.startswith('image/'):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid file type. Expected image, got {file.content_type}"
+        )
+
+    # Create temporary file
+    temp_file = None
+    try:
+        # Read uploaded file
+        contents = await file.read()
+
+        # Save to temporary file
+        with tempfile.NamedTemporaryFile(delete=False, suffix=Path(file.filename).suffix) as temp_file:
+            temp_file.write(contents)
+            temp_path = temp_file.name
+
+        logger.info(f"Processing image: {file.filename} ({len(contents)} bytes)")
+
+        # Initialize identifier
+        identifier = GeminiProductIdentifier(api_key=api_key)
+
+        # Extract product info
+        product_id = identifier.identify_from_file(temp_path, validate=True)
+
+        logger.info(
+            f"Extracted: model={product_id.model_number}, "
+            f"brand={product_id.brand}, confidence={product_id.confidence}"
+        )
+
+        # Return response
+        return ImageIdentificationResponse(
+            model_number=product_id.model_number,
+            product_name=product_id.product_name,
+            series=product_id.series,
+            brand=product_id.brand,
+            catalog_number=product_id.catalog_number,
+            serial_number=product_id.serial_number,
+            confidence=product_id.confidence,
+            source_text=product_id.source_text
+        )
+
+    except Exception as e:
+        logger.error(f"Image identification failed: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to process image: {str(e)}"
+        )
+
+    finally:
+        # Clean up temporary file
+        if temp_file and os.path.exists(temp_path):
+            try:
+                os.unlink(temp_path)
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":

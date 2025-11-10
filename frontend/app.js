@@ -197,6 +197,11 @@ function displayResults(data) {
     // Display results
     resultsGrid.innerHTML = data.danfoss_equivalents.map(item => createResultCard(item)).join('');
 
+    // Populate competitor panel
+    if (currentSearch) {
+        populateCompetitorPanel(currentSearch.manufacturer, currentSearch.modelNumber, data);
+    }
+
     // Show results section
     resultsSection.style.display = 'block';
 }
@@ -581,9 +586,166 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+// Competitor Panel Functions
+function toggleCompetitorPanel() {
+    const panel = document.getElementById('competitorPanel');
+    panel.classList.toggle('collapsed');
+}
+
+async function fetchAndDisplayCompetitorProduct(manufacturer, modelNumber) {
+    try {
+        // First try to get the full product details
+        const searchUrl = `${API_BASE_URL}/api/v1/products/search?model_number=${encodeURIComponent(modelNumber)}&manufacturer=${encodeURIComponent(manufacturer)}&limit=1`;
+        const response = await fetch(searchUrl);
+
+        if (!response.ok) {
+            console.warn('Could not fetch competitor product details');
+            return null;
+        }
+
+        const data = await response.json();
+
+        // Extract competitor product info from the query
+        populateCompetitorPanel(manufacturer, modelNumber, data);
+
+        return data;
+    } catch (error) {
+        console.error('Error fetching competitor product:', error);
+        return null;
+    }
+}
+
+function populateCompetitorPanel(manufacturer, modelNumber, searchData) {
+    const panel = document.getElementById('competitorPanel');
+    const context = document.getElementById('competitorContext');
+    const model = document.getElementById('competitorModel');
+    const mfr = document.getElementById('competitorManufacturer');
+    const specs = document.getElementById('competitorSpecs');
+
+    // Show panel
+    panel.style.display = 'block';
+
+    // Set context
+    context.textContent = `Finding Danfoss alternatives for ${manufacturer.toUpperCase()} ${modelNumber}`;
+
+    // Set product info
+    model.textContent = modelNumber;
+    mfr.textContent = getManufacturerDisplayName(manufacturer);
+
+    // Build specs table from query data
+    const specsHtml = buildCompetitorSpecsTable(searchData);
+    specs.innerHTML = specsHtml;
+
+    // Build comparison table if we have results
+    if (searchData && searchData.danfoss_equivalents && searchData.danfoss_equivalents.length > 0) {
+        buildComparisonTable(searchData);
+    }
+}
+
+function getManufacturerDisplayName(manufacturer) {
+    const names = {
+        'sporlan': 'Sporlan Division',
+        'parker': 'Parker Hannifin',
+        'sanhua': 'Sanhua Europe',
+        'copeland': 'Copeland Alco Controls'
+    };
+    return names[manufacturer.toLowerCase()] || manufacturer;
+}
+
+function buildCompetitorSpecsTable(searchData) {
+    if (!searchData || !searchData.danfoss_equivalents || searchData.danfoss_equivalents.length === 0) {
+        return '<p style="color: #6c757d; font-size: 0.9rem;">No specification data available</p>';
+    }
+
+    // We can infer competitor specs from the first match's differences
+    const firstMatch = searchData.danfoss_equivalents[0];
+
+    let html = '';
+
+    // Show key specs that are being matched
+    if (firstMatch.product) {
+        const specs = [
+            { label: 'Connection Type', value: firstMatch.product.inlet_connection_type },
+            { label: 'Connection Size', value: firstMatch.product.inlet_size_in ? `${firstMatch.product.inlet_size_in.toFixed(3)}"` : null },
+            { label: 'Max Pressure', value: firstMatch.product.max_working_pressure_psi ? `${firstMatch.product.max_working_pressure_psi.toFixed(0)} PSI` : null },
+            { label: 'Temperature Range', value: (firstMatch.product.medium_temp_min_c !== null && firstMatch.product.medium_temp_max_c !== null) ? `${firstMatch.product.medium_temp_min_c}°C to ${firstMatch.product.medium_temp_max_c}°C` : null },
+            { label: 'Voltage', value: firstMatch.product.voltage_ac ? `${firstMatch.product.voltage_ac.toFixed(0)}V AC` : (firstMatch.product.voltage_dc ? `${firstMatch.product.voltage_dc.toFixed(0)}V DC` : null) },
+            { label: 'Flow Coefficient', value: firstMatch.product.cv_value ? `Cv ${firstMatch.product.cv_value.toFixed(2)}` : (firstMatch.product.kv_value ? `Kv ${firstMatch.product.kv_value.toFixed(2)}` : null) }
+        ];
+
+        specs.forEach(spec => {
+            if (spec.value) {
+                html += `
+                    <div class="spec-table-row">
+                        <div class="spec-table-label">${spec.label}</div>
+                        <div class="spec-table-value">${spec.value}</div>
+                    </div>
+                `;
+            }
+        });
+    }
+
+    return html || '<p style="color: #6c757d; font-size: 0.9rem;">Specification details unavailable</p>';
+}
+
+function buildComparisonTable(searchData) {
+    if (!searchData || !searchData.danfoss_equivalents || searchData.danfoss_equivalents.length === 0) {
+        return;
+    }
+
+    const comparisonSection = document.getElementById('comparisonSection');
+    const comparisonTable = document.getElementById('comparisonTable');
+
+    // Get the top 3 matches for comparison
+    const topMatches = searchData.danfoss_equivalents.slice(0, 3);
+
+    let html = '<table class="comparison-table">';
+    html += '<thead><tr>';
+    html += '<th>Specification</th>';
+    topMatches.forEach((match, idx) => {
+        html += `<th>Match ${idx + 1}<br><small>${match.product.model_number}</small></th>`;
+    });
+    html += '</tr></thead><tbody>';
+
+    // Build rows for key specs
+    const specs = [
+        { label: 'Match Score', key: 'match_score', format: (v) => `${v}%` },
+        { label: 'Connection Type', key: 'inlet_connection_type' },
+        { label: 'Connection Size', key: 'inlet_size_in', format: (v) => v ? `${v.toFixed(3)}"` : 'N/A' },
+        { label: 'Max Pressure', key: 'max_working_pressure_psi', format: (v) => v ? `${v.toFixed(0)} PSI` : 'N/A' },
+        { label: 'Voltage', key: 'voltage', custom: (p) => p.voltage_ac ? `${p.voltage_ac.toFixed(0)}V AC` : (p.voltage_dc ? `${p.voltage_dc.toFixed(0)}V DC` : 'N/A') }
+    ];
+
+    specs.forEach(spec => {
+        html += '<tr>';
+        html += `<td class="spec-name-col">${spec.label}</td>`;
+
+        topMatches.forEach(match => {
+            let value;
+            if (spec.key === 'match_score') {
+                value = spec.format(match.match_score);
+            } else if (spec.custom) {
+                value = spec.custom(match.product);
+            } else {
+                const rawValue = match.product[spec.key];
+                value = spec.format ? spec.format(rawValue) : (rawValue || 'N/A');
+            }
+            html += `<td>${value}</td>`;
+        });
+
+        html += '</tr>';
+    });
+
+    html += '</tbody></table>';
+
+    comparisonTable.innerHTML = html;
+    comparisonSection.style.display = 'block';
+}
+
 // Make functions globally accessible for onclick handlers
 window.selectAutocomplete = selectAutocomplete;
 window.showProductDetails = showProductDetails;
 window.closeModal = closeModal;
 window.resetSearch = resetSearch;
 window.searchFromImage = searchFromImage;
+window.toggleCompetitorPanel = toggleCompetitorPanel;
