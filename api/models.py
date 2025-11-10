@@ -29,34 +29,64 @@ class Product(BaseModel):
     product_name: Optional[str] = None
     series: Optional[str] = None
     manufacturer: str
+    product_type: Optional[str] = None
 
-    # Physical specs
+    # Physical specs - Connection
     inlet_connection_type: Optional[str] = None
     inlet_size_in: Optional[float] = None
     outlet_connection_type: Optional[str] = None
     outlet_size_in: Optional[float] = None
+    connection_type: Optional[str] = None
+    connection_size_in: Optional[float] = None
+    port_size_in: Optional[float] = None
 
     # Pressure
     max_working_pressure_psi: Optional[float] = None
     max_diff_pressure_psi: Optional[float] = None
+    min_diff_pressure_psi: Optional[float] = None
 
     # Temperature
     medium_temp_min_c: Optional[float] = None
     medium_temp_max_c: Optional[float] = None
+    ambient_temp_min_c: Optional[float] = None
+    ambient_temp_max_c: Optional[float] = None
 
     # Electrical
     voltage_ac: Optional[float] = None
     voltage_dc: Optional[float] = None
+    voltage_range: Optional[str] = None
     frequency_hz: Optional[float] = None
+    frequency_range: Optional[str] = None
     power_watts: Optional[float] = None
 
     # Flow
     cv_value: Optional[float] = None
     kv_value: Optional[float] = None
-
-    # Other
     orifice_size_mm: Optional[float] = None
+
+    # Materials
+    body_material: Optional[str] = None
+    seal_material: Optional[str] = None
+
+    # Operation
+    valve_operation: Optional[str] = None
+
+    # Additional information
+    enclosure: Optional[str] = None
+    coil_compatibility: Optional[str] = None
+    notes: Optional[str] = None
+
+    # Refrigerants
     refrigerants: List[str] = []
+
+
+class FieldMatch(BaseModel):
+    """Individual field match information"""
+    field_name: str = Field(..., description="Field name (e.g., 'Orifice Size', 'Voltage')")
+    competitor_value: str = Field(..., description="Competitor product value")
+    danfoss_value: str = Field(..., description="Danfoss product value")
+    match_score: float = Field(..., ge=0, le=100, description="Match percentage for this field")
+    icon: str = Field(..., description="Icon for this field")
 
 
 class DanfossEquivalent(BaseModel):
@@ -67,6 +97,7 @@ class DanfossEquivalent(BaseModel):
     key_specs: List[KeySpec]
     compatible_coils: List[CompatibleCoil] = []
     differences: List[str] = []
+    field_matches: List[FieldMatch] = Field(default=[], description="Individual field match details")
 
 
 class SearchResponse(BaseModel):

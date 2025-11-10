@@ -220,6 +220,41 @@ function createResultCard(item, index) {
     // Generate ALL available specs dynamically
     const allSpecs = generateAllProductSpecs(product);
 
+    // Generate field-level match information
+    let fieldMatchesHtml = '';
+    if (item.field_matches && item.field_matches.length > 0) {
+        fieldMatchesHtml = `
+            <div class="field-matches-section" style="margin: 16px 0; padding: 12px; background: #f8f9fa; border-radius: 6px;">
+                <h4 style="margin-bottom: 12px; font-size: 0.9rem; color: #495057;">📊 Parameter Matching Details</h4>
+                <div style="display: grid; gap: 8px;">
+                    ${item.field_matches.map(fm => {
+                        const matchPercent = fm.match_score.toFixed(0);
+                        const barColor = fm.match_score >= 90 ? '#28a745' :
+                                       fm.match_score >= 75 ? '#5cb85c' :
+                                       fm.match_score >= 60 ? '#f0ad4e' :
+                                       fm.match_score >= 40 ? '#ff9800' : '#dc3545';
+                        return `
+                            <div style="padding: 8px; background: white; border-radius: 4px; border-left: 4px solid ${barColor};">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                    <strong style="font-size: 0.85rem;">${fm.icon} ${escapeHtml(fm.field_name)}</strong>
+                                    <span style="font-weight: 700; color: ${barColor}; font-size: 0.9rem;">${matchPercent}%</span>
+                                </div>
+                                <div style="display: flex; gap: 8px; font-size: 0.8rem; color: #666;">
+                                    <span>Competitor: <strong>${escapeHtml(fm.competitor_value)}</strong></span>
+                                    <span style="color: #999;">→</span>
+                                    <span>Danfoss: <strong style="color: ${barColor};">${escapeHtml(fm.danfoss_value)}</strong></span>
+                                </div>
+                                <div style="margin-top: 4px; height: 4px; background: #e9ecef; border-radius: 2px; overflow: hidden;">
+                                    <div style="width: ${matchPercent}%; height: 100%; background: ${barColor}; transition: width 0.3s;"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }
+
     return `
         <div class="result-card" id="result-card-${index}">
             <div class="result-header">
@@ -232,6 +267,8 @@ function createResultCard(item, index) {
                     <div class="match-score">${item.match_score.toFixed(0)}%</div>
                 </div>
             </div>
+
+            ${fieldMatchesHtml}
 
             <div class="click-hint">Click to view all ${allSpecs.length} specifications ▼</div>
 
