@@ -199,10 +199,19 @@ function displayResults(data) {
         }
     });
 
-    // Populate competitor panel if model number is available
+    // Check if this is a Danfoss direct search
+    const isDanfossSearch = data.query && data.query.source === "Danfoss direct search";
+
+    // Populate competitor panel if model number is available (only for competitor searches, not Danfoss direct)
     const modelNumber = document.getElementById('modelNumber').value.trim();
-    if (modelNumber) {
+    if (modelNumber && !isDanfossSearch) {
         populateCompetitorPanel(modelNumber, data);
+    } else if (isDanfossSearch) {
+        // Hide competitor panel for Danfoss direct searches
+        const panel = document.getElementById('competitorPanel');
+        if (panel) {
+            panel.style.display = 'none';
+        }
     }
 
     // Show results section

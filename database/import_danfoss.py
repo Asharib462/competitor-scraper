@@ -153,6 +153,57 @@ def bar_to_psi(bar):
     """Convert bar to PSI"""
     return bar * 14.5038 if bar else None
 
+def extract_from_notes(notes_text):
+    """
+    Extract structured data from notes field
+
+    Example notes format:
+    "Electrical connection: Cable, Supply voltage [V] DC: 24, Enclosure rating IP: IP67"
+
+    Returns dict with extracted values
+    """
+    import re
+
+    if not notes_text or pd.isna(notes_text):
+        return {}
+
+    extracted = {}
+    notes_str = str(notes_text)
+
+    # Extract voltage AC (e.g., "Supply voltage [V] AC: 24" or "Supply voltage [V] AC: 208 - 240")
+    ac_match = re.search(r'Supply voltage \[V\] AC:\s*([^,]+)', notes_str)
+    if ac_match:
+        voltage_text = ac_match.group(1).strip()
+        extracted['voltage_ac'] = extract_float(voltage_text)
+        extracted['voltage_range'] = voltage_text
+
+    # Extract voltage DC (e.g., "Supply voltage [V] DC: 24")
+    dc_match = re.search(r'Supply voltage \[V\] DC:\s*([^,]+)', notes_str)
+    if dc_match:
+        voltage_text = dc_match.group(1).strip()
+        extracted['voltage_dc'] = extract_float(voltage_text)
+        if 'voltage_range' not in extracted:
+            extracted['voltage_range'] = voltage_text
+
+    # Extract frequency (e.g., "Frequency [Hz]: 60 Hz" or "Frequency [Hz]: 50/60 Hz")
+    freq_match = re.search(r'Frequency \[Hz\]:\s*([^,]+)', notes_str)
+    if freq_match:
+        freq_text = freq_match.group(1).strip()
+        extracted['frequency_hz'] = extract_float(freq_text)
+        extracted['frequency_range'] = freq_text
+
+    # Extract enclosure (e.g., "Enclosure rating IP: IP67")
+    enclosure_match = re.search(r'Enclosure rating IP:\s*([^,]+)', notes_str)
+    if enclosure_match:
+        extracted['enclosure'] = enclosure_match.group(1).strip()
+
+    # Extract electrical connection
+    elec_conn_match = re.search(r'Electrical connection:\s*([^,]+)', notes_str)
+    if elec_conn_match:
+        extracted['electrical_connection'] = elec_conn_match.group(1).strip()
+
+    return extracted
+
 def calculate_completeness(product):
     """Calculate data completeness score (0-100)"""
     critical_fields = [
@@ -195,6 +246,10 @@ def import_danfoss_products(db_path, excel_path):
                 continue
 
             # Extract core fields
+            # First get notes to parse additional data from it
+            notes_text = clean_text(row.get('Short description')) or clean_text(row.get('Comments')) or clean_text(row.get('Further information'))
+            notes_data = extract_from_notes(notes_text)
+
             product = {
                 'manufacturer_id': danfoss_id,
                 'model_number': model,
@@ -214,11 +269,18 @@ def import_danfoss_products(db_path, excel_path):
                 'port_size_in': None,  # Danfoss doesn't use port_size
                 'orifice_size_mm': extract_orifice_size(row),
 
-                # Electrical
-                'voltage_ac': extract_float(row.get('Supply voltage [V] AC')),
-                'voltage_dc': extract_float(row.get('Supply voltage [V] DC')),
-                'frequency_hz': extract_float(row.get('Frequency [Hz]')),
+                # Electrical - Use direct columns first, fall back to notes extraction
+                'voltage_ac': extract_float(row.get('Supply voltage [V] AC')) or notes_data.get('voltage_ac'),
+                'voltage_dc': extract_float(row.get('Supply voltage [V] DC')) or notes_data.get('voltage_dc'),
+                'voltage_range': clean_text(row.get('Supply voltage [V] AC')) or clean_text(row.get('Supply voltage [V] DC')) or notes_data.get('voltage_range'),
+                'frequency_hz': extract_float(row.get('Frequency [Hz]')) or notes_data.get('frequency_hz'),
+                'frequency_range': clean_text(row.get('Frequency [Hz]')) or notes_data.get('frequency_range'),
                 'power_watts': extract_power(row),
+
+                # Additional Product Information - Use direct columns first, fall back to notes extraction
+                'enclosure': clean_text(row.get('Enclosure rating IP')) or clean_text(row.get('Enclosure rating Nema (~)')) or notes_data.get('enclosure'),
+                'coil_compatibility': clean_text(row.get('Coil')) or clean_text(row.get('Coil type')) or clean_text(row.get('Coil option')),
+                'notes': notes_text,
 
                 # Pressure (convert bar to PSI)
                 'max_working_pressure_psi': bar_to_psi(extract_float(row.get('Max. Working Pressure [bar]'))),
@@ -252,12 +314,13 @@ def import_danfoss_products(db_path, excel_path):
                     manufacturer_id, model_number, product_name, series, product_type,
                     inlet_connection_type, inlet_size_in, outlet_connection_type, outlet_size_in,
                     connection_type, connection_size_in, port_size_in, orifice_size_mm,
-                    voltage_ac, voltage_dc, frequency_hz, power_watts,
+                    voltage_ac, voltage_dc, voltage_range, frequency_hz, frequency_range, power_watts,
+                    enclosure, coil_compatibility, notes,
                     max_working_pressure_psi, max_diff_pressure_psi, min_diff_pressure_psi,
                     medium_temp_min_c, medium_temp_max_c, ambient_temp_min_c, ambient_temp_max_c,
                     cv_value, kv_value, body_material, seal_material, valve_operation,
                     data_completeness
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 product['manufacturer_id'], product['model_number'], product['product_name'],
                 product['series'], product['product_type'],
@@ -265,7 +328,9 @@ def import_danfoss_products(db_path, excel_path):
                 product['outlet_connection_type'], product['outlet_size_in'],
                 product['connection_type'], product['connection_size_in'],
                 product['port_size_in'], product['orifice_size_mm'],
-                product['voltage_ac'], product['voltage_dc'], product['frequency_hz'], product['power_watts'],
+                product['voltage_ac'], product['voltage_dc'], product['voltage_range'],
+                product['frequency_hz'], product['frequency_range'], product['power_watts'],
+                product['enclosure'], product['coil_compatibility'], product['notes'],
                 product['max_working_pressure_psi'], product['max_diff_pressure_psi'], product['min_diff_pressure_psi'],
                 product['medium_temp_min_c'], product['medium_temp_max_c'],
                 product['ambient_temp_min_c'], product['ambient_temp_max_c'],

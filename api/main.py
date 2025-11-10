@@ -509,8 +509,90 @@ async def search_by_specifications(
     with get_db() as conn:
         cursor = conn.cursor()
 
-        # If model_number is provided, look up the product and use its specifications
+        # If model_number is provided, first check if it's a Danfoss product
+        is_danfoss_product = False
         if model_number:
+            # Check if this is a Danfoss product
+            cursor.execute("""
+                SELECT * FROM products
+                WHERE model_number = ?
+                AND manufacturer_id = (SELECT id FROM manufacturers WHERE name = 'danfoss')
+                LIMIT 1
+            """, (model_number,))
+
+            danfoss_product = cursor.fetchone()
+
+            if danfoss_product:
+                # This is a Danfoss product - return it directly as a perfect match
+                is_danfoss_product = True
+                product_dict = dict(danfoss_product)
+
+                # Get refrigerants
+                cursor.execute("""
+                    SELECT r.code FROM refrigerants r
+                    JOIN product_refrigerants pr ON r.id = pr.refrigerant_id
+                    WHERE pr.product_id = ?
+                """, (product_dict['id'],))
+                refrigerants = [row[0] for row in cursor.fetchall()]
+
+                # Build product response
+                product = Product(
+                    id=product_dict['id'],
+                    model_number=product_dict['model_number'],
+                    product_name=product_dict['product_name'],
+                    series=product_dict['series'],
+                    manufacturer="Danfoss A/S",
+                    product_type=product_dict.get('product_type'),
+                    inlet_connection_type=product_dict.get('inlet_connection_type'),
+                    inlet_size_in=product_dict.get('inlet_size_in'),
+                    outlet_connection_type=product_dict.get('outlet_connection_type'),
+                    outlet_size_in=product_dict.get('outlet_size_in'),
+                    connection_type=product_dict.get('connection_type'),
+                    connection_size_in=product_dict.get('connection_size_in'),
+                    port_size_in=product_dict.get('port_size_in'),
+                    max_working_pressure_psi=product_dict.get('max_working_pressure_psi'),
+                    max_diff_pressure_psi=product_dict.get('max_diff_pressure_psi'),
+                    min_diff_pressure_psi=product_dict.get('min_diff_pressure_psi'),
+                    medium_temp_min_c=product_dict.get('medium_temp_min_c'),
+                    medium_temp_max_c=product_dict.get('medium_temp_max_c'),
+                    ambient_temp_min_c=product_dict.get('ambient_temp_min_c'),
+                    ambient_temp_max_c=product_dict.get('ambient_temp_max_c'),
+                    voltage_ac=product_dict.get('voltage_ac'),
+                    voltage_dc=product_dict.get('voltage_dc'),
+                    voltage_range=product_dict.get('voltage_range'),
+                    frequency_hz=product_dict.get('frequency_hz'),
+                    frequency_range=product_dict.get('frequency_range'),
+                    power_watts=product_dict.get('power_watts'),
+                    cv_value=product_dict.get('cv_value'),
+                    kv_value=product_dict.get('kv_value'),
+                    orifice_size_mm=product_dict.get('orifice_size_mm'),
+                    body_material=product_dict.get('body_material'),
+                    seal_material=product_dict.get('seal_material'),
+                    valve_operation=product_dict.get('valve_operation'),
+                    enclosure=product_dict.get('enclosure'),
+                    coil_compatibility=product_dict.get('coil_compatibility'),
+                    notes=product_dict.get('notes'),
+                    refrigerants=refrigerants
+                )
+
+                # Return as exact match (100%)
+                danfoss_match = DanfossEquivalent(
+                    match_score=100.0,
+                    match_type="exact",
+                    product=product,
+                    key_specs=[],
+                    compatible_coils=[],
+                    differences=[],
+                    field_matches=[]
+                )
+
+                return SearchResponse(
+                    query={"model_number": model_number, "source": "Danfoss direct search"},
+                    total_results=1,
+                    danfoss_equivalents=[danfoss_match]
+                )
+
+            # Not a Danfoss product - look for competitor product
             # Try exact match first
             cursor.execute("""
                 SELECT * FROM products

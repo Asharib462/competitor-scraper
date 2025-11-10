@@ -185,11 +185,20 @@ async function handleSearch(e) {
 function displayResults(data) {
     hideAllStates();
 
+    // Check if this is a Danfoss direct search
+    const isDanfossSearch = data.query.source === "Danfoss direct search";
+
     // Show query info
     const manufacturerName = manufacturerSelect.options[manufacturerSelect.selectedIndex].text;
-    queryInfo.innerHTML = `
-        Showing Danfoss equivalents for: <strong>${escapeHtml(manufacturerName)} ${escapeHtml(data.query.model_number)}</strong>
-    `;
+    if (isDanfossSearch) {
+        queryInfo.innerHTML = `
+            Showing Danfoss product: <strong>${escapeHtml(data.query.model_number)}</strong>
+        `;
+    } else {
+        queryInfo.innerHTML = `
+            Showing Danfoss equivalents for: <strong>${escapeHtml(manufacturerName)} ${escapeHtml(data.query.model_number)}</strong>
+        `;
+    }
 
     // Show results count
     resultsCount.textContent = `Found ${data.total_results} matching product${data.total_results !== 1 ? 's' : ''}`;
@@ -197,9 +206,15 @@ function displayResults(data) {
     // Display results
     resultsGrid.innerHTML = data.danfoss_equivalents.map(item => createResultCard(item)).join('');
 
-    // Populate competitor panel
-    if (currentSearch) {
+    // Populate competitor panel (only for competitor product searches, not Danfoss direct)
+    if (currentSearch && !isDanfossSearch) {
         populateCompetitorPanel(currentSearch.manufacturer, currentSearch.modelNumber, data);
+    } else {
+        // Hide competitor panel for Danfoss direct searches
+        const panel = document.getElementById('competitorPanel');
+        if (panel) {
+            panel.style.display = 'none';
+        }
     }
 
     // Show results section
