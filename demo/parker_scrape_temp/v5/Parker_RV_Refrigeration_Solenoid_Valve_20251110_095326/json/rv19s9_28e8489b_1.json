@@ -1,0 +1,595 @@
+{
+  "props": {
+    "pageProps": {
+      "hostname": "products.parker.com",
+      "env": "prod",
+      "productdata": {
+        "part-number": "RV19S9",
+        "mpc": "0663",
+        "short-description": "RV Series is a new range of piston pilot operated solenoid valves for the liquid line, suction line and hot gas service for refrigeration and A/C applications",
+        "quoteEnabled": false,
+        "unitOfMeasure-oms": "EA",
+        "wtbText": null,
+        "uniqueId": "3085714",
+        "currency": "USD",
+        "partNumber-old": "RV19S9",
+        "itemQtyMeasure": "part",
+        "divisionId": "J92861",
+        "itemQuantityMsg": "",
+        "name": "RV Refrigeration Solenoid Valve",
+        "wtbUrl": "https://wtb.parker.com/us/en/find-distributor/distributors?brd=find-a-part&app=wtb&part_series_id=3085702&part_search_type=S&partNumber=RV19S9&catName=RV+Refrigeration+Solenoid+Valve&product_id=3085714&divid=J92861&navOwner=687PDC",
+        "mfPartNumber": "J92861",
+        "productSeriesURL": "https://ph.parker.com/us/en/product-list/rv-refrigeration-solenoid-valve",
+        "information": "<p>1\u3001Mainly used in refrigeration and A/C system;<br />\n2\u3001Proven performance tested to 1 million life cycles;<br />\n3\u3001Two basic type: Normal Closed(NC), Normal Opened(NO);<br />\n4\u3001Media: CFC, HCFC, HFC refrigerants and blends\uff1b<br />\n5\u3001Working temprature:-40~120\u2103\uff1b<br />\n6\u3001Max pressure rating: 650PSI</p>",
+        "safetyWarningMessage": "FAILURE OR IMPROPER SELECTION OR IMPROPER USE OF THE PRODUCTS DESCRIBED HEREIN OR RELATED ITEMS CAN CAUSE DEATH, PERSONAL INJURY AND PROPERTY DAMAGE. This document and other information from Parker-Hannifin Corporation, its subsidiaries and authorized distributors provide product or system options for further investigation by users having technical expertise. The user, through its own analysis and testing, is solely responsible for making the final selection of the system and components and assuring that all performance, endurance, maintenance, safety and warning requirements of the application are met. The user must analyze all aspects of the application, follow applicable industry standards, and follow the information concerning the product in the current product catalog and in any other materials provided from Parker or its subsidiaries or authorized distributors. To the extent that Parker or its subsidiaries or authorized distributors provide component or system options based upon data or specifications provided by the user, the user is responsible for determining that such data and specifications are suitable and sufficient for all applications and reasonably foreseeable uses of the components or systems...<a class=\"a-underline\" target=\"_blank\" href=\"http://www.parker.com/us/en/safety.html\">Click here to view all product safety information.</a>",
+        "storeName": "Parker NA",
+        "technical-specifications": [
+          {
+            "Body Material": "Brass"
+          },
+          {
+            "Orifice Size": "0.591in(15.0mm)"
+          },
+          {
+            "Connection Size": "1-1/8in(28.80mm)"
+          },
+          {
+            "Product Type": "Normal Closed (NC)"
+          }
+        ],
+        "image": "//www.parker.com/content/dam/Parker-com/Online/Product-Images/Instrumentation-China-Division/zoom_1000x1000/RV35-160x160_pd.png",
+        "isObsolete": false,
+        "quantityMultiple": 1,
+        "thumbnails": [
+          "//www.parker.com/content/dam/Parker-com/Online/Product-Images/Instrumentation-China-Division/zoom_1000x1000/RV35-160x160_pd.png"
+        ],
+        "buyNowEnabled": false,
+        "extendedPrice": null,
+        "price": null,
+        "showSafetyWarning": true,
+        "prop65Message": true,
+        "productURL": "https://ph.parker.com/us/en/rv-refrigeration-solenoid-valve/rv19s9"
+      },
+      "langCode": "en",
+      "countryCode": "687PDC",
+      "currencyCode": "USD",
+      "currencySymbol": "$",
+      "country": "us",
+      "storeId": "23551",
+      "caddata": [
+        {
+          "fileLoc": "https://parker-embedded.partcommunity.com/?catalog=parkerinstrumentationchina&hidePortlets=navigation&part=RV19S9&vendor=discrete",
+          "divisionId": "J92861",
+          "type": "Part Solutions",
+          "cadType": "Part Solutions"
+        }
+      ],
+      "cadlink": "https://parker-embedded.partcommunity.com/?catalog=parkerinstrumentationchina&hidePortlets=navigation&part=RV19S9&vendor=discrete",
+      "catalogdata": {},
+      "catalogurl": "",
+      "assetdata": {
+        "Product Demos & Tutorials": [
+          {
+            "document-title": [
+              "RV Solenoid Valve -Refrigeration"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Instrumentation-Division---China/RV-Solenoid-Valve-EN_09132022.pdf"
+          }
+        ]
+      },
+      "galleryData": [
+        {
+          "type": "image",
+          "url": "//www.parker.com/content/dam/Parker-com/Online/Product-Images/Instrumentation-China-Division/zoom_1000x1000/RV35-160x160_pd.png"
+        },
+        {
+          "type": "cad",
+          "url": "https://parker-embedded.partcommunity.com/?catalog=parkerinstrumentationchina&hidePortlets=navigation&part=RV19S9&vendor=discrete"
+        }
+      ],
+      "breadcrumbdata": [
+        {
+          "categoryURL": "https://ph.parker.com/us/en/category",
+          "categoryName": "Products",
+          "categoryId": "18605"
+        },
+        {
+          "categoryURL": "https://ph.parker.com/us/en/category/refrigeration-and-air-conditioning",
+          "categoryName": "Refrigeration and Air Conditioning",
+          "categoryId": "357179"
+        },
+        {
+          "categoryURL": "https://ph.parker.com/us/en/series/refrigerant-valves",
+          "categoryName": "Refrigerant Valves",
+          "categoryId": "357189"
+        },
+        {
+          "categoryURL": "https://ph.parker.com/us/en/product-list/rv-refrigeration-solenoid-valve",
+          "categoryName": "RV Refrigeration Solenoid Valve",
+          "categoryId": "3085702"
+        },
+        {
+          "categoryURL": "https://ph.parker.com/us/en/product/rv-refrigeration-solenoid-valve/rv19s9",
+          "categoryName": "RV19S9",
+          "categoryId": "3085714"
+        }
+      ],
+      "isBaldwinDomain": false,
+      "DivisionDetails": [
+        {
+          "address1": "280 Yunqiao Road, <br>Jin Qiao Export Processing Zone",
+          "address2": "",
+          "address3": "",
+          "city": "Shanghai 201206, China",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "+86-21-64459717",
+          "name": "Parker Hannifin Motion & Control <br>(Shanghai) Co., Ltd.",
+          "phone": "+86-21-28995000",
+          "sortOrder": "1 ",
+          "state": "",
+          "title": "",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "No.200, Furong Zhong Si Lu, Xishan Economic",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "",
+          "name": "",
+          "phone": "86-510-8116-7000",
+          "sortOrder": "2 ",
+          "state": "",
+          "title": "China - Wuxi",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "Suites 01-04, 20/F, Tower 2, The Gateway Harbour City Tsim Sha Tsui",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "852-2480-4256",
+          "name": "",
+          "phone": "852-2428-8008",
+          "sortOrder": "3 ",
+          "state": "",
+          "title": "China - HongKong",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "Plot no. P41/2, Eight Avenue, Domestic Tarrif Area, Mahindra World City, Chengalpattu, Kanchipuram District, ",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "",
+          "name": "",
+          "phone": "91-44-4391-0799,4391-0700",
+          "sortOrder": "4 ",
+          "state": "",
+          "title": "India - Chennai ",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "10243 Kamakazu, Asahi-shi, Chiba 289-2505 Japan",
+          "address2": "Email: kpl_sales@parker.com",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "kpl_sales@parker.com",
+          "error": "",
+          "fax": "81-479-64-2291",
+          "name": "",
+          "phone": "81-479-64-2282",
+          "sortOrder": "6 ",
+          "state": "",
+          "title": "Japan - Asahi",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "13F Jei Platz B/D , 459-11 Gasan-dong, Geumcheon-gu, Seoul",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "",
+          "name": "",
+          "phone": "82-2-6344-0100",
+          "sortOrder": "7 ",
+          "state": "",
+          "title": "S. Korea - Seoul",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "759-10 Geumui-ri, Jangan-myeon, Hwaseong-si,",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "82-31-359-0700",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "",
+          "name": "",
+          "phone": "",
+          "sortOrder": "8 ",
+          "state": "",
+          "title": "S. Korea - Jangan",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "No. 11, Fourth Chin Bee Road Singapore 619702",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "65-6265-5125",
+          "name": "",
+          "phone": "65-6887-6300",
+          "sortOrder": "9 ",
+          "state": "",
+          "title": "Singapore - Singapore",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "No. 11, Persiaran Pasak bumi, Seksyen U8, Bukit Jelutong ",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "603-7842-4348",
+          "name": "",
+          "phone": "603-7849-0800",
+          "sortOrder": "10",
+          "state": "",
+          "title": "Malaysia - Shah Alam",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "1265 Rama 9 Road, Suanluang, Bangkok 10250",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "66-2-374-1645",
+          "name": "",
+          "phone": "66-2-186-7000",
+          "sortOrder": "11",
+          "state": "",
+          "title": "Thailand - Bangkok",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "Techno Park Block G3/16 BSD (Bumi Serpong Damai) Tangerang, 15314 Indonesia",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "62-21-7588-1907",
+          "error": "",
+          "fax": "62-21-7588-1907",
+          "name": "",
+          "phone": "62-21-7588-1906",
+          "sortOrder": "12",
+          "state": "",
+          "title": "Indonesia - Tangerang",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "No. 43R/10 Ho Van Hue Street,, Ward 9, Phu Nhuan District, Ho Chi Minh City, Vietnam",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "(84) 8 3999 1604",
+          "name": "",
+          "phone": "(84) 8 3999 1600",
+          "sortOrder": "13",
+          "state": "",
+          "title": "Vietname - Ho Chi Minh City",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "8F, No.22, Wuquan 7th Rd, Wugu Dist, New Taipei City 248,Taiwan (R.O.C.)",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "",
+          "name": "",
+          "phone": "886-2-2298-8987",
+          "sortOrder": "14",
+          "state": "",
+          "title": "Taiwan - Taipei",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "9 Carrington Road ,Castle Hill, NSW 2154",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "61-2-9842-5111",
+          "name": "",
+          "phone": "61-2-9634-5150",
+          "sortOrder": "15",
+          "state": "",
+          "title": "Australia - Castle Hill",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        },
+        {
+          "address1": "2 Timaru Place, Mt Wellington, Auckland 1060",
+          "address2": "",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/contact.html",
+          "country": "",
+          "divisionName": "INSTRUMENTATION DIVISION - CHINA",
+          "email": "",
+          "error": "",
+          "fax": "",
+          "name": "",
+          "phone": "64-9-574-1744",
+          "sortOrder": "16",
+          "state": "",
+          "title": "New Zealand - Auckland",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        }
+      ],
+      "fusionSearch": [
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "RV Solenoid Valve -Refrigeration"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Product Demos & Tutorials"
+          ],
+          "supportResourceTypeEN_ss": [
+            "Product demos"
+          ],
+          "descriptionEN_t": [
+            "RV Series is a new range of piston pilot operated solenoid valves for the liquid line, suction line and hot gas service for refrigeration and A/C applications\n1\u3001Mainly used in refrigeration and A/C system;\n2\u3001Proven performance tested to 1 million life cycles;\n3\u3001Two basic type: Normal Closed(NC), Normal Opened(NO);\n4\u3001Media: CFC, HCFC, HFC refrigerants and blends\uff1b\n5\u3001Working temprature:-40~120\u2103\uff1b\n6\u3001Max pressure rating: 650PSI"
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Instrumentation-Division---China/RV-Solenoid-Valve-EN_09132022.pdf",
+          "id": "b344afaf324a0710VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:22:47.140Z",
+          "publishedCiDate_dt": "2022-12-09T11:28:34.149Z",
+          "priority_i": 2
+        }
+      ],
+      "assetdata_modified_keys": [
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "RV Solenoid Valve -Refrigeration"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Product Demos & Tutorials"
+          ],
+          "supportResourceTypeEN_ss": [
+            "Product demos"
+          ],
+          "descriptionEN_t": [
+            "RV Series is a new range of piston pilot operated solenoid valves for the liquid line, suction line and hot gas service for refrigeration and A/C applications\n1\u3001Mainly used in refrigeration and A/C system;\n2\u3001Proven performance tested to 1 million life cycles;\n3\u3001Two basic type: Normal Closed(NC), Normal Opened(NO);\n4\u3001Media: CFC, HCFC, HFC refrigerants and blends\uff1b\n5\u3001Working temprature:-40~120\u2103\uff1b\n6\u3001Max pressure rating: 650PSI"
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Instrumentation-Division---China/RV-Solenoid-Valve-EN_09132022.pdf",
+          "id": "b344afaf324a0710VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:22:47.140Z",
+          "publishedCiDate_dt": "2022-12-09T11:28:34.149Z",
+          "priority_i": 2,
+          "support": [
+            "Product Demos & Tutorials"
+          ],
+          "title": [
+            "RV Solenoid Valve -Refrigeration"
+          ]
+        }
+      ],
+      "Login": false,
+      "query": {
+        "country": "us",
+        "countrycode": "687PDC",
+        "catalogId": "14051",
+        "langcode": "en",
+        "series": "rv-refrigeration-solenoid-valve",
+        "name": "rv19s9",
+        "storeId": "23551",
+        "homepageURL": null,
+        "slug": [
+          "product",
+          "rv-refrigeration-solenoid-valve",
+          "rv19s9"
+        ]
+      },
+      "chatResponse": {
+        "account": "",
+        "skillGroup": "",
+        "status": "No"
+      },
+      "division_full_address": "Parker Hannifin Motion & Control <br>(Shanghai) Co., Ltd.<br/>280 Yunqiao Road, <br>Jin Qiao Export Processing Zone<br/>Shanghai 201206, China<br/>",
+      "inventory_details": null,
+      "translation_data": "{\"25\":{\"EN\":\"Product\"},\"51\":{\"EN\":\"of\"},\"58\":{\"EN\":\"Reset\"},\"72\":{\"EN\":\"Division\"},\"103\":{\"EN\":\"Phone\"},\"112\":{\"EN\":\"Send\"},\"144\":{\"EN\":\"Please enter a valid email address\"},\"180\":{\"EN\":\"To\"},\"198\":{\"EN\":\"All\"},\"218\":{\"EN\":\"Products\"},\"243\":{\"EN\":\"Sort by:\"},\"244\":{\"EN\":\"FORMATS\"},\"275\":{\"EN\":\"Catalogs\"},\"349\":{\"EN\":\"Enter Zip/Postal Code\"},\"355\":{\"EN\":\"Name\"},\"383\":{\"EN\":\"Total\"},\"404\":{\"EN\":\"Cancel\"},\"408\":{\"EN\":\"Email\"},\"415\":{\"EN\":\"No CAD files available\"},\"425\":{\"EN\":\"Other\"},\"462\":{\"EN\":\"Price\"},\"472\":{\"EN\":\"Continue Shopping\"},\"499\":{\"EN\":\"View Catalogs\"},\"513\":{\"EN\":\"Continue\"},\"595\":{\"EN\":\"Please select one of the following\"},\"621\":{\"EN\":\"Results per page\"},\"648\":{\"EN\":\"Contact\"},\"674\":{\"EN\":\"Qty\"},\"676\":{\"EN\":\"Close\"},\"682\":{\"EN\":\"Add to Cart\"},\"716\":{\"EN\":\"Previous\"},\"717\":{\"EN\":\"Next\"},\"742\":{\"EN\":\"View less\"},\"755\":{\"EN\":\"Click to launch CAD view\"},\"791\":{\"EN\":\"Home\"},\"796\":{\"EN\":\"Where to Buy\"},\"798\":{\"EN\":\"Update\"},\"912\":{\"EN\":\"Clear All\"},\"915\":{\"EN\":\"Item added to cart !\"},\"949\":{\"EN\":\"Categories\"},\"967\":{\"EN\":\"View More\"},\"1022\":{\"EN\":\"Part Number\"},\"1066\":{\"EN\":\"Print\"},\"1075\":{\"EN\":\"Save\"},\"1224\":{\"EN\":\"From\"},\"1275\":{\"EN\":\"Sign In\"},\"1283\":{\"EN\":\"Share\"},\"1305\":{\"EN\":\"Showing\"},\"1333\":{\"EN\":\"Request a quote\"},\"1351\":{\"EN\":\"Filter\"},\"1354\":{\"EN\":\"Show\"},\"1416\":{\"EN\":\"Change\"},\"1420\":{\"EN\":\"Filter by\"},\"1454\":{\"EN\":\"Email This Page\"},\"1565\":{\"EN\":\"Part\"},\"1724\":{\"EN\":\"Product Image\"},\"1842\":{\"EN\":\"Status\"},\"1846\":{\"EN\":\"Shipped\"},\"1849\":{\"EN\":\"Entries\"},\"1928\":{\"EN\":\"Obsolete\"},\"1935\":{\"EN\":\"Find a Distributor\"},\"1941\":{\"EN\":\"Request Quote\"},\"1972\":{\"EN\":\"Default\"},\"2039\":{\"EN\":\"Warning\"},\"2211\":{\"EN\":\"View Cart\"},\"2987\":{\"EN\":\"Preview\"},\"3050\":{\"EN\":\"Edit Table Columns\"},\"3167\":{\"EN\":\"Safety Warning\"},\"3243\":{\"EN\":\"This product is fulfilled by an authorized Parker distributor or division.\"},\"3244\":{\"EN\":\"Technical Specifications\"},\"3245\":{\"EN\":\"Item Information\"},\"3246\":{\"EN\":\"CAD Drawings\"},\"3247\":{\"EN\":\"Files\"},\"3248\":{\"EN\":\"Related Documents\"},\"3249\":{\"EN\":\"Related Products\"},\"3250\":{\"EN\":\"View Series Page\"},\"3251\":{\"EN\":\"Provide Feedback\"},\"3306\":{\"EN\":\"Related Video\"},\"3307\":{\"EN\":\"CAD Viewer\"},\"3308\":{\"EN\":\"Residents\"},\"3309\":{\"EN\":\"Prop\"},\"3333\":{\"EN\":\"Fastest Estimated Delivery By\"},\"3334\":{\"EN\":\"Currently in-stock\"},\"3335\":{\"EN\":\"Delivering to\"},\"3337\":{\"EN\":\"Please enter valid US zip code\"},\"3341\":{\"EN\":\"Email Sent Successfully\"},\"3350\":{\"EN\":\"Refresh\"},\"3357\":{\"EN\":\"Check Out\"},\"3358\":{\"EN\":\"Complete Quote Request\"},\"3359\":{\"EN\":\"Added to Cart\"},\"3360\":{\"EN\":\"Item Added to Quote\"},\"3361\":{\"EN\":\"Taxes are calculated during check out\"},\"3458\":{\"EN\":\"Please select a CAD format to download\"},\"3459\":{\"EN\":\"Please wait until the CAD models are generated\u2026\"},\"3460\":{\"EN\":\"Your CAD format has saved successfully\"},\"3461\":{\"EN\":\"Please wait until the PDF Datasheets are generated\u2026\"},\"3462\":{\"EN\":\"Your PDF data sheet has saved successfully\"},\"3463\":{\"EN\":\"The format reset is done successfully\"},\"3464\":{\"EN\":\"Generate CAD\"},\"3465\":{\"EN\":\"Generate Data Sheet\"},\"3466\":{\"EN\":\"All 3D\"},\"3467\":{\"EN\":\"All 2D\"},\"3468\":{\"EN\":\"Please select the CAD format\"},\"3469\":{\"EN\":\"Please select the 2D view\"},\"3478\":{\"EN\":\"Create a New List\"},\"3481\":{\"EN\":\"Save to Product List\"},\"3482\":{\"EN\":\"Select a List\"},\"3483\":{\"EN\":\"Please select a list name\"},\"3484\":{\"EN\":\"List Name\"},\"3485\":{\"EN\":\"List Name should not be blank\"},\"3488\":{\"EN\":\"List already exists\"},\"3507\":{\"EN\":\"Please select generate CAD to download your selected format\"},\"3520\":{\"EN\":\"Recommended\"},\"3521\":{\"EN\":\"Full Product Description\"},\"3527\":{\"EN\":\"No filters selected\"},\"3533\":{\"EN\":\"filtered\"},\"3643\":{\"EN\":\"Continue as Guest\"},\"3664\":{\"EN\":\"up to\"},\"3665\":{\"EN\":\"down to\"},\"3672\":{\"EN\":\"All Product Categories\"},\"3673\":{\"EN\":\"port size\"},\"3674\":{\"EN\":\"Gas purity\"},\"3675\":{\"EN\":\"Thread Size\"},\"3676\":{\"EN\":\"Minimum Bondline Thickness\"},\"3677\":{\"EN\":\"Vacuum\"},\"3678\":{\"EN\":\"Unlimited\"},\"3679\":{\"EN\":\"and up\"},\"3680\":{\"EN\":\"Over\"},\"3681\":{\"EN\":\"Cryogenic\"},\"3702\":{\"EN\":\"Showing @ to $ of # Entries\"},\"3703\":{\"EN\":\"filtered From $ Total Entries\"},\"3714\":{\"EN\":\"We sincerely apologize\"},\"3715\":{\"EN\":\"The link is broken or the page has been moved. Try below links instead, to learn more about Parker\"}}",
+      "availableQuantity": 0,
+      "ispdppage": true,
+      "catalogTitle": "",
+      "isDemoCatalog": false,
+      "all_list_details": null,
+      "reqHeaders": {
+        "cache-control": "max-age=86400",
+        "connection": "keep-alive",
+        "via": "1.1 v1-akamaitech.net(ghost) (AkamaiGHost), 1.1 akamai.net(ghost) (AkamaiGHost)",
+        "content-length": "0",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "accept-encoding": "gzip",
+        "accept-language": "en-GB,en;q=0.9",
+        "cookie": "dtCookie=v_4_srv_2_sn_9409B4C34BC75084E8A954B8EC485633_perc_100000_ol_0_mul_1_app-3A54e11639afbfe9a6_1_rcs-3Acss_0",
+        "host": "products.parker.com",
+        "max-forwards": "10",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "priority": "u=0, i",
+        "x-akamai-edgescape": "georegion=61,country_code=DK,city=COPENHAGEN,lat=55.67,long=12.58,timezone=GMT+1,continent=EU,throughput=vhigh,bw=5000,asnum=39351,location_id=0",
+        "true-client-ip": "45.129.56.219",
+        "x-location": "false",
+        "cdn-loop": "akamai;v=1.0;c=1",
+        "x-akamai-config-log-detail": "true",
+        "akamai-origin-hop": "2",
+        "x-forwarded-for": "45.129.56.219, 2.19.173.119, 10.172.253.20:7208",
+        "x-arr-log-id": "f1735195-0e36-4663-a7ff-20bb5937e07f",
+        "client-ip": "10.172.253.20:7208",
+        "disguised-host": "products.parker.com",
+        "x-site-deployment-id": "products",
+        "was-default-hostname": "products.phprdase01.appserviceenvironment.net",
+        "x-forwarded-proto": "https",
+        "x-appservice-proto": "https",
+        "x-arr-ssl": "2048|256|CN=Microsoft Azure RSA TLS Issuing CA 04, O=Microsoft Corporation, C=US|CN=*.phprdase01.appserviceenvironment.net, O=Microsoft Corporation, L=Redmond, S=WA, C=US",
+        "x-forwarded-tlsversion": "1.2",
+        "x-original-url": "/us/en/product/rv-refrigeration-solenoid-valve/rv19s9",
+        "x-waws-unencoded-url": "/us/en/product/rv-refrigeration-solenoid-valve/rv19s9",
+        "x-dynatrace-application": "v=2;appId=54e11639afbfe9a6;injectionRule=auto;cookieDomain=parker.com;rid=1872335771;rpid=1509184763;en=qnof4nm5",
+        "x-dynatrace-requeststate": "agentId=0xfce729f40bd77820&pathDepth=2",
+        "x-dynatrace": "FW4;-1123358233;2;198670368;1167629;2;13863569;335;4225;2h02;3h0bd77820;4h11d10c;5h01",
+        "traceparent": "00-15fe8b8e040eba9dfd360d3333bf6d46-6926dbdb3248f32a-01",
+        "tracestate": "d38a91-bd0ae9e7@dt=fw4;2;bd77820;11d10d;2;0;0;14f;4225;2h02;3h0bd77820;4h11d10c;5h01",
+        "x-forwarded-host": "products.parker.com",
+        "x-forwarded-port": "3000"
+      },
+      "ishomepage": false,
+      "isSalesforceChatEnabled": true,
+      "slug": [
+        "product",
+        "rv-refrigeration-solenoid-valve",
+        "rv19s9"
+      ],
+      "allErrors": []
+    },
+    "__N_SSP": true
+  },
+  "page": "/[country]/[langcode]/[...slug]",
+  "query": {
+    "country": "us",
+    "langcode": "en",
+    "slug": [
+      "product",
+      "rv-refrigeration-solenoid-valve",
+      "rv19s9"
+    ]
+  },
+  "buildId": "ed6ea961be9f4fa5a2fdb37da4c20cf1d930e4aa",
+  "isFallback": false,
+  "isExperimentalCompile": false,
+  "gssp": true,
+  "scriptLoader": [
+    {
+      "id": "google-fonts",
+      "strategy": "afterInteractive",
+      "dangerouslySetInnerHTML": {
+        "__html": "\n                var link = document.createElement('link');\n                link.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;900&display=swap';\n                link.rel = 'stylesheet';\n                document.head.appendChild(link);\n              "
+      }
+    },
+    {
+      "strategy": "afterInteractive",
+      "type": "text/javascript",
+      "dangerouslySetInnerHTML": {
+        "__html": "  var qualtricstrigger = false;\n              $(window).on('message', function(e) {\n                var event = e.originalEvent;\n                if (event.data == \"PCOM_PART_GENERATED\") {\n                  qualtricstrigger = true;\n                  QSI.API.unload();\n                  QSI.API.load();\n                  QSI.API.run();\n                  console.log(event.data);\n                }\n              })"
+      }
+    },
+    {
+      "strategy": "afterInteractive",
+      "type": "text/javascript",
+      "dangerouslySetInnerHTML": {
+        "__html": " var qualtricstrigger = false; function CSATCAD() {qualtricstrigger = true;QSI.API.unload();QSI.API.load();QSI.API.run(); console.log(\"CAD qualtricstrigger\")  }"
+      }
+    }
+  ]
+}

@@ -1,0 +1,674 @@
+{
+  "props": {
+    "pageProps": {
+      "hostname": "products.parker.com",
+      "env": "prod",
+      "productdata": {
+        "part-number": "SVA13YX00X0XSN",
+        "mpc": "0288",
+        "short-description": "1/2 SV2A ST",
+        "quoteEnabled": false,
+        "unitOfMeasure-oms": "EA",
+        "wtbText": null,
+        "uniqueId": "2609678",
+        "currency": "USD",
+        "partNumber-old": "SVA13YX00X0XSN",
+        "itemQtyMeasure": "part",
+        "divisionId": "687475",
+        "itemQuantityMsg": "",
+        "name": "Solenoid Valves- SV2",
+        "wtbUrl": "https://wtb.parker.com/us/en/find-distributor/distributors?brd=find-a-part&app=wtb&part_series_id=2609651&part_search_type=S&partNumber=SVA13YX00X0XSN&catName=Solenoid+Valves-+SV2&product_id=2609678&divid=687475&navOwner=687PDC",
+        "mfPartNumber": "687475",
+        "productSeriesURL": "https://ph.parker.com/us/en/product-list/solenoid-valves-sv2",
+        "information": "Parker\u2019s SV2 is a compact pilot operated solenoid valve that is ideal for liquid feed and hot gas feed applications. &nbsp;The valve compact size makes it ideal for installations where limited mounting space exists. &nbsp;The SV2 can be mounted on vertical lines which allows designers more freedom in the placement of the valve especially in tight quarters. &nbsp;The SV2 may be opened by means of a manual opening stem for servicing or in case of an electrical power failure. The valve can be ordered with a close couple stainless steel screen strainer. The Type SV2 valve is available with an optional extension tube to raise the solenoid operator and coil housing assembly 50mm (2.0\u201d) above the valve body to accommodate pipe Insulation. When this option is desired, the Type SV2A solenoid valve should be specified. The Type SV2 and SV2A solenoid valves can be furnished with FPT: Internal NPT (U.S. Standard Taper Pipe Thread), Socket Weld, Weld Neck, or ODS (solders over copper tubing of given diameter) connections. The valves may be easily removed from between the flanges for servicing. The SV2 is a spring closing, normally closed solenoid valve. <br/><br/>Market:<br/>\u2022 Industrial Refrigeration<br/>\u2022 Commercial Refrigeration<br/><br/>Features and Benefits:<br/>\u2022 Strong and compact ductile iron body<br/>\u2022 Pilot operated<br/>\u2022 Manual opening stem<br/>\u2022 Serviceable from the top<br/>\u2022 Maximum Opening Pressure Differential 20.7 bar (300 psig)<br/>\u2022 Design Pressure (MRP): 31.0 bar (450 psig)<br/>\u2022 Pilot light available<br/>\u2022 Molded Class \u201cH\u201d coil construction<br/>\u2022 Teflon seat<br/><br/>Application:<br/>\u2022 Refrigerant Liquid Line<br/>\u2022 Hot Gas Line<br/>\u2022 Suction Line<br/>",
+        "safetyWarningMessage": "FAILURE OR IMPROPER SELECTION OR IMPROPER USE OF THE PRODUCTS DESCRIBED HEREIN OR RELATED ITEMS CAN CAUSE DEATH, PERSONAL INJURY AND PROPERTY DAMAGE. This document and other information from Parker-Hannifin Corporation, its subsidiaries and authorized distributors provide product or system options for further investigation by users having technical expertise. The user, through its own analysis and testing, is solely responsible for making the final selection of the system and components and assuring that all performance, endurance, maintenance, safety and warning requirements of the application are met. The user must analyze all aspects of the application, follow applicable industry standards, and follow the information concerning the product in the current product catalog and in any other materials provided from Parker or its subsidiaries or authorized distributors. To the extent that Parker or its subsidiaries or authorized distributors provide component or system options based upon data or specifications provided by the user, the user is responsible for determining that such data and specifications are suitable and sufficient for all applications and reasonably foreseeable uses of the components or systems...<a class=\"a-underline\" target=\"_blank\" href=\"http://www.parker.com/us/en/safety.html\">Click here to view all product safety information.</a>",
+        "storeName": "Parker NA",
+        "technical-specifications": [
+          {
+            "Model Number": "1/2 SV2A ST"
+          },
+          {
+            "Valve Type": "SV2A"
+          },
+          {
+            "Port Size (inch)": "1/2\""
+          },
+          {
+            "Strainer Type": "With Strainer"
+          },
+          {
+            "Coil Type": "No Coil AC-No Coil Style"
+          },
+          {
+            "Check Valve Type": "No Check Valve"
+          },
+          {
+            "Flange Type": "No Flange"
+          },
+          {
+            "Plating": "No Plating"
+          },
+          {
+            "Connection Size": "None"
+          },
+          {
+            "Operating Style": "With Extension Tube"
+          },
+          {
+            "Port Size (mm)": "15mm"
+          },
+          {
+            "Maximum Operating Pressure": "31 bar, 450 psig"
+          },
+          {
+            "Minimum Operating Temperature": "-45 \u00b0C, -50 \u00b0F"
+          },
+          {
+            "Maximum Operating Temperature": "105 \u00b0C, 220 \u00b0F"
+          },
+          {
+            "Minimum Fluid Temperature": "-45 \u00b0C, 50 \u00b0F"
+          },
+          {
+            "Maximum Fluid Temperature": "121 \u00b0C, 250 \u00b0F"
+          },
+          {
+            "Flow Coefficient": "2.6 Kv, 3.0 Cv"
+          },
+          {
+            "Operation Type": "With Extension Tube"
+          },
+          {
+            "Port Size": "15 mm, 1/2 inch"
+          },
+          {
+            "Strainer Type": "With Strainer"
+          },
+          {
+            "Flange Face Type": "No Flange"
+          },
+          {
+            "Connection Size": "None"
+          },
+          {
+            "Coil Type": "No Coil AC, No Coil Style"
+          },
+          {
+            "Check Valve Included": "No Check Valve"
+          },
+          {
+            "Valve Material": "Meets Pressure Equipment Directive (PED)"
+          },
+          {
+            "Plating Type": "No Plating"
+          },
+          {
+            "Seat Material": "PTFE"
+          },
+          {
+            "Body Material": "Ductile Iron"
+          },
+          {
+            "Valve Type": "SV2A"
+          }
+        ],
+        "image": "//www.parker.com/content/dam/Parker-com/Online/Product-Images/Refrigerating-Specialties-Division/zoom_1000x1000/SV2_zm.jpg",
+        "isObsolete": false,
+        "quantityMultiple": 1,
+        "thumbnails": [
+          "//www.parker.com/content/dam/Parker-com/Online/Product-Images/Refrigerating-Specialties-Division/zoom_1000x1000/SV2_zm.jpg"
+        ],
+        "buyNowEnabled": false,
+        "extendedPrice": null,
+        "price": null,
+        "showSafetyWarning": true,
+        "prop65Message": true,
+        "productURL": "https://ph.parker.com/us/en/solenoid-valves-sv2/sva13yx00x0xsn"
+      },
+      "langCode": "en",
+      "countryCode": "687PDC",
+      "currencyCode": "USD",
+      "currencySymbol": "$",
+      "country": "us",
+      "storeId": "23551",
+      "caddata": null,
+      "cadlink": null,
+      "catalogdata": {},
+      "catalogurl": "",
+      "assetdata": {
+        "Literature and Reference Materials": [
+          {
+            "document-title": [
+              "Strainer Product Bulletin (PED)"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/310231.pdf"
+          },
+          {
+            "document-title": [
+              "Strainer Screen Assembly Replacement Instructions"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/302872.PDF"
+          },
+          {
+            "document-title": [
+              "Solenoid Valves: SV2 (Bul. 30-06)"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050276.pdf"
+          },
+          {
+            "document-title": [
+              "Bulletin 30-10-10 - Sporlan Solenoid Valves for Secondary Coolant CO2 XSP Series"
+            ],
+            "document-type": "Static File",
+            "document-url": "https://www.parker.com/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-030/30-10-10.pdf"
+          }
+        ],
+        "Product Demos & Tutorials,Training": [
+          {
+            "document-title": [
+              "What is a Solenoid Valve?"
+            ],
+            "document-type": "URL",
+            "document-url": "https://www.youtube.com/watch?v=76ma0u40M7A"
+          }
+        ]
+      },
+      "galleryData": [
+        {
+          "type": "image",
+          "url": "//www.parker.com/content/dam/Parker-com/Online/Product-Images/Refrigerating-Specialties-Division/zoom_1000x1000/SV2_zm.jpg"
+        }
+      ],
+      "breadcrumbdata": [
+        {
+          "categoryURL": "https://ph.parker.com/us/en/category",
+          "categoryName": "Products",
+          "categoryId": "18605"
+        },
+        {
+          "categoryURL": "https://ph.parker.com/us/en/category/valves",
+          "categoryName": "Valves",
+          "categoryId": "318601"
+        },
+        {
+          "categoryURL": "https://ph.parker.com/us/en/series/solenoid-valves",
+          "categoryName": "Solenoid Valves",
+          "categoryId": "318634"
+        },
+        {
+          "categoryURL": "https://ph.parker.com/us/en/product-list/solenoid-valves-sv2",
+          "categoryName": "Solenoid Valves- SV2",
+          "categoryId": "2609651"
+        },
+        {
+          "categoryURL": "https://ph.parker.com/us/en/product/solenoid-valves-sv2/sva13yx00x0xsn",
+          "categoryName": "SVA13YX00X0XSN",
+          "categoryId": "2609678"
+        }
+      ],
+      "isBaldwinDomain": false,
+      "DivisionDetails": [
+        {
+          "address1": "2445 South 25th Avenue",
+          "address2": "Broadview, IL 60155 USA",
+          "address3": "",
+          "city": "",
+          "contactUsLink": "https://www.parker.com/us/en/divisions/refrigerating-specialties-division/contact.html",
+          "country": "",
+          "divisionName": "Refrigerating Specialties Division",
+          "email": "RSD_ORDERS@PARKER.COM",
+          "error": "",
+          "fax": "+1 (708) 681-6306",
+          "name": "Refrigerating Specialties Division",
+          "phone": "+1 (708) 681-6300",
+          "sortOrder": "1 ",
+          "state": "",
+          "title": "Parker Hannifin Corporation",
+          "whereToBuyLink": "https://wtb.parker.com/us/en/where-to-buy",
+          "zipCode": ""
+        }
+      ],
+      "fusionSearch": [
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "Strainer Product Bulletin (PED)"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Literature and Reference Materials"
+          ],
+          "supportResourceTypeEN_ss": [
+            "Brochures & Datasheets"
+          ],
+          "descriptionEN_t": [
+            "Strainer Product Bulletin (PED)"
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/310231.pdf",
+          "id": "9d7016c11cd3b510VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:21:13.307Z",
+          "publishedCiDate_dt": "2022-12-09T11:11:48.847Z",
+          "priority_i": 3
+        },
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "Strainer Screen Assembly Replacement Instructions"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Literature and Reference Materials"
+          ],
+          "supportResourceTypeEN_ss": [
+            "Installation Guides"
+          ],
+          "descriptionEN_t": [
+            "Strainer Screen Assembly Replacement Instructions"
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/302872.PDF",
+          "id": "992016c11cd3b510VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:21:14.138Z",
+          "publishedCiDate_dt": "2022-12-09T11:11:47.675Z",
+          "priority_i": 3
+        },
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "Solenoid Valves: SV2 (Bul. 30-06)"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Literature and Reference Materials"
+          ],
+          "dynamicVideoThumbnail_s": "{}",
+          "supportResourceTypeEN_ss": [
+            "Brochures & Datasheets"
+          ],
+          "descriptionEN_t": [
+            "Port Size: 1/2\" - 1-1/4\" (13mm - 32mm)"
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050276.pdf",
+          "id": "4b6cc49fb78b4510VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:21:12.228Z",
+          "publishedCiDate_dt": "2024-06-18T15:52:01.183Z",
+          "priority_i": 3
+        },
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "Bulletin 30-10-10 - Sporlan Solenoid Valves for Secondary Coolant CO2 XSP Series"
+          ],
+          "otDefaultLang_s": "EN",
+          "ots_id_s": "098756b2969b4510VgnVCM100000e6651dacRCRD",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Literature and Reference Materials"
+          ],
+          "dynamicVideoThumbnail_s": "{}",
+          "supportResourceTypeEN_ss": [
+            "Brochures & Datasheets"
+          ],
+          "descriptionEN_t": [
+            "Sporlan type XSP2, XSP3, and XSP5 are hermetic, direct-acting solenoid valves primarily for refrigeration and air conditioning applications. These valves may be mounted with coil pointing up or at 45\u00b0 angle."
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-030/30-10-10.pdf",
+          "id": "098756b2969b4510VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T15:22:05.607Z",
+          "publishedCiDate_dt": "2025-05-21T16:25:37.564Z",
+          "priority_i": 3
+        },
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "What is a Solenoid Valve?"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Product Demos & Tutorials",
+            "Training"
+          ],
+          "descriptionEN_t": [
+            "This Parker Sporlan webinar training module will discuss the basic principles of operation of a solenoid valve and their primary uses in a refrigerant flow system.\u200b For more information visit Sporlan.com. "
+          ],
+          "otAssetType_s": "URL",
+          "urlKeyword_s": "https://www.youtube.com/watch?v=76ma0u40M7A",
+          "id": "a7741af17a90c710VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:23:44.848Z",
+          "publishedCiDate_dt": "2022-12-09T11:23:58.178Z",
+          "priority_i": 1
+        }
+      ],
+      "assetdata_modified_keys": [
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "Strainer Product Bulletin (PED)"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Literature and Reference Materials"
+          ],
+          "supportResourceTypeEN_ss": [
+            "Brochures & Datasheets"
+          ],
+          "descriptionEN_t": [
+            "Strainer Product Bulletin (PED)"
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/310231.pdf",
+          "id": "9d7016c11cd3b510VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:21:13.307Z",
+          "publishedCiDate_dt": "2022-12-09T11:11:48.847Z",
+          "priority_i": 3,
+          "support": [
+            "Literature and Reference Materials"
+          ],
+          "title": [
+            "Strainer Product Bulletin (PED)"
+          ]
+        },
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "Strainer Screen Assembly Replacement Instructions"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Literature and Reference Materials"
+          ],
+          "supportResourceTypeEN_ss": [
+            "Installation Guides"
+          ],
+          "descriptionEN_t": [
+            "Strainer Screen Assembly Replacement Instructions"
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Installation/302872.PDF",
+          "id": "992016c11cd3b510VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:21:14.138Z",
+          "publishedCiDate_dt": "2022-12-09T11:11:47.675Z",
+          "priority_i": 3,
+          "support": [
+            "Literature and Reference Materials"
+          ],
+          "title": [
+            "Strainer Screen Assembly Replacement Instructions"
+          ]
+        },
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "Solenoid Valves: SV2 (Bul. 30-06)"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Literature and Reference Materials"
+          ],
+          "dynamicVideoThumbnail_s": "{}",
+          "supportResourceTypeEN_ss": [
+            "Brochures & Datasheets"
+          ],
+          "descriptionEN_t": [
+            "Port Size: 1/2\" - 1-1/4\" (13mm - 32mm)"
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Refrigerating-Specialties-Division/Literature/Product-Bulletins/050276.pdf",
+          "id": "4b6cc49fb78b4510VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:21:12.228Z",
+          "publishedCiDate_dt": "2024-06-18T15:52:01.183Z",
+          "priority_i": 3,
+          "support": [
+            "Literature and Reference Materials"
+          ],
+          "title": [
+            "Solenoid Valves: SV2 (Bul. 30-06)"
+          ]
+        },
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "Bulletin 30-10-10 - Sporlan Solenoid Valves for Secondary Coolant CO2 XSP Series"
+          ],
+          "otDefaultLang_s": "EN",
+          "ots_id_s": "098756b2969b4510VgnVCM100000e6651dacRCRD",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Literature and Reference Materials"
+          ],
+          "dynamicVideoThumbnail_s": "{}",
+          "supportResourceTypeEN_ss": [
+            "Brochures & Datasheets"
+          ],
+          "descriptionEN_t": [
+            "Sporlan type XSP2, XSP3, and XSP5 are hermetic, direct-acting solenoid valves primarily for refrigeration and air conditioning applications. These valves may be mounted with coil pointing up or at 45\u00b0 angle."
+          ],
+          "otAssetType_s": "Static File",
+          "urlKeyword_s": "/content/dam/Parker-com/Literature/Sporlan/Sporlan-pdf-files/Sporlan-pdf-030/30-10-10.pdf",
+          "id": "098756b2969b4510VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T15:22:05.607Z",
+          "publishedCiDate_dt": "2025-05-21T16:25:37.564Z",
+          "priority_i": 3,
+          "support": [
+            "Literature and Reference Materials"
+          ],
+          "title": [
+            "Bulletin 30-10-10 - Sporlan Solenoid Valves for Secondary Coolant CO2 XSP Series"
+          ]
+        },
+        {
+          "audience_ss": [
+            "public"
+          ],
+          "languageCode_ss": [
+            "EN"
+          ],
+          "titleEN_t": [
+            "What is a Solenoid Valve?"
+          ],
+          "otDefaultLang_s": "EN",
+          "isRegReq_s": "N",
+          "supportTypeEN_ss": [
+            "Product Demos & Tutorials",
+            "Training"
+          ],
+          "descriptionEN_t": [
+            "This Parker Sporlan webinar training module will discuss the basic principles of operation of a solenoid valve and their primary uses in a refrigerant flow system.\u200b For more information visit Sporlan.com. "
+          ],
+          "otAssetType_s": "URL",
+          "urlKeyword_s": "https://www.youtube.com/watch?v=76ma0u40M7A",
+          "id": "a7741af17a90c710VgnVCM100000e6651dacRCRD",
+          "createCiDate_dt": "2022-12-09T10:23:44.848Z",
+          "publishedCiDate_dt": "2022-12-09T11:23:58.178Z",
+          "priority_i": 1,
+          "support": [
+            "Product Demos & Tutorials",
+            "Training"
+          ],
+          "title": [
+            "What is a Solenoid Valve?"
+          ]
+        }
+      ],
+      "Login": false,
+      "query": {
+        "country": "us",
+        "countrycode": "687PDC",
+        "catalogId": "14051",
+        "langcode": "en",
+        "series": "solenoid-valves-sv2",
+        "name": "sva13yx00x0xsn",
+        "storeId": "23551",
+        "homepageURL": null,
+        "slug": [
+          "product",
+          "solenoid-valves-sv2",
+          "sva13yx00x0xsn"
+        ]
+      },
+      "chatResponse": {
+        "account": "68795604",
+        "skillGroup": "687475-Apps-Std-NA-EN",
+        "status": "Yes"
+      },
+      "division_full_address": "Refrigerating Specialties Division<br/>2445 South 25th Avenue<br/>Broadview, IL 60155 USA<br/>",
+      "inventory_details": null,
+      "translation_data": "{\"25\":{\"EN\":\"Product\"},\"51\":{\"EN\":\"of\"},\"58\":{\"EN\":\"Reset\"},\"72\":{\"EN\":\"Division\"},\"103\":{\"EN\":\"Phone\"},\"112\":{\"EN\":\"Send\"},\"144\":{\"EN\":\"Please enter a valid email address\"},\"180\":{\"EN\":\"To\"},\"198\":{\"EN\":\"All\"},\"218\":{\"EN\":\"Products\"},\"243\":{\"EN\":\"Sort by:\"},\"244\":{\"EN\":\"FORMATS\"},\"275\":{\"EN\":\"Catalogs\"},\"349\":{\"EN\":\"Enter Zip/Postal Code\"},\"355\":{\"EN\":\"Name\"},\"383\":{\"EN\":\"Total\"},\"404\":{\"EN\":\"Cancel\"},\"408\":{\"EN\":\"Email\"},\"415\":{\"EN\":\"No CAD files available\"},\"425\":{\"EN\":\"Other\"},\"462\":{\"EN\":\"Price\"},\"472\":{\"EN\":\"Continue Shopping\"},\"499\":{\"EN\":\"View Catalogs\"},\"513\":{\"EN\":\"Continue\"},\"595\":{\"EN\":\"Please select one of the following\"},\"621\":{\"EN\":\"Results per page\"},\"648\":{\"EN\":\"Contact\"},\"674\":{\"EN\":\"Qty\"},\"676\":{\"EN\":\"Close\"},\"682\":{\"EN\":\"Add to Cart\"},\"716\":{\"EN\":\"Previous\"},\"717\":{\"EN\":\"Next\"},\"742\":{\"EN\":\"View less\"},\"755\":{\"EN\":\"Click to launch CAD view\"},\"791\":{\"EN\":\"Home\"},\"796\":{\"EN\":\"Where to Buy\"},\"798\":{\"EN\":\"Update\"},\"912\":{\"EN\":\"Clear All\"},\"915\":{\"EN\":\"Item added to cart !\"},\"949\":{\"EN\":\"Categories\"},\"967\":{\"EN\":\"View More\"},\"1022\":{\"EN\":\"Part Number\"},\"1066\":{\"EN\":\"Print\"},\"1075\":{\"EN\":\"Save\"},\"1224\":{\"EN\":\"From\"},\"1275\":{\"EN\":\"Sign In\"},\"1283\":{\"EN\":\"Share\"},\"1305\":{\"EN\":\"Showing\"},\"1333\":{\"EN\":\"Request a quote\"},\"1351\":{\"EN\":\"Filter\"},\"1354\":{\"EN\":\"Show\"},\"1416\":{\"EN\":\"Change\"},\"1420\":{\"EN\":\"Filter by\"},\"1454\":{\"EN\":\"Email This Page\"},\"1565\":{\"EN\":\"Part\"},\"1724\":{\"EN\":\"Product Image\"},\"1842\":{\"EN\":\"Status\"},\"1846\":{\"EN\":\"Shipped\"},\"1849\":{\"EN\":\"Entries\"},\"1928\":{\"EN\":\"Obsolete\"},\"1935\":{\"EN\":\"Find a Distributor\"},\"1941\":{\"EN\":\"Request Quote\"},\"1972\":{\"EN\":\"Default\"},\"2039\":{\"EN\":\"Warning\"},\"2211\":{\"EN\":\"View Cart\"},\"2987\":{\"EN\":\"Preview\"},\"3050\":{\"EN\":\"Edit Table Columns\"},\"3167\":{\"EN\":\"Safety Warning\"},\"3243\":{\"EN\":\"This product is fulfilled by an authorized Parker distributor or division.\"},\"3244\":{\"EN\":\"Technical Specifications\"},\"3245\":{\"EN\":\"Item Information\"},\"3246\":{\"EN\":\"CAD Drawings\"},\"3247\":{\"EN\":\"Files\"},\"3248\":{\"EN\":\"Related Documents\"},\"3249\":{\"EN\":\"Related Products\"},\"3250\":{\"EN\":\"View Series Page\"},\"3251\":{\"EN\":\"Provide Feedback\"},\"3306\":{\"EN\":\"Related Video\"},\"3307\":{\"EN\":\"CAD Viewer\"},\"3308\":{\"EN\":\"Residents\"},\"3309\":{\"EN\":\"Prop\"},\"3333\":{\"EN\":\"Fastest Estimated Delivery By\"},\"3334\":{\"EN\":\"Currently in-stock\"},\"3335\":{\"EN\":\"Delivering to\"},\"3337\":{\"EN\":\"Please enter valid US zip code\"},\"3341\":{\"EN\":\"Email Sent Successfully\"},\"3350\":{\"EN\":\"Refresh\"},\"3357\":{\"EN\":\"Check Out\"},\"3358\":{\"EN\":\"Complete Quote Request\"},\"3359\":{\"EN\":\"Added to Cart\"},\"3360\":{\"EN\":\"Item Added to Quote\"},\"3361\":{\"EN\":\"Taxes are calculated during check out\"},\"3458\":{\"EN\":\"Please select a CAD format to download\"},\"3459\":{\"EN\":\"Please wait until the CAD models are generated\u2026\"},\"3460\":{\"EN\":\"Your CAD format has saved successfully\"},\"3461\":{\"EN\":\"Please wait until the PDF Datasheets are generated\u2026\"},\"3462\":{\"EN\":\"Your PDF data sheet has saved successfully\"},\"3463\":{\"EN\":\"The format reset is done successfully\"},\"3464\":{\"EN\":\"Generate CAD\"},\"3465\":{\"EN\":\"Generate Data Sheet\"},\"3466\":{\"EN\":\"All 3D\"},\"3467\":{\"EN\":\"All 2D\"},\"3468\":{\"EN\":\"Please select the CAD format\"},\"3469\":{\"EN\":\"Please select the 2D view\"},\"3478\":{\"EN\":\"Create a New List\"},\"3481\":{\"EN\":\"Save to Product List\"},\"3482\":{\"EN\":\"Select a List\"},\"3483\":{\"EN\":\"Please select a list name\"},\"3484\":{\"EN\":\"List Name\"},\"3485\":{\"EN\":\"List Name should not be blank\"},\"3488\":{\"EN\":\"List already exists\"},\"3507\":{\"EN\":\"Please select generate CAD to download your selected format\"},\"3520\":{\"EN\":\"Recommended\"},\"3521\":{\"EN\":\"Full Product Description\"},\"3527\":{\"EN\":\"No filters selected\"},\"3533\":{\"EN\":\"filtered\"},\"3643\":{\"EN\":\"Continue as Guest\"},\"3664\":{\"EN\":\"up to\"},\"3665\":{\"EN\":\"down to\"},\"3672\":{\"EN\":\"All Product Categories\"},\"3673\":{\"EN\":\"port size\"},\"3674\":{\"EN\":\"Gas purity\"},\"3675\":{\"EN\":\"Thread Size\"},\"3676\":{\"EN\":\"Minimum Bondline Thickness\"},\"3677\":{\"EN\":\"Vacuum\"},\"3678\":{\"EN\":\"Unlimited\"},\"3679\":{\"EN\":\"and up\"},\"3680\":{\"EN\":\"Over\"},\"3681\":{\"EN\":\"Cryogenic\"},\"3702\":{\"EN\":\"Showing @ to $ of # Entries\"},\"3703\":{\"EN\":\"filtered From $ Total Entries\"},\"3714\":{\"EN\":\"We sincerely apologize\"},\"3715\":{\"EN\":\"The link is broken or the page has been moved. Try below links instead, to learn more about Parker\"}}",
+      "availableQuantity": 0,
+      "ispdppage": true,
+      "catalogTitle": "",
+      "isDemoCatalog": false,
+      "all_list_details": null,
+      "reqHeaders": {
+        "cache-control": "max-age=86400",
+        "connection": "keep-alive",
+        "via": "1.1 v1-akamaitech.net(ghost) (AkamaiGHost), 1.1 akamai.net(ghost) (AkamaiGHost)",
+        "content-length": "0",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "accept-encoding": "gzip",
+        "accept-language": "en-GB,en;q=0.9",
+        "cookie": "dtCookie=v_4_srv_5_sn_5E6E01C3AA38577FB51526C46CCE722E_perc_100000_ol_0_mul_1_app-3A54e11639afbfe9a6_1_rcs-3Acss_0",
+        "host": "products.parker.com",
+        "max-forwards": "10",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "sec-fetch-site": "none",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-user": "?1",
+        "sec-fetch-dest": "document",
+        "priority": "u=0, i",
+        "x-akamai-edgescape": "georegion=61,country_code=DK,city=COPENHAGEN,lat=55.67,long=12.58,timezone=GMT+1,continent=EU,throughput=vhigh,bw=5000,asnum=31404,network_type=mobile,location_id=0",
+        "true-client-ip": "83.137.6.172",
+        "x-location": "false",
+        "cdn-loop": "akamai;v=1.0;c=1",
+        "x-akamai-config-log-detail": "true",
+        "akamai-origin-hop": "2",
+        "x-forwarded-for": "83.137.6.172, 2.19.186.93, 10.172.253.20:55180",
+        "x-arr-log-id": "676a005f-e51c-443c-a8b3-6d4f00df0205",
+        "client-ip": "10.172.253.20:55180",
+        "disguised-host": "products.parker.com",
+        "x-site-deployment-id": "products",
+        "was-default-hostname": "products.phprdase01.appserviceenvironment.net",
+        "x-forwarded-proto": "https",
+        "x-appservice-proto": "https",
+        "x-arr-ssl": "2048|256|CN=Microsoft Azure RSA TLS Issuing CA 04, O=Microsoft Corporation, C=US|CN=*.phprdase01.appserviceenvironment.net, O=Microsoft Corporation, L=Redmond, S=WA, C=US",
+        "x-forwarded-tlsversion": "1.2",
+        "x-original-url": "/us/en/product/solenoid-valves-sv2/sva13yx00x0xsn",
+        "x-waws-unencoded-url": "/us/en/product/solenoid-valves-sv2/sva13yx00x0xsn",
+        "x-dynatrace-application": "v=2;appId=54e11639afbfe9a6;injectionRule=auto;cookieDomain=parker.com;rid=-1958895757;rpid=-2059511227;en=qnof4nm5",
+        "x-dynatrace-requeststate": "agentId=0x27615de9a37f3755&pathDepth=2",
+        "x-dynatrace": "FW4;-1123358233;5;-1551943851;1175928;2;13863569;442;955c;2h02;3ha37f3755;4h11f177;5h01",
+        "traceparent": "00-1972c2bde6eb67cb460c28b6efe00364-801c208eadbc073f-01",
+        "tracestate": "d38a91-bd0ae9e7@dt=fw4;5;a37f3755;11f178;2;0;0;1ba;955c;2h02;3ha37f3755;4h11f177;5h01",
+        "x-forwarded-host": "products.parker.com",
+        "x-forwarded-port": "3000"
+      },
+      "ishomepage": false,
+      "isSalesforceChatEnabled": true,
+      "slug": [
+        "product",
+        "solenoid-valves-sv2",
+        "sva13yx00x0xsn"
+      ],
+      "allErrors": []
+    },
+    "__N_SSP": true
+  },
+  "page": "/[country]/[langcode]/[...slug]",
+  "query": {
+    "country": "us",
+    "langcode": "en",
+    "slug": [
+      "product",
+      "solenoid-valves-sv2",
+      "sva13yx00x0xsn"
+    ]
+  },
+  "buildId": "ed6ea961be9f4fa5a2fdb37da4c20cf1d930e4aa",
+  "isFallback": false,
+  "isExperimentalCompile": false,
+  "gssp": true,
+  "scriptLoader": [
+    {
+      "id": "google-fonts",
+      "strategy": "afterInteractive",
+      "dangerouslySetInnerHTML": {
+        "__html": "\n                var link = document.createElement('link');\n                link.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;900&display=swap';\n                link.rel = 'stylesheet';\n                document.head.appendChild(link);\n              "
+      }
+    },
+    {
+      "strategy": "afterInteractive",
+      "type": "text/javascript",
+      "dangerouslySetInnerHTML": {
+        "__html": "  var qualtricstrigger = false;\n              $(window).on('message', function(e) {\n                var event = e.originalEvent;\n                if (event.data == \"PCOM_PART_GENERATED\") {\n                  qualtricstrigger = true;\n                  QSI.API.unload();\n                  QSI.API.load();\n                  QSI.API.run();\n                  console.log(event.data);\n                }\n              })"
+      }
+    },
+    {
+      "strategy": "afterInteractive",
+      "type": "text/javascript",
+      "dangerouslySetInnerHTML": {
+        "__html": " var qualtricstrigger = false; function CSATCAD() {qualtricstrigger = true;QSI.API.unload();QSI.API.load();QSI.API.run(); console.log(\"CAD qualtricstrigger\")  }"
+      }
+    }
+  ]
+}

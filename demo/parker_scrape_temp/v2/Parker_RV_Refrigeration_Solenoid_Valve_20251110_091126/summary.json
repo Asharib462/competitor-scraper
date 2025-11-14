@@ -1,0 +1,16 @@
+{
+  "session_dir": "demo/parker_scrape_temp/v2/Parker_RV_Refrigeration_Solenoid_Valve_20251110_091126",
+  "competitor_url": "https://www.parker.com/us/en/home.html",
+  "product_search": "RV Refrigeration Solenoid Valve",
+  "timestamp": "2025-11-10T09:13:56.166351",
+  "statistics": {
+    "pages": {
+      "completed": 1
+    },
+    "products": {
+      "failed": 2,
+      "pending": 20
+    },
+    "total_products": 22
+  }
+}

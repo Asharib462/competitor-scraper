@@ -237,7 +237,7 @@ class ScrapingOrchestrator:
             # Navigate and search
             print(f"🌐 Navigating to {start_url}...")
             page.goto(start_url, wait_until="load", timeout=60000)
-            time.sleep(3)
+            time.sleep(1)  # Reduced for demo speed
 
             # Switch to English (if language selector exists)
             print(f"🌍 Switching to English language...")
@@ -252,13 +252,13 @@ class ScrapingOrchestrator:
             # Extract first product from search results
             print(f"\n📦 Extracting first product from search results...")
             print(f"  → Waiting for search results to load...")
-            time.sleep(8)  # Wait longer for search results to fully load
+            time.sleep(3)  # Reduced for demo speed
 
             # Scroll down to trigger lazy loading
             page.evaluate("window.scrollTo(0, document.body.scrollHeight / 2)")
-            time.sleep(2)
+            time.sleep(1)  # Reduced for demo speed
             page.evaluate("window.scrollTo(0, 0)")
-            time.sleep(2)
+            time.sleep(1)  # Reduced for demo speed
 
             # Save search results HTML for debugging
             search_html_path = self.session_dir / "html" / "search_results.html"
@@ -336,15 +336,18 @@ class ScrapingOrchestrator:
 
             print(f"  ✓ Found {len(product_links_to_click)} product links to explore")
 
-            # Click through each product link and extract products
+            # Click through product links (limited to first link for demo)
             all_products = set()
-            for idx, product_link in enumerate(product_links_to_click, 1):
-                print(f"\n  [{idx}/{len(product_links_to_click)}] Clicking on: {product_link}")
+            # For demo: only click the FIRST product link
+            links_to_process = product_links_to_click[:1]
+            for idx, product_link in enumerate(links_to_process, 1):
+                print(f"\n  [{idx}/{len(links_to_process)}] Clicking on: {product_link}")
 
                 try:
                     # Click on the link by finding it again on the page
                     page.click(f'a[href="{product_link}"]')
-                    time.sleep(3)  # Wait for navigation
+                    print(f"      → Waiting for page to load...")
+                    time.sleep(8)  # Increased wait for dynamic table content to load
 
                     # Extract products from tables on this page (with pagination)
                     print(f"      → Extracting products from tables...")
@@ -360,16 +363,21 @@ class ScrapingOrchestrator:
 
                     print(f"      ✓ Total products so far: {len(all_products)}")
 
+                    # Stop discovery early if we have enough products
+                    if self.max_products and len(all_products) >= self.max_products:
+                        print(f"      ✓ Reached product limit ({self.max_products}), stopping discovery")
+                        break
+
                     # Go back to search results
                     page.go_back()
-                    time.sleep(2)  # Wait for page to load
+                    time.sleep(3)  # Wait for page to stabilize after going back
 
                 except Exception as e:
                     print(f"      ✗ Error extracting from this link: {str(e)[:50]}")
                     # Try to go back anyway
                     try:
                         page.go_back()
-                        time.sleep(2)
+                        time.sleep(1)  # Reduced for demo speed
                     except:
                         pass
 
@@ -746,8 +754,8 @@ class ScrapingOrchestrator:
             self.update_product_status(url, 'in_progress')
 
             # Navigate and wait for page to fully load
-            page.goto(url, wait_until="networkidle", timeout=60000)
-            time.sleep(10)  # Wait 10 seconds for dynamic content (balanced speed/reliability)
+            page.goto(url, wait_until="load", timeout=90000)  # Increased timeout, using 'load' instead of 'networkidle'
+            time.sleep(8)  # Wait longer for dynamic content to render
 
             # Generate filename
             url_hash = hashlib.md5(url.encode()).hexdigest()[:8]

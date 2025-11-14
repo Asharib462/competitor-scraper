@@ -1,0 +1,124 @@
+[
+  {
+    "table_number": 1,
+    "headers": [],
+    "rows": [
+      [
+        "Model Number:",
+        "1/2 SV2A ST"
+      ],
+      [
+        "Valve Type:",
+        "SV2A"
+      ],
+      [
+        "Port Size (inch):",
+        "1/2\""
+      ],
+      [
+        "Strainer Type:",
+        "With Strainer"
+      ],
+      [
+        "Coil Type:",
+        "No Coil AC-No Coil Style"
+      ],
+      [
+        "Check Valve Type:",
+        "No Check Valve"
+      ],
+      [
+        "Flange Type:",
+        "No Flange"
+      ],
+      [
+        "Plating:",
+        "No Plating"
+      ],
+      [
+        "Connection Size:",
+        "None"
+      ],
+      [
+        "Operating Style:",
+        "With Extension Tube"
+      ],
+      [
+        "Port Size (mm):",
+        "15mm"
+      ],
+      [
+        "Maximum Operating Pressure:",
+        "31 bar, 450 psig"
+      ],
+      [
+        "Minimum Operating Temperature:",
+        "-45 \u00b0C, -50 \u00b0F"
+      ],
+      [
+        "Maximum Operating Temperature:",
+        "105 \u00b0C, 220 \u00b0F"
+      ],
+      [
+        "Minimum Fluid Temperature:",
+        "-45 \u00b0C, 50 \u00b0F"
+      ],
+      [
+        "Maximum Fluid Temperature:",
+        "121 \u00b0C, 250 \u00b0F"
+      ],
+      [
+        "Flow Coefficient:",
+        "2.6 Kv, 3.0 Cv"
+      ],
+      [
+        "Operation Type:",
+        "With Extension Tube"
+      ],
+      [
+        "Port Size:",
+        "15 mm, 1/2 inch"
+      ],
+      [
+        "Strainer Type:",
+        "With Strainer"
+      ],
+      [
+        "Flange Face Type:",
+        "No Flange"
+      ],
+      [
+        "Connection Size:",
+        "None"
+      ],
+      [
+        "Coil Type:",
+        "No Coil AC, No Coil Style"
+      ],
+      [
+        "Check Valve Included:",
+        "No Check Valve"
+      ],
+      [
+        "Valve Material:",
+        "Meets Pressure Equipment Directive (PED)"
+      ],
+      [
+        "Plating Type:",
+        "No Plating"
+      ],
+      [
+        "Seat Material:",
+        "PTFE"
+      ],
+      [
+        "Body Material:",
+        "Ductile Iron"
+      ],
+      [
+        "Valve Type:",
+        "SV2A"
+      ]
+    ]
+  }
+]
