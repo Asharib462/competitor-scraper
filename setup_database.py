@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""
+Database Setup Script - Quick Start
+====================================
+
+Sets up the complete product matching database from Excel files.
+Perfect for someone who just cloned the repository.
+
+Usage:
+    python3 setup_database.py
+
+What it does:
+1. Initializes database with schema
+2. Imports Danfoss products (valves + coils)
+3. Imports Sporlan products from processed_data
+4. Imports Parker products from processed_data
+5. Computes product matches
+
+Requirements:
+- Excel files must exist in processed_data/ folder
+- Danfoss files must exist in danfoss_data/ folder
+
+Output:
+    database/products.db with ~855 products and 538+ matches
+"""
+
+import sys
+import subprocess
+from pathlib import Path
+import sqlite3
+
+def print_header(text):
+    """Print formatted header"""
+    print(f"\n{'='*70}")
+    print(f"  {text}")
+    print(f"{'='*70}\n")
+
+def print_step(step_num, total_steps, description):
+    """Print step header"""
+    print(f"\n[STEP {step_num}/{total_steps}] {description}")
+    print("-" * 70)
+
+def run_command(cmd, description):
+    """Run command and handle errors"""
+    print(f"🔄 {description}...")
+    try:
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        if result.stdout:
+            print(result.stdout)
+        print(f"✅ {description} - SUCCESS")
+        return True
+    except subprocess.CalledProcessError as e:
+        print(f"❌ {description} - FAILED")
+        if e.stderr:
+            print(f"Error: {e.stderr}")
+        return False
+
+def check_file_exists(file_path, description):
+    """Check if file exists and print status"""
+    path = Path(file_path)
+    exists = path.exists()
+    status = "✅" if exists else "❌"
+    print(f"  {status} {description}: {file_path}")
+    return exists
+
+def main():
+    """Main setup function"""
+    print_header("PRODUCT MATCHING DATABASE SETUP")
+    print("This script sets up the database from Excel files")
+    print("Estimated time: 1-2 minutes\n")
+
+    # Check working directory
+    if not Path("database").exists():
+        print("❌ Error: Must run from project root directory")
+        print(f"Current directory: {Path.cwd()}")
+        print("\nPlease run: cd /path/to/competitor-scraper")
+        return 1
+
+    # Check required files
+    print_step(0, 5, "Checking Required Files")
+
+    required_files = {
+        "database/init_db.py": "Database initialization script",
+        "database/import_danfoss.py": "Danfoss import script",
+        "database/import_competitor.py": "Competitor import script",
+        "database/compute_matches.py": "Match computation script",
+        "danfoss_data/Solenoid_Valves extract_06102025.xlsx": "Danfoss valves data",
+        "processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx": "Sporlan products",
+    }
+
+    missing_files = []
+    for file_path, description in required_files.items():
+        if not check_file_exists(file_path, description):
+            missing_files.append(file_path)
+
+    # Check optional files
+    optional_files = {
+        "processed_data/parker_products_extraction.xlsx": "Parker products",
+        "danfoss_data/Updated_Solenoid_coils extract_06102025.xlsx": "Danfoss coils"
+    }
+
+    print("\nOptional files:")
+    for file_path, description in optional_files.items():
+        check_file_exists(file_path, description)
+
+    if missing_files:
+        print(f"\n❌ Missing {len(missing_files)} required file(s)!")
+        print("\nPossible solutions:")
+        print("  1. Ensure you cloned the complete repository with data files")
+        print("  2. Run extraction: python3 demo_extraction_pipeline.py")
+        print("  3. Check that processed_data/ and danfoss_data/ folders exist")
+        return 1
+
+    print(f"\n✅ All required files present!")
+
+    # Confirm before proceeding
+    print("\n" + "="*70)
+    response = input("Proceed with database setup? (y/n): ")
+    if response.lower() not in ['y', 'yes']:
+        print("Setup cancelled.")
+        return 0
+
+    # Step 1: Initialize database
+    print_step(1, 5, "Initialize Database Schema")
+    if not run_command(
+        "python3 database/init_db.py database/products.db",
+        "Creating database schema and tables"
+    ):
+        print("\n❌ Database initialization failed!")
+        return 1
+
+    # Step 2: Import Danfoss valves
+    print_step(2, 5, "Import Danfoss Products")
+    if not run_command(
+        'python3 database/import_danfoss.py "danfoss_data/Solenoid_Valves extract_06102025.xlsx"',
+        "Importing Danfoss valves"
+    ):
+        print("\n❌ Danfoss import failed!")
+        return 1
+
+    # Import Danfoss coils (optional)
+    coils_file = Path("danfoss_data/Updated_Solenoid_coils extract_06102025.xlsx")
+    if coils_file.exists():
+        if not run_command(
+            f'python3 database/import_danfoss.py "{coils_file}"',
+            "Importing Danfoss coils"
+        ):
+            print("⚠️  Coils import failed, continuing...")
+    else:
+        print("ℹ️  Danfoss coils file not found, skipping...")
+
+    # Step 3: Import Sporlan
+    print_step(3, 5, "Import Sporlan Competitor Products")
+    if not run_command(
+        'python3 database/import_competitor.py sporlan "processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx"',
+        "Importing Sporlan products"
+    ):
+        print("\n❌ Sporlan import failed!")
+        return 1
+
+    # Step 4: Import Parker (optional)
+    print_step(4, 5, "Import Parker Competitor Products")
+    parker_file = Path("processed_data/parker_products_extraction.xlsx")
+    if parker_file.exists():
+        if not run_command(
+            'python3 database/import_competitor.py parker "processed_data/parker_products_extraction.xlsx"',
+            "Importing Parker products"
+        ):
+            print("⚠️  Parker import failed, continuing...")
+    else:
+        print("ℹ️  Parker file not found, skipping...")
+
+    # Step 5: Compute matches
+    print_step(5, 5, "Compute Product Matches")
+    if not run_command(
+        "python3 database/compute_matches.py",
+        "Computing similarity scores and product matches"
+    ):
+        print("\n❌ Match computation failed!")
+        return 1
+
+    # Get database statistics
+    print_header("DATABASE SETUP COMPLETE!")
+
+    try:
+        conn = sqlite3.connect("database/products.db")
+        cursor = conn.cursor()
+
+        # Count products by manufacturer
+        cursor.execute("""
+            SELECT m.display_name, COUNT(*) as count
+            FROM products p
+            JOIN manufacturers m ON p.manufacturer_id = m.id
+            GROUP BY m.display_name
+            ORDER BY m.is_primary DESC, count DESC
+        """)
+
+        print("\n📊 Database Statistics:")
+        print("-" * 70)
+        total_products = 0
+        for display_name, count in cursor.fetchall():
+            print(f"  {display_name:30s} {count:>5} products")
+            total_products += count
+
+        print(f"  {'-'*30}  {'-'*5}")
+        print(f"  {'TOTAL':30s} {total_products:>5} products")
+
+        # Count matches
+        cursor.execute("SELECT COUNT(*) FROM product_matches")
+        match_count = cursor.fetchone()[0]
+        print(f"\n  Pre-computed matches: {match_count:>5}")
+
+        # Count by match type
+        cursor.execute("""
+            SELECT match_type, COUNT(*)
+            FROM product_matches
+            GROUP BY match_type
+            ORDER BY COUNT(*) DESC
+        """)
+        print("\n  Match breakdown:")
+        for match_type, count in cursor.fetchall():
+            print(f"    - {match_type:20s} {count:>5}")
+
+        conn.close()
+
+    except Exception as e:
+        print(f"⚠️  Could not retrieve statistics: {e}")
+
+    # Next steps
+    print("\n" + "="*70)
+    print("🎉 SUCCESS! Your database is ready to use.")
+    print("="*70)
+    print("\n📋 NEXT STEPS:\n")
+    print("1️⃣  Start the API backend:")
+    print("   python3 -m uvicorn api.main:app --host 0.0.0.0 --port 8001 --reload")
+    print("   → Available at: http://localhost:8001")
+    print("   → API docs: http://localhost:8001/docs\n")
+
+    print("2️⃣  Start the frontend (in new terminal):")
+    print("   cd frontend && python3 -m http.server 8000")
+    print("   → Available at: http://localhost:8000\n")
+
+    print("3️⃣  Open in browser:")
+    print("   http://localhost:8000/spec-search.html\n")
+
+    print("="*70)
+    print("\n💡 TIP: Use 'python3 database/db_status.py' to check database status anytime")
+
+    return 0
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -36,11 +36,12 @@ ENV/
 *.swo
 *~
 
-# Database
+# Database (ignore generated databases, but keep demo folder clean)
 *.db
 *.sqlite
 *.sqlite3
-database/competitor_data.db
+database/*.db
+!database/.gitkeep
 
 # Logs
 *.log
@@ -64,7 +65,7 @@ smart_scraper_results.json
 parker_test_results.json
 ai_agent_results.json
 
-# Documents
+# Documents (ignore all EXCEPT source data files needed for setup)
 *.pdf
 *.xlsx
 *.xls
@@ -72,6 +73,16 @@ ai_agent_results.json
 *.xlsb
 *.xltx
 *.xltm
+
+# WHITELIST: Source data files that should be committed
+!danfoss_data/*.xlsx
+!processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx
+!processed_data/parker_products_extraction.xlsx
+!Sporlan_Product_Catalog.pdf
+
+# IGNORE: Demo generated outputs
+demo/*.json
+demo/*.xlsx
 
 # Images (test/sample images)
 *.png

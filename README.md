@@ -3,32 +3,68 @@
 **Find Danfoss equivalents to competitor HVAC/Refrigeration products instantly.**
 
 A complete MVP solution for industrial product matching, featuring:
-- 🔍 Smart search with autocomplete
+- 🔍 Advanced multi-field specification search
+- 📷 Image-based product identification (Gemini Vision AI)
 - 📊 Pre-computed similarity scores (0-100%)
 - ⚡ Fast API (<100ms response time)
-- 🎨 Clean web interface
+- 🎨 Professional web interface with tabbed navigation
 - 💾 855 products indexed (566 Danfoss, 289 competitors)
 
 ---
 
-## 🚀 Quick Start (30 seconds)
+## 🚀 Quick Start
 
-### 1. Start the API
+### Option A: Use Pre-built Database (30 seconds)
 
+If the repository includes the database file:
+
+**1. Start the API**
 ```bash
-python3 -m uvicorn api.main:app --reload
+python3 -m uvicorn api.main:app --host 0.0.0.0 --port 8001 --reload
+```
+API available at: `http://localhost:8001`
+
+**2. Start the Frontend (in new terminal)**
+```bash
+cd frontend && python3 -m http.server 8000
+```
+Frontend available at: `http://localhost:8000`
+
+**3. Open in browser:** `http://localhost:8000/spec-search.html`
+
+---
+
+### Option B: Build Database from Source Data (2 minutes)
+
+If you need to build the database from Excel files:
+
+**1. Install dependencies**
+```bash
+pip3 install -r requirements.txt
 ```
 
-API available at: `http://localhost:8000`
-Interactive docs: `http://localhost:8000/docs`
-
-### 2. Open the Frontend
-
+**2. Build the database**
 ```bash
-open frontend/index.html
+python3 setup_database.py
+```
+This will:
+- Initialize database schema
+- Import Danfoss products (566 products)
+- Import Sporlan products (673 products)
+- Import Parker products (if available)
+- Compute 538+ product matches
+
+**3. Start the API**
+```bash
+python3 -m uvicorn api.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-**That's it!** Start searching for Danfoss equivalents.
+**4. Start the Frontend (in new terminal)**
+```bash
+cd frontend && python3 -m http.server 8000
+```
+
+**5. Open:** `http://localhost:8000/spec-search.html`
 
 ---
 
@@ -50,9 +86,11 @@ open frontend/index.html
 - ✅ CORS enabled
 
 **Web Frontend**
-- ✅ Search interface with autocomplete
+- ✅ Advanced search with 15+ specification fields
+- ✅ Image upload for product identification (Gemini Vision)
+- ✅ Tabbed navigation (Advanced Search / Image Upload)
 - ✅ Match scoring (exact, equivalent, similar, alternative)
-- ✅ Key specs comparison
+- ✅ Key specs comparison with visual indicators
 - ✅ Notable differences highlighted
 - ✅ Product detail modal
 - ✅ Responsive design (desktop/tablet/mobile)
@@ -75,7 +113,7 @@ competitor-scraper/
 │   └── models.py                 # Pydantic models (90 lines)
 │
 ├── database/                     # SQLite database & scripts
-│   ├── products.db               # Main database (855 products)
+│   ├── products.db               # Main database (855 products) - Generated
 │   ├── init_db.py                # Database initialization
 │   ├── import_danfoss.py         # Danfoss product importer
 │   ├── import_competitor.py      # Competitor product importer
@@ -84,26 +122,41 @@ competitor-scraper/
 │   └── field_mappings.py         # Column name mappings
 │
 ├── frontend/                     # Web interface (pure HTML/CSS/JS)
-│   ├── index.html                # Main page
+│   ├── spec-search.html          # Main page (Advanced Search + Image Upload)
+│   ├── index.html                # Simple search page
+│   ├── test-upload.html          # Test page for image upload
 │   ├── styles.css                # Professional styling
-│   ├── app.js                    # JavaScript logic
-│   └── README.md                 # Frontend documentation
+│   ├── spec-search.css           # Advanced search styles
+│   └── app.js                    # JavaScript logic
 │
-├── docs/                         # Documentation
-│   ├── UI_UX_DESIGN.md           # UI/UX specifications
-│   ├── DATABASE_DESIGN.md        # Database design doc
-│   └── ARCHITECTURE.md           # System architecture
+├── danfoss_data/                 # Source data files (committed to repo)
+│   ├── Solenoid_Valves extract_06102025.xlsx
+│   └── Updated_Solenoid_coils extract_06102025.xlsx
 │
-├── scrapers/                     # Web scrapers (legacy)
-│   ├── parker_scraper.py         # Parker scraper
-│   └── ...
+├── processed_data/               # Extracted competitor data (committed to repo)
+│   ├── sporlan_extraction_gemini_pro_vision_ocr_context.xlsx
+│   └── parker_products_extraction.xlsx
 │
+├── demo/                         # Demo outputs (NOT committed)
+│   ├── parker_products.json
+│   ├── sporlan_products.json
+│   └── *.xlsx files
+│
+├── scrapers/                     # Web scrapers
+│   ├── scraping_orchestrator.py  # Main scraping engine
+│   └── parker_scraper.py         # Parker scraper
+│
+├── setup_database.py             # 🆕 One-command database setup
+├── run_demo.py                   # Demo: scraping + extraction
+├── demo_extraction_pipeline.py   # PDF extraction with Gemini
 ├── README.md                     # This file
-├── README_API.md                 # API documentation
-├── README_DATABASE.md            # Database quick start
-├── start_api.sh                  # API startup script
 └── requirements.txt              # Python dependencies
 ```
+
+**Key Files to Run:**
+- `setup_database.py` - Build database from Excel files
+- `run_demo.py` - Run complete demo (requires Gemini API key)
+- `demo_extraction_pipeline.py` - Extract data from PDFs (requires Gemini API key)
 
 ---
 
@@ -112,11 +165,16 @@ competitor-scraper/
 ### Search for Danfoss Equivalent
 
 **Via Web Interface:**
-1. Open `frontend/index.html`
-2. Select manufacturer: "Sporlan Division"
-3. Type model: "B6F1" (autocomplete suggests matches)
-4. Click "Find Danfoss Equivalents"
-5. See results with match scores
+1. Open `http://localhost:8000/spec-search.html`
+2. **Option A - Advanced Search:**
+   - Enter model number: "B6F1"
+   - Fill in specifications (voltage, pressure, flow, etc.)
+   - Click "Find Alternatives"
+3. **Option B - Image Upload:**
+   - Switch to "Image Upload" tab
+   - Upload product label/nameplate photo
+   - Click "Identify Product"
+4. See results with match scores and specifications
 
 **Via API:**
 ```bash
@@ -162,37 +220,56 @@ curl "http://localhost:8000/api/v1/products/search?model_number=B6F1&manufacture
 pip3 install -r requirements.txt
 ```
 
-### 2. Database (Already Set Up!)
+### 2. Database Setup
 
-The database is pre-populated with:
-- 566 Danfoss products
-- 269 Sporlan products
-- 20 Parker products
-- 538 pre-computed matches
-
-**Optional:** Re-initialize if needed:
+**Recommended: Use automated setup script**
 ```bash
+python3 setup_database.py
+```
+
+This single command will:
+1. Initialize database schema
+2. Import Danfoss products from `danfoss_data/`
+3. Import Sporlan products from `processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx`
+4. Import Parker products from `processed_data/parker_products_extraction.xlsx`
+5. Compute all product matches
+
+**Manual setup (advanced):**
+```bash
+# Step 1: Initialize database
 python3 database/init_db.py
+
+# Step 2: Import Danfoss products
 python3 database/import_danfoss.py "danfoss_data/Solenoid_Valves extract_06102025.xlsx"
-python3 database/import_competitor.py sporlan "processed_data/sporlan_extraction_gemini_vision.xlsx"
+
+# Step 3: Import competitor products
+python3 database/import_competitor.py sporlan "processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx"
+python3 database/import_competitor.py parker "processed_data/parker_products_extraction.xlsx"
+
+# Step 4: Compute matches
 python3 database/compute_matches.py
 ```
 
 ### 3. Start the API
 
 ```bash
-# Simple start
-python3 -m uvicorn api.main:app --reload
-
-# Or use the script
-./start_api.sh
+python3 -m uvicorn api.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-### 4. Open Frontend
+API available at: `http://localhost:8001`
+Interactive docs: `http://localhost:8001/docs`
+
+### 4. Start Frontend (in new terminal)
 
 ```bash
-open frontend/index.html
+cd frontend && python3 -m http.server 8000
 ```
+
+Frontend available at: `http://localhost:8000`
+
+### 5. Open in Browser
+
+Navigate to: `http://localhost:8000/spec-search.html`
 
 ---
 
@@ -303,21 +380,54 @@ location /api/ {
 
 ## 🔄 Adding More Data
 
-### Import New Competitor Products
+### Option 1: Import Existing Excel Data
+
+If you have pre-processed Excel files:
 
 ```bash
 python3 database/import_competitor.py <manufacturer> <excel_file>
 
 # Example
 python3 database/import_competitor.py sanhua "new_data/sanhua_products.xlsx"
-```
 
-### Re-compute Matches
-
-After adding products:
-```bash
+# Re-compute matches after import
 python3 database/compute_matches.py
 ```
+
+### Option 2: Extract Data from PDFs (Gemini Vision)
+
+For extracting data from PDF catalogs using AI:
+
+**Requirements:**
+- Gemini API Key (get from: https://makersuite.google.com/app/apikey)
+- PDF catalog file
+
+**Run extraction pipeline:**
+```bash
+export GEMINI_API_KEY='your-api-key-here'
+python3 demo_extraction_pipeline.py
+```
+
+This will:
+1. Convert PDF pages to images (200 DPI)
+2. Extract product data using Gemini Vision AI
+3. Generate structured JSON and Excel files in `processed_data/`
+4. You can then import using Option 1 above
+
+**Demo: Scrape + Extract Competitor Data**
+
+To run the complete demo (Parker web scraping + Sporlan PDF extraction):
+
+```bash
+export GEMINI_API_KEY='your-api-key-here'
+python3 run_demo.py
+```
+
+Output files in `demo/`:
+- `parker_products.json` - Raw scraped data
+- `parker_products_processed.json` - LLM-processed structured data
+- `sporlan_products.json` - PDF extracted data
+- Excel versions of all above
 
 ### Check Database Status
 
