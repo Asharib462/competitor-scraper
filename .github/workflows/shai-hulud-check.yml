@@ -1,4 +1,4 @@
-name: Shai-Hulud 2.0 Security Check
+name: Security Check
 
 on:
   push:
@@ -11,6 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: gensecaihq/Shai-Hulud-2.0-Detector@v2
+      
+      # Supply chain attack detection (JS/lockfile scanning)
+      - name: Shai-Hulud 2.0 Supply Chain Check
+        uses: gensecaihq/Shai-Hulud-2.0-Detector@v2
         with:
           fail-on-critical: true
+      
+      # Python dependency vulnerability scanning
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install pip-audit
+        run: pip install pip-audit
+      
+      - name: Run pip-audit on requirements.txt
+        run: pip-audit -r requirements.txt --strict
