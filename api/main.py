@@ -26,7 +26,12 @@ from api.models import (
     KeySpec,
     CompatibleCoil,
     FieldMatch,
-    ImageIdentificationResponse
+    ImageIdentificationResponse,
+    ProductCategory,
+    ProductMatch,
+    ScanResponse,
+    MatchRequest,
+    MatchResponse
 )
 
 # Import the product identifier
@@ -1364,6 +1369,384 @@ async def identify_product_from_image(
                 os.unlink(temp_path)
             except Exception:
                 pass
+
+
+def search_danfoss_matches(cursor, model_number: str = None, brand: str = None, category: str = None, limit: int = 10) -> List[ProductMatch]:
+    """
+    Search for Danfoss product matches based on extracted info.
+    Returns list of ProductMatch objects.
+    """
+    matches = []
+
+    # Map category to product_type
+    category_to_type = {
+        "solenoid_valve": "valve",
+        "solenoid_coil": "coil",
+        "expansion_valve": "valve",
+        "filter_drier": "valve",
+        "sight_glass": "valve",
+        "check_valve": "valve",
+        "pressure_control": "valve"
+    }
+    product_type = category_to_type.get(category, "valve")
+
+    # First, try to find the competitor product by model number
+    if model_number:
+        # Try exact match first
+        cursor.execute("""
+            SELECT p.*, m.display_name as manufacturer_name
+            FROM products p
+            JOIN manufacturers m ON p.manufacturer_id = m.id
+            WHERE p.model_number = ?
+            AND m.is_primary = 0
+            LIMIT 1
+        """, (model_number,))
+
+        competitor = cursor.fetchone()
+
+        if not competitor:
+            # Try partial match
+            cursor.execute("""
+                SELECT p.*, m.display_name as manufacturer_name
+                FROM products p
+                JOIN manufacturers m ON p.manufacturer_id = m.id
+                WHERE p.model_number LIKE ?
+                AND m.is_primary = 0
+                ORDER BY LENGTH(p.model_number) ASC
+                LIMIT 1
+            """, (f"%{model_number}%",))
+            competitor = cursor.fetchone()
+
+        if competitor:
+            competitor_dict = dict(competitor)
+
+            # Get pre-computed matches
+            cursor.execute("""
+                SELECT
+                    pm.match_score,
+                    pm.match_type,
+                    pm.key_differences,
+                    p.id,
+                    p.model_number,
+                    p.product_name,
+                    p.series,
+                    p.orifice_size_mm,
+                    p.max_working_pressure_psi,
+                    p.voltage_ac,
+                    p.voltage_dc
+                FROM product_matches pm
+                JOIN products p ON pm.target_product_id = p.id
+                WHERE pm.source_product_id = ?
+                ORDER BY pm.match_score DESC
+                LIMIT ?
+            """, (competitor_dict['id'], limit))
+
+            for row in cursor.fetchall():
+                row_dict = dict(row)
+                differences = []
+                if row_dict.get('key_differences'):
+                    try:
+                        differences = json.loads(row_dict['key_differences'])
+                    except:
+                        pass
+
+                # Build key specs
+                key_specs = []
+                if row_dict.get('orifice_size_mm'):
+                    key_specs.append(KeySpec(
+                        name="Orifice",
+                        value=f"{row_dict['orifice_size_mm']:.2f} mm",
+                        status="neutral",
+                        icon="⚙️"
+                    ))
+                if row_dict.get('max_working_pressure_psi'):
+                    key_specs.append(KeySpec(
+                        name="Max Pressure",
+                        value=f"{row_dict['max_working_pressure_psi']:.0f} PSI",
+                        status="neutral",
+                        icon="💪"
+                    ))
+                voltage = row_dict.get('voltage_ac') or row_dict.get('voltage_dc')
+                if voltage:
+                    v_type = "AC" if row_dict.get('voltage_ac') else "DC"
+                    key_specs.append(KeySpec(
+                        name="Voltage",
+                        value=f"{voltage:.0f}V {v_type}",
+                        status="neutral",
+                        icon="⚡"
+                    ))
+
+                matches.append(ProductMatch(
+                    model_number=row_dict['model_number'],
+                    product_name=row_dict.get('product_name'),
+                    manufacturer="Danfoss A/S",
+                    match_score=round(row_dict['match_score'], 1),
+                    match_type=row_dict['match_type'],
+                    key_specs=key_specs,
+                    differences=differences if isinstance(differences, list) else []
+                ))
+
+            if matches:
+                return matches
+
+    # Fallback: Get top Danfoss products of the category type
+    cursor.execute("""
+        SELECT p.id, p.model_number, p.product_name, p.series,
+               p.orifice_size_mm, p.max_working_pressure_psi,
+               p.voltage_ac, p.voltage_dc
+        FROM products p
+        JOIN manufacturers m ON p.manufacturer_id = m.id
+        WHERE m.is_primary = 1
+        AND (p.product_type = ? OR ? IS NULL)
+        ORDER BY p.model_number
+        LIMIT ?
+    """, (product_type, product_type, limit))
+
+    for row in cursor.fetchall():
+        row_dict = dict(row)
+        key_specs = []
+        if row_dict.get('orifice_size_mm'):
+            key_specs.append(KeySpec(
+                name="Orifice",
+                value=f"{row_dict['orifice_size_mm']:.2f} mm",
+                status="neutral",
+                icon="⚙️"
+            ))
+        if row_dict.get('max_working_pressure_psi'):
+            key_specs.append(KeySpec(
+                name="Max Pressure",
+                value=f"{row_dict['max_working_pressure_psi']:.0f} PSI",
+                status="neutral",
+                icon="💪"
+            ))
+
+        matches.append(ProductMatch(
+            model_number=row_dict['model_number'],
+            product_name=row_dict.get('product_name'),
+            manufacturer="Danfoss A/S",
+            match_score=50.0,  # Default score for category match
+            match_type="alternative",
+            key_specs=key_specs,
+            differences=["No direct match found - showing category alternatives"]
+        ))
+
+    return matches
+
+
+def parse_label_text(text: str) -> dict:
+    """
+    Parse product label text to extract key information.
+    Uses simple pattern matching for common label formats.
+    """
+    import re
+
+    result = {
+        "model_number": None,
+        "brand": None,
+        "voltage": None,
+        "frequency": None,
+        "power": None,
+        "pressure": None
+    }
+
+    lines = text.upper().split('\n')
+    text_upper = text.upper()
+
+    # Known brands
+    brands = ["SPORLAN", "PARKER", "DANFOSS", "SANHUA", "EMERSON", "ALCO", "COPELAND"]
+    for brand in brands:
+        if brand in text_upper:
+            result["brand"] = brand
+            break
+
+    # Model number patterns (alphanumeric with common prefixes)
+    model_patterns = [
+        r'\b([A-Z]{1,4}\d{1,3}[A-Z]?\d*[A-Z]?\d*)\b',  # e.g., OE14S250, B6F1
+        r'\bMODEL[:\s]+([A-Z0-9\-]+)',
+        r'\bTYPE[:\s]+([A-Z0-9\-]+)',
+        r'\bP/N[:\s]+([A-Z0-9\-]+)',
+    ]
+    for pattern in model_patterns:
+        match = re.search(pattern, text_upper)
+        if match:
+            result["model_number"] = match.group(1)
+            break
+
+    # Voltage pattern
+    voltage_match = re.search(r'(\d+)\s*V(?:AC|DC)?', text_upper)
+    if voltage_match:
+        result["voltage"] = voltage_match.group(1) + "V"
+
+    # Frequency pattern
+    freq_match = re.search(r'(\d+)\s*HZ', text_upper)
+    if freq_match:
+        result["frequency"] = freq_match.group(1) + "Hz"
+
+    # Power pattern
+    power_match = re.search(r'(\d+)\s*W(?:ATT)?', text_upper)
+    if power_match:
+        result["power"] = power_match.group(1) + "W"
+
+    # Pressure pattern
+    pressure_match = re.search(r'(\d+)\s*(?:PSI|BAR)', text_upper)
+    if pressure_match:
+        result["pressure"] = pressure_match.group(0)
+
+    return result
+
+
+@app.post("/api/v1/scan", response_model=ScanResponse, tags=["Matching"])
+async def scan_product_image(
+    category: ProductCategory,
+    file: UploadFile = File(..., description="Image file (JPG, PNG, etc.)")
+):
+    """
+    Scan a product image to identify and find Danfoss equivalents.
+
+    1. Upload an image of a competitor product label
+    2. Choose a product category
+    3. Returns extracted product info and matching Danfoss products
+    """
+    if not GEMINI_AVAILABLE:
+        raise HTTPException(
+            status_code=503,
+            detail="Image scanning service not available. Gemini API not configured."
+        )
+
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="GEMINI_API_KEY not configured on server"
+        )
+
+    # Validate file type
+    if not file.content_type or not file.content_type.startswith('image/'):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid file type. Expected image, got {file.content_type}"
+        )
+
+    temp_path = None
+    try:
+        # Read and save to temp file
+        contents = await file.read()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=Path(file.filename).suffix) as temp_file:
+            temp_file.write(contents)
+            temp_path = temp_file.name
+
+        logger.info(f"Scanning image: {file.filename} ({len(contents)} bytes), category: {category.value}")
+
+        # Extract product info from image
+        identifier = GeminiProductIdentifier(api_key=api_key)
+        product_id = identifier.identify_from_file(temp_path, validate=True)
+
+        extracted_info = ImageIdentificationResponse(
+            model_number=product_id.model_number,
+            product_name=product_id.product_name,
+            series=product_id.series,
+            brand=product_id.brand,
+            catalog_number=product_id.catalog_number,
+            serial_number=product_id.serial_number,
+            confidence=product_id.confidence,
+            source_text=product_id.source_text
+        )
+
+        logger.info(f"Extracted: model={product_id.model_number}, brand={product_id.brand}")
+
+        # Search for Danfoss matches
+        with get_db() as conn:
+            cursor = conn.cursor()
+            matches = search_danfoss_matches(
+                cursor,
+                model_number=product_id.model_number,
+                brand=product_id.brand,
+                category=category.value
+            )
+
+        return ScanResponse(
+            success=True,
+            category=category.value,
+            extracted_info=extracted_info,
+            matches=matches,
+            total_matches=len(matches),
+            message=f"Found {len(matches)} Danfoss equivalents for {product_id.model_number or 'unknown product'}"
+        )
+
+    except Exception as e:
+        logger.error(f"Scan failed: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to scan image: {str(e)}"
+        )
+
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            try:
+                os.unlink(temp_path)
+            except:
+                pass
+
+
+@app.post("/api/v1/match", response_model=MatchResponse, tags=["Matching"])
+async def match_from_label_text(request: MatchRequest):
+    """
+    Find Danfoss product matches from label text.
+
+    1. Provide the text from a product label
+    2. Choose a product category
+    3. Returns parsed info and matching Danfoss products
+
+    Example label text:
+    "SPORLAN OE14S250 240V 50Hz 15W"
+    """
+    try:
+        logger.info(f"Matching text: {request.label_text[:50]}..., category: {request.category.value}")
+
+        # Parse the label text
+        parsed_info = parse_label_text(request.label_text)
+
+        logger.info(f"Parsed: model={parsed_info.get('model_number')}, brand={parsed_info.get('brand')}")
+
+        # Search for Danfoss matches
+        with get_db() as conn:
+            cursor = conn.cursor()
+            matches = search_danfoss_matches(
+                cursor,
+                model_number=parsed_info.get('model_number'),
+                brand=parsed_info.get('brand'),
+                category=request.category.value
+            )
+
+        return MatchResponse(
+            success=True,
+            category=request.category.value,
+            input_text=request.label_text,
+            parsed_info=parsed_info,
+            matches=matches,
+            total_matches=len(matches),
+            message=f"Found {len(matches)} Danfoss equivalents"
+        )
+
+    except Exception as e:
+        logger.error(f"Match failed: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to process label text: {str(e)}"
+        )
+
+
+@app.get("/api/v1/categories", tags=["Matching"])
+async def list_categories():
+    """
+    List all available product categories for matching.
+    """
+    return {
+        "categories": [
+            {"value": cat.value, "label": cat.value.replace("_", " ").title()}
+            for cat in ProductCategory
+        ]
+    }
 
 
 if __name__ == "__main__":

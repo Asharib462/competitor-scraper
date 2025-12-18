@@ -4,6 +4,18 @@ Pydantic models for API request/response validation
 
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
+from enum import Enum
+
+
+class ProductCategory(str, Enum):
+    """Available product categories for matching"""
+    SOLENOID_VALVE = "solenoid_valve"
+    SOLENOID_COIL = "solenoid_coil"
+    EXPANSION_VALVE = "expansion_valve"
+    FILTER_DRIER = "filter_drier"
+    SIGHT_GLASS = "sight_glass"
+    CHECK_VALVE = "check_valve"
+    PRESSURE_CONTROL = "pressure_control"
 
 
 class KeySpec(BaseModel):
@@ -141,3 +153,41 @@ class ImageIdentificationResponse(BaseModel):
     serial_number: Optional[str] = None
     confidence: float = Field(..., ge=0, le=1, description="Confidence score 0-1")
     source_text: Optional[str] = None
+
+
+class ProductMatch(BaseModel):
+    """A single product match result"""
+    model_number: str
+    product_name: Optional[str] = None
+    manufacturer: str
+    match_score: float = Field(..., ge=0, le=100, description="Match percentage")
+    match_type: str = Field(..., description="exact, equivalent, similar, or alternative")
+    key_specs: List[KeySpec] = []
+    differences: List[str] = []
+
+
+class ScanResponse(BaseModel):
+    """Response from /scan endpoint - image-based product matching"""
+    success: bool
+    category: str
+    extracted_info: ImageIdentificationResponse
+    matches: List[ProductMatch]
+    total_matches: int
+    message: Optional[str] = None
+
+
+class MatchRequest(BaseModel):
+    """Request body for /match endpoint"""
+    category: ProductCategory
+    label_text: str = Field(..., min_length=1, description="Text from product label")
+
+
+class MatchResponse(BaseModel):
+    """Response from /match endpoint - text-based product matching"""
+    success: bool
+    category: str
+    input_text: str
+    parsed_info: Dict[str, Any] = Field(default={}, description="Parsed product info from text")
+    matches: List[ProductMatch]
+    total_matches: int
+    message: Optional[str] = None
