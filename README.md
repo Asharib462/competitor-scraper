@@ -14,7 +14,40 @@ A complete MVP solution for industrial product matching, featuring:
 
 ## 🚀 Quick Start
 
-### Option A: Use Pre-built Database (30 seconds)
+### Option A: Docker (Recommended - One Command)
+
+The easiest way to run everything:
+
+**With Gemini API key (enables image recognition):**
+```bash
+GEMINI_API_KEY=your-api-key-here docker-compose up --build
+```
+
+**Without Gemini API key:**
+```bash
+docker-compose up --build
+```
+
+**Using .env file:**
+```bash
+echo "GEMINI_API_KEY=your-api-key-here" > .env
+docker-compose up --build
+```
+
+**What happens:**
+1. First run: Database auto-created (~2 minutes)
+2. Backend API starts on `http://localhost:8001`
+3. Frontend starts on `http://localhost:8000`
+4. Database persists in `./database/` (survives container restarts)
+
+**Access the app:**
+- **Frontend:** http://localhost:8000/spec-search.html
+- **API:** http://localhost:8001
+- **API Docs:** http://localhost:8001/docs
+
+---
+
+### Option B: Use Pre-built Database (30 seconds)
 
 If the repository includes the database file:
 
@@ -34,7 +67,7 @@ Frontend available at: `http://localhost:8000`
 
 ---
 
-### Option B: Build Database from Source Data (2 minutes)
+### Option C: Build Database from Source Data (2 minutes)
 
 If you need to build the database from Excel files:
 
@@ -108,6 +141,11 @@ cd frontend && python3 -m http.server 8000
 
 ```
 competitor-scraper/
+├── Dockerfile                    # Docker image configuration
+├── docker-compose.yml            # Container orchestration
+├── docker-entrypoint.sh          # Auto DB setup + service start
+├── .dockerignore                 # Docker build exclusions
+│
 ├── api/                          # FastAPI backend
 │   ├── main.py                   # API endpoints (520 lines)
 │   └── models.py                 # Pydantic models (90 lines)
@@ -327,6 +365,30 @@ For each match, see:
 
 ## 🚢 Deployment
 
+### Docker (Recommended)
+
+The project includes production-ready Docker configuration:
+
+```bash
+# Build and run with docker-compose
+GEMINI_API_KEY=your-key docker-compose up --build
+
+# Or run in detached mode
+GEMINI_API_KEY=your-key docker-compose up -d --build
+
+# View logs
+docker-compose logs -f
+
+# Stop
+docker-compose down
+```
+
+**Docker files included:**
+- `Dockerfile` - Multi-stage build with all dependencies
+- `docker-compose.yml` - Orchestration with volumes and env vars
+- `docker-entrypoint.sh` - Auto DB setup + service startup
+- `.dockerignore` - Optimized build context
+
 ### Frontend (Static Hosting)
 
 Deploy to **Netlify**, **Vercel**, or **GitHub Pages**:
@@ -335,17 +397,7 @@ Deploy to **Netlify**, **Vercel**, or **GitHub Pages**:
 2. Upload `frontend/` folder
 3. Done!
 
-### Backend (API)
-
-**Docker:**
-```dockerfile
-FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-COPY . .
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
+### Backend (API) - Manual Deployment
 
 **Gunicorn:**
 ```bash

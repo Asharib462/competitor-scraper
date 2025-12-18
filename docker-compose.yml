@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  product-matcher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: product-matching-platform
+    ports:
+      - "8000:8000"  # Frontend
+      - "8001:8001"  # Backend API
+    environment:
+      # Gemini API key for image-based product identification
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    volumes:
+      # Persist database across container restarts
+      - ./database:/app/database
+      # Persist harvested data
+      - ./harvested_data:/app/harvested_data
+      # Persist processed data
+      - ./processed_data:/app/processed_data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
