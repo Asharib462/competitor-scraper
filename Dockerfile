@@ -9,11 +9,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     # Required for opencv
-    libgl1-mesa-glx \
+    libgl1 \
     libglib2.0-0 \
     libsm6 \
     libxext6 \
-    libxrender-dev \
+    libxrender1 \
     # Required for Pillow
     libjpeg-dev \
     zlib1g-dev \
@@ -31,7 +31,7 @@ COPY requirements.txt .
 
 # Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir google-generativeai \
+    && pip install --no-cache-dir google-generativeai python-multipart \
     && playwright install chromium \
     && playwright install-deps chromium
 
