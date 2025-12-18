@@ -1384,9 +1384,8 @@ def search_danfoss_matches(cursor, model_number: str = None, brand: str = None, 
         "solenoid_coil": "coil",
         "expansion_valve": "valve",
         "filter_drier": "valve",
-        "sight_glass": "valve",
         "check_valve": "valve",
-        "pressure_control": "valve"
+        "ball_valve": "valve"
     }
     product_type = category_to_type.get(category, "valve")
 

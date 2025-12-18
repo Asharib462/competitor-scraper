@@ -13,9 +13,8 @@ class ProductCategory(str, Enum):
     SOLENOID_COIL = "solenoid_coil"
     EXPANSION_VALVE = "expansion_valve"
     FILTER_DRIER = "filter_drier"
-    SIGHT_GLASS = "sight_glass"
     CHECK_VALVE = "check_valve"
-    PRESSURE_CONTROL = "pressure_control"
+    BALL_VALVE = "ball_valve"
 
 
 class KeySpec(BaseModel):
