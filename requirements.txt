@@ -22,3 +22,6 @@ openpyxl
 fastapi
 uvicorn[standard]
 pydantic
+
+# Image processing
+pillow==12.1.0

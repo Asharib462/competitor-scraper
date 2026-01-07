@@ -14,11 +14,11 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
     volumes:
       # Persist database across container restarts
-      - ./database:/app/database
+      - database:/app/database
       # Persist harvested data
-      - ./harvested_data:/app/harvested_data
+      - harvested_data:/app/harvested_data
       # Persist processed data
-      - ./processed_data:/app/processed_data
+      - processed_data:/app/processed_data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8001/"]
@@ -26,3 +26,8 @@ services:
       timeout: 10s
       retries: 3
       start_period: 90s
+
+volumes:
+  database:
+  harvested_data:
+  processed_data:

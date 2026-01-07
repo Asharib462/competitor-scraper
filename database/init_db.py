@@ -8,6 +8,7 @@ Creates the product matching database with all tables and indexes.
 import sqlite3
 import sys
 from pathlib import Path
+import os
 
 def init_database(db_path='database/products.db'):
     """
@@ -22,8 +23,10 @@ def init_database(db_path='database/products.db'):
 
     # Check if database already exists
     db_exists = db_file.exists()
+    if db_exists:
+        os.remove(db_path)
 
-    print(f"{'Re-initializing' if db_exists else 'Creating'} database at: {db_path}")
+    print("Creating database at: {db_path}")
 
     try:
         # Connect to database

@@ -119,14 +119,8 @@ def main():
 
     print(f"\n✅ All required files present!")
 
-    # Confirm before proceeding
-    print("\n" + "="*70)
-    response = input("Proceed with database setup? (y/n): ")
-    if response.lower() not in ['y', 'yes']:
-        print("Setup cancelled.")
-        return 0
-
     # Step 1: Initialize database
+    print("\n" + "="*70)
     print_step(1, 5, "Initialize Database Schema")
     if not run_command(
         "python3 database/init_db.py database/products.db",

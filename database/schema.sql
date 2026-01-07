@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS products (
     inlet_size_in REAL,             -- inches
     outlet_connection_type TEXT,    -- 'NPT', 'ODF', 'SAE', 'BSP'
     outlet_size_in REAL,            -- inches
+    enclosure TEXT,
 
     -- Legacy/generic connection fields (for compatibility)
     connection_type TEXT,           -- Generic connection type (if inlet/outlet not specified)
@@ -52,12 +53,15 @@ CREATE TABLE IF NOT EXISTS products (
 
     port_size_in REAL,              -- inches (Sporlan uses this)
     orifice_size_mm REAL,           -- mm (Danfoss uses this - functionally equivalent to port_size)
+    coil_compatibility TEXT,
 
     -- Electrical (normalized)
     voltage_ac REAL,                -- VAC
     voltage_dc REAL,                -- VDC
     frequency_hz REAL,              -- 50 or 60
     power_watts REAL,               -- watts
+    frequency_range TEXT,
+    voltage_range TEXT,
 
     -- Pressure (normalized to PSI)
     max_working_pressure_psi REAL,  -- MWP
@@ -82,6 +86,7 @@ CREATE TABLE IF NOT EXISTS products (
     valve_operation TEXT,           -- 'NC', 'NO'
 
     -- Quality & Status
+    notes TEXT,
     data_completeness REAL,         -- 0-100 score
     is_active BOOLEAN DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
