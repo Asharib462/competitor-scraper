@@ -252,7 +252,8 @@ def import_danfoss_products(db_path, excel_path):
 
             product = {
                 'manufacturer_id': danfoss_id,
-                'model_number': model,
+                'product_code': clean_text(row.get('<ID>')),  # Actual Danfoss order code (e.g., '042N2208')
+                'model_number': model,  # Product type (e.g., 'EVR 18', 'BV024B')
                 'product_name': clean_text(row.get('Product name')),
                 'series': clean_text(row.get('Product line')),
                 'product_type': determine_product_type(row),
@@ -311,7 +312,7 @@ def import_danfoss_products(db_path, excel_path):
             # Insert product
             cursor.execute("""
                 INSERT OR REPLACE INTO products (
-                    manufacturer_id, model_number, product_name, series, product_type,
+                    manufacturer_id, product_code, model_number, product_name, series, product_type,
                     inlet_connection_type, inlet_size_in, outlet_connection_type, outlet_size_in,
                     connection_type, connection_size_in, port_size_in, orifice_size_mm,
                     voltage_ac, voltage_dc, voltage_range, frequency_hz, frequency_range, power_watts,
@@ -320,9 +321,9 @@ def import_danfoss_products(db_path, excel_path):
                     medium_temp_min_c, medium_temp_max_c, ambient_temp_min_c, ambient_temp_max_c,
                     cv_value, kv_value, body_material, seal_material, valve_operation,
                     data_completeness
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
-                product['manufacturer_id'], product['model_number'], product['product_name'],
+                product['manufacturer_id'], product['product_code'], product['model_number'], product['product_name'],
                 product['series'], product['product_type'],
                 product['inlet_connection_type'], product['inlet_size_in'],
                 product['outlet_connection_type'], product['outlet_size_in'],

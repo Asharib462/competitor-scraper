@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS products (
     manufacturer_id INTEGER NOT NULL,
 
     -- Identification
-    model_number TEXT NOT NULL,
+    product_code TEXT,              -- Actual product/order code (e.g., '042N2208' for Danfoss)
+    model_number TEXT NOT NULL,     -- Product type/model (e.g., 'EVR 18', 'BV024B')
     product_name TEXT,
     series TEXT,
     product_type TEXT,              -- 'valve', 'coil', 'accessory'

@@ -157,7 +157,8 @@ class ImageIdentificationResponse(BaseModel):
 class ProductMatch(BaseModel):
     """A single product match result with full product details"""
     # Identification
-    model_number: str
+    product_code: Optional[str] = None  # Actual order code (e.g., '042N2208')
+    model_number: str                    # Product type (e.g., 'EVR 18')
     product_name: Optional[str] = None
     series: Optional[str] = None
     manufacturer: str

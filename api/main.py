@@ -1486,6 +1486,7 @@ def search_danfoss_matches(cursor, model_number: str = None, brand: str = None, 
                     ))
 
                 matches.append(ProductMatch(
+                    product_code=row_dict.get('product_code'),
                     model_number=row_dict['model_number'],
                     product_name=row_dict.get('product_name'),
                     series=row_dict.get('series'),
@@ -1565,6 +1566,7 @@ def search_danfoss_matches(cursor, model_number: str = None, brand: str = None, 
             ))
 
         matches.append(ProductMatch(
+            product_code=row_dict.get('product_code'),
             model_number=row_dict['model_number'],
             product_name=row_dict.get('product_name'),
             series=row_dict.get('series'),
