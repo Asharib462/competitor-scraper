@@ -26,6 +26,13 @@ def get_tolerance_match_score(value1: Optional[float], value2: Optional[float],
     if value1 is None or value2 is None:
         return 0.0
 
+    # Convert to float if string (handle bad data)
+    try:
+        value1 = float(value1)
+        value2 = float(value2)
+    except (ValueError, TypeError):
+        return 0.0
+
     if value1 == 0 and value2 == 0:
         return 1.0
 
