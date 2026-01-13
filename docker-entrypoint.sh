@@ -8,19 +8,51 @@ echo "=========================================="
 # Check if database exists, if not, set it up
 if [ ! -f /app/database/products.db ]; then
     echo ""
-    echo "[1/3] Database not found. Running initial setup..."
+    echo "[1/4] Database not found. Running initial setup..."
     echo "      This may take ~2 minutes on first run."
     echo ""
     python3 setup_database.py
     echo ""
-    echo "[1/3] Database setup complete!"
+    echo "[1/4] Database setup complete!"
 else
     echo ""
-    echo "[1/3] Database already exists. Skipping setup."
+    echo "[1/4] Database already exists. Skipping setup."
 fi
 
+# Run database migrations
 echo ""
-echo "[2/3] Starting Backend API on port 8001..."
+echo "[2/4] Running database migrations..."
+python3 -c "
+import sqlite3
+conn = sqlite3.connect('/app/database/products.db')
+cursor = conn.cursor()
+
+# Add product_code column if not exists
+cursor.execute(\"PRAGMA table_info(products)\")
+columns = [col[1] for col in cursor.fetchall()]
+if 'product_code' not in columns:
+    print('      Adding product_code column...')
+    cursor.execute('ALTER TABLE products ADD COLUMN product_code TEXT')
+    conn.commit()
+    print('      Column added. Re-importing Danfoss data...')
+    conn.close()
+
+    # Re-import Danfoss data to populate product_code
+    import subprocess
+    subprocess.run(['python3', 'database/import_danfoss.py', 'danfoss_data/Solenoid_Valves extract_06102025.xlsx'], check=True)
+    subprocess.run(['python3', 'database/import_danfoss.py', 'danfoss_data/Updated_Solenoid_coils extract_06102025.xlsx'], check=True)
+
+    # Recompute matches
+    print('      Recomputing matches...')
+    subprocess.run(['python3', '-m', 'database.compute_matches', 'database/products.db'], check=True)
+    print('      Migration complete!')
+else:
+    print('      No migrations needed.')
+    conn.close()
+"
+
+echo ""
+echo "[3/4] Starting Backend API on port 8001..."
 python3 -m uvicorn api.main:app --host 0.0.0.0 --port 8001 &
 API_PID=$!
 
@@ -29,7 +61,7 @@ echo "      Waiting for API to be ready..."
 sleep 3
 
 echo ""
-echo "[3/3] Starting Frontend server on port 8000..."
+echo "[4/4] Starting Frontend server on port 8000..."
 echo ""
 echo "=========================================="
 echo "  Services Ready!"
