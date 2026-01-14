@@ -105,7 +105,15 @@ def get_refrigerants(cursor, product_id: int) -> List[str]:
         WHERE pr.product_id = ?
     """, (product_id,))
 
-    return [row[0] for row in cursor.fetchall()]
+    refrigerants_raw = [row[0] for row in cursor.fetchall()]
+    # todo: remove this after db is fixed
+    refrigerants = []
+    for r in refrigerants_raw:
+        if ';' in r:
+            refrigerants.extend(r.split(';'))
+        else:
+            refrigerants.append(r)
+    return refrigerants
 
 
 def get_matches(cursor, source_product_id: int, limit: int = 10) -> List[dict]:
@@ -1438,86 +1446,54 @@ def search_danfoss_matches(cursor, model_number: str = None, brand: str = None, 
                 if row_dict.get('key_differences'):
                     try:
                         differences = json.loads(row_dict['key_differences'])
+                        row_dict.pop('key_differences', None)
                     except:
                         pass
 
                 # Get refrigerants for this product
                 refrigerants = get_refrigerants(cursor, row_dict['id'])
+                row_dict['refrigerants'] = refrigerants
 
                 # Build key specs
                 key_specs = []
                 if row_dict.get('orifice_size_mm'):
                     key_specs.append(KeySpec(
-                        name="Orifice",
-                        value=f"{row_dict['orifice_size_mm']:.2f} mm",
-                        status="neutral",
-                        icon="⚙️"
+                        key="orifice_size_mm",
+                        value=f"{row_dict['orifice_size_mm']:.2f} mm"
                     ))
                 if row_dict.get('max_working_pressure_psi'):
                     key_specs.append(KeySpec(
-                        name="Max Pressure",
-                        value=f"{row_dict['max_working_pressure_psi']:.0f} PSI",
-                        status="neutral",
-                        icon="💪"
+                        key="max_working_pressure_psi",
+                        value=f"{row_dict['max_working_pressure_psi']:.0f} PSI"
                     ))
                 voltage = row_dict.get('voltage_ac') or row_dict.get('voltage_dc')
                 if voltage:
                     v_type = "AC" if row_dict.get('voltage_ac') else "DC"
                     key_specs.append(KeySpec(
-                        name="Voltage",
-                        value=f"{voltage:.0f}V {v_type}",
-                        status="neutral",
-                        icon="⚡"
+                        key="voltage",
+                        value=f"{voltage:.0f}V {v_type}"
                     ))
                 if row_dict.get('frequency_hz'):
                     key_specs.append(KeySpec(
-                        name="Frequency",
-                        value=f"{row_dict['frequency_hz']:.0f} Hz",
-                        status="neutral",
-                        icon="🔄"
+                        key="frequency_hz",
+                        value=f"{row_dict['frequency_hz']:.0f} Hz"
                     ))
                 if row_dict.get('power_watts'):
                     key_specs.append(KeySpec(
-                        name="Power",
+                        key="power_watts",
                         value=f"{row_dict['power_watts']:.0f} W",
-                        status="neutral",
-                        icon="⚡"
                     ))
 
                 matches.append(ProductMatch(
-                    product_code=row_dict.get('product_code'),
-                    model_number=row_dict['model_number'],
-                    product_name=row_dict.get('product_name'),
-                    series=row_dict.get('series'),
-                    manufacturer="Danfoss A/S",
-                    product_type=row_dict.get('product_type'),
+                    danfoss_product=row_dict,
                     match_score=round(row_dict['match_score'], 1),
                     match_type=row_dict['match_type'],
                     key_specs=key_specs,
                     differences=differences if isinstance(differences, list) else [],
-                    # Connection specs
-                    inlet_connection_type=row_dict.get('inlet_connection_type'),
-                    inlet_size_in=row_dict.get('inlet_size_in'),
-                    outlet_connection_type=row_dict.get('outlet_connection_type'),
-                    outlet_size_in=row_dict.get('outlet_size_in'),
-                    orifice_size_mm=row_dict.get('orifice_size_mm'),
-                    # Pressure & Temperature
-                    max_working_pressure_psi=row_dict.get('max_working_pressure_psi'),
-                    medium_temp_min_c=row_dict.get('medium_temp_min_c'),
-                    medium_temp_max_c=row_dict.get('medium_temp_max_c'),
-                    # Electrical
-                    voltage_ac=row_dict.get('voltage_ac'),
-                    voltage_dc=row_dict.get('voltage_dc'),
-                    frequency_hz=row_dict.get('frequency_hz'),
-                    power_watts=row_dict.get('power_watts'),
-                    # Flow
-                    cv_value=row_dict.get('cv_value'),
-                    kv_value=row_dict.get('kv_value'),
-                    # Additional
-                    refrigerants=refrigerants,
-                    valve_operation=row_dict.get('valve_operation'),
-                    notes=row_dict.get('notes')
                 ))
+
+            refrigerants = get_refrigerants(cursor, competitor_dict['id'])
+            competitor_dict['refrigerants'] = refrigerants
 
             if matches:
                 return (competitor_dict, matches)

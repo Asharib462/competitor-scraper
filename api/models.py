@@ -19,10 +19,8 @@ class ProductCategory(str, Enum):
 
 class KeySpec(BaseModel):
     """Key specification with match status"""
-    name: str
+    key: str
     value: str
-    status: str = Field(..., description="match, different, or neutral")
-    icon: str
 
 
 class CompatibleCoil(BaseModel):
@@ -156,46 +154,13 @@ class ImageIdentificationResponse(BaseModel):
 
 class ProductMatch(BaseModel):
     """A single product match result with full product details"""
-    # Identification
-    product_code: Optional[str] = None  # Actual order code (e.g., '042N2208')
-    model_number: str                    # Product type (e.g., 'EVR 18')
-    product_name: Optional[str] = None
-    series: Optional[str] = None
-    manufacturer: str
-    product_type: Optional[str] = None
-
+    # Matched product
+    danfoss_product: dict
     # Match info
     match_score: float = Field(..., ge=0, le=100, description="Match percentage")
     match_type: str = Field(..., description="exact, equivalent, similar, or alternative")
     key_specs: List[KeySpec] = []
     differences: List[str] = []
-
-    # Connection specs
-    inlet_connection_type: Optional[str] = None
-    inlet_size_in: Optional[float] = None
-    outlet_connection_type: Optional[str] = None
-    outlet_size_in: Optional[float] = None
-    orifice_size_mm: Optional[float] = None
-
-    # Pressure & Temperature
-    max_working_pressure_psi: Optional[float] = None
-    medium_temp_min_c: Optional[float] = None
-    medium_temp_max_c: Optional[float] = None
-
-    # Electrical
-    voltage_ac: Optional[float] = None
-    voltage_dc: Optional[float] = None
-    frequency_hz: Optional[float] = None
-    power_watts: Optional[float] = None
-
-    # Flow
-    cv_value: Optional[float] = None
-    kv_value: Optional[float] = None
-
-    # Additional
-    refrigerants: List[str] = []
-    valve_operation: Optional[str] = None
-    notes: Optional[str] = None
 
 
 class MatchRequest(BaseModel):
