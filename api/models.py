@@ -198,28 +198,14 @@ class ProductMatch(BaseModel):
     notes: Optional[str] = None
 
 
-class ScanResponse(BaseModel):
-    """Response from /scan endpoint - image-based product matching"""
-    success: bool
-    category: str
-    extracted_info: ImageIdentificationResponse
-    matches: List[ProductMatch]
-    total_matches: int
-    message: Optional[str] = None
-
-
 class MatchRequest(BaseModel):
     """Request body for /match endpoint"""
     category: ProductCategory
     label_text: str = Field(..., min_length=1, description="Text from product label")
 
 
-class MatchResponse(BaseModel):
-    """Response from /match endpoint - text-based product matching"""
-    success: bool
-    category: str
-    input_text: str
-    parsed_info: Dict[str, Any] = Field(default={}, description="Parsed product info from text")
+class ScanMatchResponse(BaseModel):
+    """Response from /match and /scan endpoint - text-based product matching"""
+    parsed_info: Optional[Any] # todo: define a proper model for this
+    competitor_product: Optional[dict] # todo: define a proper model for this
     matches: List[ProductMatch]
-    total_matches: int
-    message: Optional[str] = None
