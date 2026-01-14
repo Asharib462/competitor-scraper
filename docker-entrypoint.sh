@@ -73,3 +73,4 @@ echo ""
 
 # Start frontend in foreground (keeps container running)
 cd /app/frontend && python3 -m http.server 8000
+
