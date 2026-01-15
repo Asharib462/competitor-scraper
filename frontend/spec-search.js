@@ -269,7 +269,7 @@ function createResultCard(item, index) {
             <div class="result-header">
                 <div class="result-title">
                     <div class="result-model">${escapeHtml(product.model_number)}</div>
-                    ${product.product_code ? `<div class="result-code" style="color: #007bff; font-weight: 600; font-size: 0.9rem; margin: 2px 0;">Order Code: ${escapeHtml(product.product_code)}</div>` : ''}
+                    ${product.product_code ? `<div class="result-code" style="color: #007bff; font-weight: 600; font-size: 0.9rem; margin: 2px 0;">Product Code: ${escapeHtml(product.product_code)}</div>` : ''}
                     <div class="result-name">${escapeHtml(product.product_name || 'Danfoss Solenoid Valve')}</div>
                 </div>
                 <div>
@@ -303,7 +303,7 @@ function generateAllProductSpecs(product) {
         // Identifiers
         'id': { icon: '🔑', label: 'Product ID', format: (v) => v },
         'manufacturer_id': { icon: '🏭', label: 'Manufacturer ID', format: (v) => v },
-        'product_code': { icon: '🏷️', label: 'Order Code', format: (v) => v },
+        'product_code': { icon: '🏷️', label: 'Product Code', format: (v) => v },
         'model_number': { icon: '🔢', label: 'Model Number', format: (v) => v },
         'series': { icon: '🏭', label: 'Series', format: (v) => v },
         'product_name': { icon: '📦', label: 'Product Name', format: (v) => v },

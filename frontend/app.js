@@ -290,7 +290,7 @@ function createResultCard(item) {
             <div class="result-header">
                 <div class="result-title">
                     <h3 class="result-model">${escapeHtml(product.model_number)}</h3>
-                    ${product.product_code ? `<p class="result-code" style="color: #007bff; font-weight: 600; font-size: 0.9rem; margin: 2px 0;">Order Code: ${escapeHtml(product.product_code)}</p>` : ''}
+                    ${product.product_code ? `<p class="result-code" style="color: #007bff; font-weight: 600; font-size: 0.9rem; margin: 2px 0;">Product Code: ${escapeHtml(product.product_code)}</p>` : ''}
                     <p class="result-name">${escapeHtml(product.product_name || '')}</p>
                     ${product.series ? `<p class="result-series">${escapeHtml(product.series)}</p>` : ''}
                 </div>
