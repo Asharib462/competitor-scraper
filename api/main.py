@@ -124,6 +124,7 @@ def get_matches(cursor, source_product_id: int, limit: int = 10) -> List[dict]:
             pm.match_score,
             pm.match_type,
             pm.key_differences,
+            p.product_code,
             p.model_number,
             p.product_name,
             p.series,
@@ -331,6 +332,7 @@ async def search_products(
             # Create product object
             product = Product(
                 id=match['target_product_id'],
+                product_code=match.get('product_code'),
                 model_number=match['model_number'],
                 product_name=match['product_name'],
                 series=match['series'],
@@ -541,6 +543,7 @@ async def search_by_specifications(
                     # Build product response
                     product = Product(
                         id=product_dict['id'],
+                        product_code=product_dict.get('product_code'),
                         model_number=product_dict['model_number'],
                         product_name=product_dict['product_name'],
                         series=product_dict['series'],
@@ -1026,6 +1029,7 @@ async def search_by_specifications(
             # Create product object with ALL fields
             product = Product(
                 id=product_dict['id'],
+                product_code=product_dict.get('product_code'),
                 model_number=product_dict['model_number'],
                 product_name=product_dict['product_name'],
                 series=product_dict['series'],
@@ -1172,6 +1176,7 @@ async def get_product_details(product_id: int):
         # Create product object with ALL fields
         product = Product(
             id=product_dict['id'],
+            product_code=product_dict.get('product_code'),
             model_number=product_dict['model_number'],
             product_name=product_dict['product_name'],
             series=product_dict['series'],

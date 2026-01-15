@@ -34,6 +34,7 @@ class CompatibleCoil(BaseModel):
 class Product(BaseModel):
     """Product information"""
     id: int
+    product_code: Optional[str] = None  # Actual order code (e.g., '042N2208')
     model_number: str
     product_name: Optional[str] = None
     series: Optional[str] = None
