@@ -314,6 +314,143 @@ def calculate_valve_match(competitor: Dict, danfoss: Dict,
     return score, comparison, differences
 
 
+def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
+                                      competitor_refs: List[str], danfoss_refs: List[str]) -> Tuple[float, Dict, List[str]]:
+    """
+    Calculate match score for expansion valve (TXV) products.
+
+    Scoring weights (total 100 points):
+    - Inlet connection type: 15 points
+    - Inlet size: 20 points
+    - Outlet connection type: 15 points
+    - Outlet size: 20 points
+    - Max working pressure: 15 points
+    - Temperature range: 10 points
+    - Refrigerant compatibility: 5 points
+
+    Returns:
+        (score, comparison_dict, key_differences)
+    """
+    score = 0.0
+    comparison = {}
+    differences = []
+
+    # Inlet connection type (15 points)
+    inlet_type_score = compare_connection_type(
+        competitor.get('inlet_connection_type'),
+        danfoss.get('inlet_connection_type')
+    )
+    score += inlet_type_score * 15
+    comparison['inlet_connection_type'] = {
+        'status': 'match' if inlet_type_score >= 0.9 else ('close' if inlet_type_score >= 0.5 else 'no_match'),
+        'competitor': competitor.get('inlet_connection_type'),
+        'danfoss': danfoss.get('inlet_connection_type'),
+        'score': inlet_type_score
+    }
+    if inlet_type_score < 0.9 and competitor.get('inlet_connection_type') and danfoss.get('inlet_connection_type'):
+        differences.append(f"Inlet connection: {competitor.get('inlet_connection_type')} vs {danfoss.get('inlet_connection_type')}")
+
+    # Inlet size (20 points)
+    inlet_size_score = get_tolerance_match_score(
+        competitor.get('inlet_size_in'),
+        danfoss.get('inlet_size_in'),
+        tolerance_percent=10.0
+    )
+    score += inlet_size_score * 20
+    comparison['inlet_size'] = {
+        'status': 'match' if inlet_size_score >= 0.9 else ('close' if inlet_size_score >= 0.5 else 'no_match'),
+        'competitor': competitor.get('inlet_size_in'),
+        'danfoss': danfoss.get('inlet_size_in'),
+        'score': inlet_size_score
+    }
+    if inlet_size_score < 0.9 and competitor.get('inlet_size_in') and danfoss.get('inlet_size_in'):
+        differences.append(f"Inlet size: {competitor.get('inlet_size_in'):.3f}\" vs {danfoss.get('inlet_size_in'):.3f}\"")
+
+    # Outlet connection type (15 points)
+    outlet_type_score = compare_connection_type(
+        competitor.get('outlet_connection_type'),
+        danfoss.get('outlet_connection_type')
+    )
+    score += outlet_type_score * 15
+    comparison['outlet_connection_type'] = {
+        'status': 'match' if outlet_type_score >= 0.9 else ('close' if outlet_type_score >= 0.5 else 'no_match'),
+        'competitor': competitor.get('outlet_connection_type'),
+        'danfoss': danfoss.get('outlet_connection_type'),
+        'score': outlet_type_score
+    }
+    if outlet_type_score < 0.9 and competitor.get('outlet_connection_type') and danfoss.get('outlet_connection_type'):
+        differences.append(f"Outlet connection: {competitor.get('outlet_connection_type')} vs {danfoss.get('outlet_connection_type')}")
+
+    # Outlet size (20 points)
+    outlet_size_score = get_tolerance_match_score(
+        competitor.get('outlet_size_in'),
+        danfoss.get('outlet_size_in'),
+        tolerance_percent=10.0
+    )
+    score += outlet_size_score * 20
+    comparison['outlet_size'] = {
+        'status': 'match' if outlet_size_score >= 0.9 else ('close' if outlet_size_score >= 0.5 else 'no_match'),
+        'competitor': competitor.get('outlet_size_in'),
+        'danfoss': danfoss.get('outlet_size_in'),
+        'score': outlet_size_score
+    }
+    if outlet_size_score < 0.9 and competitor.get('outlet_size_in') and danfoss.get('outlet_size_in'):
+        differences.append(f"Outlet size: {competitor.get('outlet_size_in'):.3f}\" vs {danfoss.get('outlet_size_in'):.3f}\"")
+
+    # Max working pressure (15 points)
+    pressure_score = get_tolerance_match_score(
+        competitor.get('max_working_pressure_psi'),
+        danfoss.get('max_working_pressure_psi'),
+        tolerance_percent=15.0
+    )
+    score += pressure_score * 15
+    comparison['pressure'] = {
+        'status': 'match' if pressure_score >= 0.9 else ('close' if pressure_score >= 0.5 else 'no_match'),
+        'competitor': competitor.get('max_working_pressure_psi'),
+        'danfoss': danfoss.get('max_working_pressure_psi'),
+        'score': pressure_score
+    }
+    if pressure_score < 0.9 and competitor.get('max_working_pressure_psi') and danfoss.get('max_working_pressure_psi'):
+        differences.append(f"Pressure: {competitor.get('max_working_pressure_psi'):.0f} vs {danfoss.get('max_working_pressure_psi'):.0f} PSI")
+
+    # Temperature range (10 points)
+    temp_min_score = get_tolerance_match_score(
+        competitor.get('medium_temp_min_c'),
+        danfoss.get('medium_temp_min_c'),
+        tolerance_percent=15.0
+    )
+    temp_max_score = get_tolerance_match_score(
+        competitor.get('medium_temp_max_c'),
+        danfoss.get('medium_temp_max_c'),
+        tolerance_percent=15.0
+    )
+    temp_score = (temp_min_score + temp_max_score) / 2
+    score += temp_score * 10
+    comparison['temperature'] = {
+        'status': 'match' if temp_score >= 0.9 else ('close' if temp_score >= 0.5 else 'no_match'),
+        'competitor_range': f"{competitor.get('medium_temp_min_c')} to {competitor.get('medium_temp_max_c')} °C" if competitor.get('medium_temp_min_c') else None,
+        'danfoss_range': f"{danfoss.get('medium_temp_min_c')} to {danfoss.get('medium_temp_max_c')} °C" if danfoss.get('medium_temp_min_c') else None,
+        'score': temp_score
+    }
+    if temp_score < 0.9:
+        differences.append(f"Temperature range differs")
+
+    # Refrigerant compatibility (5 points)
+    ref_score = compare_refrigerants(competitor_refs, danfoss_refs)
+    score += ref_score * 5
+    comparison['refrigerants'] = {
+        'status': 'match' if ref_score >= 0.9 else ('close' if ref_score >= 0.5 else 'no_match'),
+        'competitor': competitor_refs,
+        'danfoss': danfoss_refs,
+        'overlap': list(set(competitor_refs) & set(danfoss_refs)) if competitor_refs and danfoss_refs else [],
+        'score': ref_score
+    }
+    if ref_score < 0.9:
+        differences.append(f"Limited refrigerant overlap")
+
+    return score, comparison, differences
+
+
 def calculate_coil_match(competitor: Dict, danfoss: Dict) -> Tuple[float, Dict, List[str]]:
     """
     Calculate match score for coil products.
@@ -508,6 +645,10 @@ def compute_all_matches(db_path='database/products.db', min_score=10):
             elif comp_type == 'coil':
                 score, comparison, differences = calculate_coil_match(
                     dict(comp_product), dict(df_product)
+                )
+            elif comp_type == 'expansion_valve':
+                score, comparison, differences = calculate_expansion_valve_match(
+                    dict(comp_product), dict(df_product), comp_refs, df_refs
                 )
             else:
                 continue

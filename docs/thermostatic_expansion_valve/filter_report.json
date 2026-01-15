@@ -1,0 +1,861 @@
+{
+  "analysis_date": "2025-12-26T00:15:35.035855",
+  "total_catalogs": 43,
+  "summary": {
+    "extract": 43,
+    "review": 0,
+    "skip": 0,
+    "errors": 0
+  },
+  "by_component": {
+    "thermostatic_expansion_valve": {
+      "total": 43,
+      "extract": 43,
+      "review": 0,
+      "skip": 0
+    }
+  },
+  "catalogs": [
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Alco/Raw/catalogs/AF221186430881en-000203.pdf",
+      "pdf_name": "AF221186430881en-000203.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Alco",
+      "total_pages": 32,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "electric expansion valve",
+        "desuperheating valve",
+        "valve",
+        "thermostatic expansion valve"
+      ],
+      "relevance_score": 79,
+      "recommendation": "extract",
+      "reason": "High relevance (79%), 1 extractable pages, refrigerants: ['ammonia']",
+      "analysis_timestamp": "2025-12-26T00:00:33.348076",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Alco/Raw/catalogs/ALCO-Expansion-Valve-Catalog.pdf",
+      "pdf_name": "ALCO-Expansion-Valve-Catalog.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Alco",
+      "total_pages": 9,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "orifice",
+        "flange",
+        "valve",
+        "valve components",
+        "fittings",
+        "power element",
+        "flanges",
+        "thermo-expansion valve"
+      ],
+      "relevance_score": 99,
+      "recommendation": "extract",
+      "reason": "High relevance (99%), 3 extractable pages, refrigerants: ['R1234ze', 'R32', 'R455A', 'R1234yf', 'R454C', 'R454A']",
+      "analysis_timestamp": "2025-12-26T00:01:02.848907",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Alco/Raw/catalogs/Alco%20valves-controls-system-protectors%20catalog.pdf",
+      "pdf_name": "Alco%20valves-controls-system-protectors%20catalog.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Alco",
+      "total_pages": 336,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "system protector",
+        "control",
+        "valve"
+      ],
+      "relevance_score": 65,
+      "recommendation": "extract",
+      "reason": "High relevance (65%), 1 extractable pages, refrigerants: ['R-12', 'R-448A/R-449A', 'R-22', 'R-134a', 'R-404A/R-507', 'R-450A/R-513A', 'R-407C']",
+      "analysis_timestamp": "2025-12-26T00:01:26.624013",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Alco/Raw/catalogs/Catalog%20valve%20exapnsiune%20Alco-1.pdf",
+      "pdf_name": "Catalog%20valve%20exapnsiune%20Alco-1.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Alco",
+      "total_pages": 22,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "flange",
+        "valve"
+      ],
+      "relevance_score": 88,
+      "recommendation": "extract",
+      "reason": "High relevance (88%), 2 extractable pages, refrigerants: ['R-22', 'R-507', 'R-134a', 'R-407F', 'R-404A', 'R-407A', 'R-407C', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:01:46.686022",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Alco/Raw/catalogs/copeland-alco-controls-general-product-catalogue-2023-en-gb-5288442.pdf",
+      "pdf_name": "copeland-alco-controls-general-product-catalogue-2023-en-gb-5288442.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Alco",
+      "total_pages": 3,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "valve orifice",
+        "accessories",
+        "orifice",
+        "valve",
+        "thermostatic expansion valve",
+        "power element"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R454A', 'R450A', 'R449A', 'R134a', 'R404A', 'R507', 'R513A', 'R1234ze', 'R410A', 'R32', 'R452A', 'R1234yf', 'R448A', 'R454C', 'R407C']",
+      "analysis_timestamp": "2025-12-26T00:02:09.867936",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Alco/Raw/catalogs/dbada8c20d9930d66b386e615898b016.pdf",
+      "pdf_name": "dbada8c20d9930d66b386e615898b016.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Alco",
+      "total_pages": 8,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "thermostatic expansion valve",
+        "valve"
+      ],
+      "relevance_score": 99,
+      "recommendation": "extract",
+      "reason": "High relevance (99%), 3 extractable pages, refrigerants: ['R134a', 'R507', 'R410A', 'R407F', 'R404A/R507', 'R22', 'R404A', 'R407A', 'R407C']",
+      "analysis_timestamp": "2025-12-26T00:02:36.066430",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Alco/Raw/catalogs/hfseries_new%20catalog.pdf",
+      "pdf_name": "hfseries_new%20catalog.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Alco",
+      "total_pages": 11,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "valve",
+        "seal",
+        "thermostatic expansion valve",
+        "filter screen",
+        "valve parts",
+        "valve kits"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R-12', 'R-290', 'R-513A', 'R-22', 'R-507', 'R-134a', 'R-449A', 'R-404A', 'R-502', 'R-450A', 'R-407C', 'R-448A']",
+      "analysis_timestamp": "2025-12-26T00:02:59.929484",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Alco/Raw/catalogs/tx3.pdf",
+      "pdf_name": "tx3.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Alco",
+      "total_pages": 2,
+      "pages_analyzed": 2,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "thermostatic expansion valve",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 2 extractable pages, refrigerants: ['R22', 'R410A', 'R134a', 'R407C']",
+      "analysis_timestamp": "2025-12-26T00:03:15.858226",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Copeland/Raw/catalogs/AF221186430881en-000203.pdf",
+      "pdf_name": "AF221186430881en-000203.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Copeland",
+      "total_pages": 32,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "electric expansion valve",
+        "desuperheating valve",
+        "valve",
+        "thermostatic expansion valve"
+      ],
+      "relevance_score": 66,
+      "recommendation": "extract",
+      "reason": "High relevance (66%), 1 extractable pages, refrigerants: ['ammonia']",
+      "analysis_timestamp": "2025-12-26T00:03:33.735456",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Copeland/Raw/catalogs/EMERSOE00732_TXV2-TXV4.pdf",
+      "pdf_name": "EMERSOE00732_TXV2-TXV4.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Copeland",
+      "total_pages": 3,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "thermostatic expansion valve",
+        "accessory",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R-12', 'R-513A', 'R-22', 'R-507', 'R-134a', 'R-449A', 'R-448A', 'R-404A', 'R-502', 'R-450A', 'R-407C', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:03:57.320569",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Copeland/Raw/catalogs/Emerson_013025_Thermostatic%20Exp%20Valves%20series.pdf",
+      "pdf_name": "Emerson_013025_Thermostatic%20Exp%20Valves%20series.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Copeland",
+      "total_pages": 77,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "thermostatic expansion valve",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R-12', 'R-407H', 'R-290', 'R-513A', 'R-22', 'R-1234yf', 'R-507', 'R-134a', 'R-449A', 'R-404A', 'R-407A', 'R-452A', 'R-502', 'R-450A', 'R-407C', 'R-448A']",
+      "analysis_timestamp": "2025-12-26T00:04:20.359064",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Copeland/Raw/catalogs/R-4899_084_ti%20series%20thermostatic%20expansion%20valves%20catalog%2012.12.20.pdf",
+      "pdf_name": "R-4899_084_ti%20series%20thermostatic%20expansion%20valves%20catalog%2012.12.20.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Copeland",
+      "total_pages": 1,
+      "pages_analyzed": 1,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 1 extractable pages, refrigerants: ['R-12', 'R-22', 'R-507', 'R-134a', 'R-404A', 'R-407C']",
+      "analysis_timestamp": "2025-12-26T00:04:28.564883",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Copeland/Raw/catalogs/copeland-alco-controls-general-product-catalogue-2023-en-gb-5288442-2.pdf",
+      "pdf_name": "copeland-alco-controls-general-product-catalogue-2023-en-gb-5288442-2.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Copeland",
+      "total_pages": 2,
+      "pages_analyzed": 2,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "Thermostatic Expansion Valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 2 extractable pages, refrigerants: ['R452B', 'R450A', 'R134a', 'R513A', 'R454B', 'R410A', 'R32', 'R1234yf', 'R454C', 'R407C']",
+      "analysis_timestamp": "2025-12-26T00:04:45.603239",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Copeland/Raw/catalogs/copeland-alco-controls-general-product-catalogue-2023-en-gb-5288442.pdf",
+      "pdf_name": "copeland-alco-controls-general-product-catalogue-2023-en-gb-5288442.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Copeland",
+      "total_pages": 3,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "accessories",
+        "valve",
+        "thermostatic expansion valve",
+        "fittings"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R450A', 'R449A', 'R134a', 'R410A', 'R404A', 'R448A', 'R454A', 'R-448A', 'R-507', 'R-449A', 'R-407C', 'R1234ze', 'R-404A', 'R1234yf', 'R454C', 'R513A', 'R-513A', 'R32', 'R-134a', 'R452A', 'R-410A', 'R407C']",
+      "analysis_timestamp": "2025-12-26T00:05:09.228723",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/EMERSOE00732_TXV2-TXV4.pdf",
+      "pdf_name": "EMERSOE00732_TXV2-TXV4.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 3,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "thermostatic expansion valve",
+        "gasket kit",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R-12', 'R-513A', 'R-22', 'R-507', 'R-134a', 'R-449A', 'R-404A', 'R-410A', 'R-502', 'R-450A', 'R-407C', 'R-448A']",
+      "analysis_timestamp": "2025-12-26T00:05:30.570556",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/Emerson-TRAE-catalog.pdf",
+      "pdf_name": "Emerson-TRAE-catalog.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 10,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "replacement part",
+        "valve",
+        "valve accessory",
+        "thermostatic expansion valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R-12', 'R-134A', 'R-22', 'R-507', 'R-404A', 'R-502', 'R-407C', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:05:55.710667",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/Emerson_013025_Thermostatic%20Exp%20Valves%20series.pdf",
+      "pdf_name": "Emerson_013025_Thermostatic%20Exp%20Valves%20series.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 77,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "power element",
+        "thermostatic expansion valve",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R-12', 'R-407H', 'R-290', 'R-513A', 'R-22', 'R-1234yf', 'R-507', 'R-134a', 'R-449A', 'R-404A', 'R-407A', 'R-452A', 'R-502', 'R-450A', 'R-407C', 'R-448A']",
+      "analysis_timestamp": "2025-12-26T00:06:13.664371",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/NXT%20Series.pdf",
+      "pdf_name": "NXT%20Series.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 3,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "thermostatic expansion valve",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R-410A']",
+      "analysis_timestamp": "2025-12-26T00:06:31.484971",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/T%20series%20thermostatic%20expansion%20valves.pdf",
+      "pdf_name": "T%20series%20thermostatic%20expansion%20valves.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 5,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "valve kit",
+        "parts",
+        "accessories",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R-12', 'R-22', 'R-507', 'R-134a', 'R-404A', 'R-502', 'R-407C']",
+      "analysis_timestamp": "2025-12-26T00:06:51.482320",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/Technical-Guide-Emerson-TX-Valve-Internal-TI.pdf",
+      "pdf_name": "Technical-Guide-Emerson-TX-Valve-Internal-TI.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 22,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "thermostatic expansion valve",
+        "Thermostatic Expansion Valve"
+      ],
+      "relevance_score": 90,
+      "recommendation": "extract",
+      "reason": "High relevance (90%), 2 extractable pages, refrigerants: ['R-22', 'R 134a', 'R-134a', 'R-404A', 'R-404A/R507', 'R-407C', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:07:17.293190",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/catalog%20%20-%20emersonelectric-whiterodgers_00041_136_cat.pdf",
+      "pdf_name": "catalog%20%20-%20emersonelectric-whiterodgers_00041_136_cat.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 1,
+      "pages_analyzed": 1,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "accessories",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 1 extractable pages, refrigerants: ['R-22', 'R-502', 'R-12']",
+      "analysis_timestamp": "2025-12-26T00:07:23.777494",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/tx7-866200-instruction-sheet-en-1729516.pdf",
+      "pdf_name": "tx7-866200-instruction-sheet-en-1729516.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 7,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "thermostatic expansion valve",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 3 extractable pages, refrigerants: ['R450A', 'R513A', 'R134a', 'R-513A', 'R-22', 'R410A', 'R32', 'R-32', 'R-134a', 'R-410A', 'R22', 'R-450A', 'R-407C', 'HFO-Gemische', 'R407C']",
+      "analysis_timestamp": "2025-12-26T00:07:51.771177",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Emerson/Raw/catalogs/tx7-catalog-page-en-1546206.pdf",
+      "pdf_name": "tx7-catalog-page-en-1546206.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Emerson",
+      "total_pages": 2,
+      "pages_analyzed": 2,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 2 extractable pages, refrigerants: ['R-22', 'R-513A', 'R-32', 'R-134a', 'R-450A', 'R-407C', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:08:07.214216",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Parker/Raw/catalogs/10-10.pdf",
+      "pdf_name": "10-10.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Parker",
+      "total_pages": 40,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "valve"
+      ],
+      "relevance_score": 80,
+      "recommendation": "extract",
+      "reason": "High relevance (80%), 1 extractable pages, refrigerants: ['R-22', 'R-507', 'R-134a', 'R-404A', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:08:24.329875",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Parker/Raw/catalogs/10-9.pdf",
+      "pdf_name": "10-9.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Parker",
+      "total_pages": 19,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "valve"
+      ],
+      "relevance_score": 79,
+      "recommendation": "extract",
+      "reason": "High relevance (79%), 1 extractable pages, refrigerants: ['R-12', 'R-22', 'R-507', 'Ammonia (R-717)', 'R-134a', 'R-404A', 'R-502']",
+      "analysis_timestamp": "2025-12-26T00:08:44.776441",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Parker/Raw/catalogs/168736P%20-%20Parker%20-%20Thermal%20Expansion%20-%20Brochure.pdf",
+      "pdf_name": "168736P%20-%20Parker%20-%20Thermal%20Expansion%20-%20Brochure.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Parker",
+      "total_pages": 24,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "filter drier",
+        "other",
+        "accessory",
+        "valve"
+      ],
+      "relevance_score": 80,
+      "recommendation": "extract",
+      "reason": "High relevance (80%), 1 extractable pages, refrigerants: ['R-401A', 'R-12', 'R-22', 'R-507', 'R-134a', 'R-402A', 'R-404A', 'R-402B', 'R-502', 'R-407C']",
+      "analysis_timestamp": "2025-12-26T00:09:13.674997",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Parker/Raw/catalogs/40_catalogue-parker-expansion-valves-new_bg.pdf",
+      "pdf_name": "40_catalogue-parker-expansion-valves-new_bg.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Parker",
+      "total_pages": 60,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "valve",
+        "thermal electric valve"
+      ],
+      "relevance_score": 90,
+      "recommendation": "extract",
+      "reason": "High relevance (90%), 2 extractable pages, refrigerants: ['R-401A', 'R-12', 'R-401B', 'R-22', 'R-404a', 'R-507', 'R-402A', 'R-134a', 'R-125', 'R-404A', 'R-507C', 'R-402B', 'R-502', 'R-407C']",
+      "analysis_timestamp": "2025-12-26T00:09:37.432100",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Parker/Raw/catalogs/CatalogE-1_72012.pdf",
+      "pdf_name": "CatalogE-1_72012.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Parker",
+      "total_pages": 29,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "thermostatic expansion valve",
+        "replacement element",
+        "valve"
+      ],
+      "relevance_score": 79,
+      "recommendation": "extract",
+      "reason": "High relevance (79%), 1 extractable pages, refrigerants: []",
+      "analysis_timestamp": "2025-12-26T00:10:01.312781",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Parker/Raw/catalogs/Parker-TXV-Catalog-E-1_72012.pdf",
+      "pdf_name": "Parker-TXV-Catalog-E-1_72012.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Parker",
+      "total_pages": 29,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "accessory",
+        "valve"
+      ],
+      "relevance_score": 79,
+      "recommendation": "extract",
+      "reason": "High relevance (79%), 1 extractable pages, refrigerants: ['J', 'V', 'S', 'Z']",
+      "analysis_timestamp": "2025-12-26T00:10:28.294823",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Parker/Raw/catalogs/catalog%20%20-%20parkerhannifin_00030_3_5_cat.pdf",
+      "pdf_name": "catalog%20%20-%20parkerhannifin_00030_3_5_cat.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Parker",
+      "total_pages": 2,
+      "pages_analyzed": 2,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "thermostatic expansion valve",
+        "inlet strainer",
+        "replacement element",
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 2 extractable pages, refrigerants: ['R-401A', 'R-401B', 'R-12', 'R-22', 'R-507', 'R-134a', 'R-402A', 'R-125', 'R-404A', 'R-422D', 'R-402B', 'R-502', 'R-407C', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:10:51.010777",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Parker/Raw/catalogs/catalog%20%20-%20parkerhannifin_00030_5_9-11_cat.pdf",
+      "pdf_name": "catalog%20%20-%20parkerhannifin_00030_5_9-11_cat.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Parker",
+      "total_pages": 4,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "replacement elements",
+        "Thermostatic Expansion Valve",
+        "valve",
+        "thermostatic expansion valve",
+        "Valve Components",
+        "strainer"
+      ],
+      "relevance_score": 90,
+      "recommendation": "extract",
+      "reason": "High relevance (90%), 2 extractable pages, refrigerants: ['R-401A', 'R-12', 'R-401B', 'R-22', 'R-507', 'R-402A', 'R-134a', 'R-125', 'R-404A', 'R-422D', 'R-402B', 'R-502', 'R-407C', 'refrigerant', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:11:17.382782",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sanhua/Raw/catalogs/152009272.pdf",
+      "pdf_name": "152009272.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sanhua",
+      "total_pages": 182,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "refrigerant distributor",
+        "electronic expansion valve controller",
+        "valve",
+        "thermostatic expansion valve",
+        "coil",
+        "solenoid coil"
+      ],
+      "relevance_score": 78,
+      "recommendation": "extract",
+      "reason": "High relevance (78%), 1 extractable pages, refrigerants: []",
+      "analysis_timestamp": "2025-12-26T00:11:38.305280",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sanhua/Raw/catalogs/RFKHbook.pdf",
+      "pdf_name": "RFKHbook.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sanhua",
+      "total_pages": 4,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "expansion valve",
+        "valve"
+      ],
+      "relevance_score": 99,
+      "recommendation": "extract",
+      "reason": "High relevance (99%), 3 extractable pages, refrigerants: ['R134a', 'R410A', 'R507A', 'R407F', 'R22', 'R404A', 'R407C']",
+      "analysis_timestamp": "2025-12-26T00:12:03.568897",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sanhua/Raw/catalogs/sanhua-RFKH-serisi-Expansion-Valf.pdf",
+      "pdf_name": "sanhua-RFKH-serisi-Expansion-Valf.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sanhua",
+      "total_pages": 1,
+      "pages_analyzed": 1,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "valve"
+      ],
+      "relevance_score": 100,
+      "recommendation": "extract",
+      "reason": "High relevance (100%), 1 extractable pages, refrigerants: ['R-22', 'R-134a', 'R-449A', 'R-407F', 'R-404A', 'R-407A', 'R-448A', 'R-452A', 'R-507A', 'R-407C', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:12:09.807295",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sanhua/Raw/catalogs/sanhua-catalogue-thermostatic-2023.pdf",
+      "pdf_name": "sanhua-catalogue-thermostatic-2023.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sanhua",
+      "total_pages": 34,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "thermostatic expansion valve",
+        "valve"
+      ],
+      "relevance_score": 90,
+      "recommendation": "extract",
+      "reason": "High relevance (90%), 2 extractable pages, refrigerants: ['R-452A', 'R-507A', 'R-404A']",
+      "analysis_timestamp": "2025-12-26T00:12:28.364086",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sanhua/Raw/catalogs/sanhua-oem-catalog-080725-pdf-1756141964.pdf",
+      "pdf_name": "sanhua-oem-catalog-080725-pdf-1756141964.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sanhua",
+      "total_pages": 264,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "filter drier",
+        "electrical connector",
+        "pressure sensor",
+        "valve"
+      ],
+      "relevance_score": 65,
+      "recommendation": "extract",
+      "reason": "High relevance (65%), 1 extractable pages, refrigerants: []",
+      "analysis_timestamp": "2025-12-26T00:12:50.163108",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sanhua/Raw/catalogs/sanhua-standard-catalogue-english-2019-8-6.pdf",
+      "pdf_name": "sanhua-standard-catalogue-english-2019-8-6.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sanhua",
+      "total_pages": 162,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "heat exchanger coil",
+        "valve",
+        "solenoid coils",
+        "thermostatic expansion valve",
+        "solenoid valve"
+      ],
+      "relevance_score": 79,
+      "recommendation": "extract",
+      "reason": "High relevance (79%), 1 extractable pages, refrigerants: []",
+      "analysis_timestamp": "2025-12-26T00:13:12.061424",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sanhua/Raw/catalogs/sanhua-thermostatic-expansion-valves-pdf-1472053650.pdf",
+      "pdf_name": "sanhua-thermostatic-expansion-valves-pdf-1472053650.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sanhua",
+      "total_pages": 5,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "thermostatic expansion valve",
+        "valve"
+      ],
+      "relevance_score": 79,
+      "recommendation": "extract",
+      "reason": "High relevance (79%), 1 extractable pages, refrigerants: ['R134a', 'R507', 'R410A', 'R22', 'R404A', 'R290', 'R407C']",
+      "analysis_timestamp": "2025-12-26T00:13:35.038778",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sanhua/Raw/catalogs/wholesale-catalog-2024-pdf-1715025275.pdf",
+      "pdf_name": "wholesale-catalog-2024-pdf-1715025275.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sanhua",
+      "total_pages": 24,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "filter drier",
+        "sight glass",
+        "valve",
+        "pressure switch",
+        "controller"
+      ],
+      "relevance_score": 66,
+      "recommendation": "extract",
+      "reason": "High relevance (66%), 1 extractable pages, refrigerants: ['HCFC', 'R-22', 'R-507', 'R-744', 'R-134a', 'R-1234ze', 'R-404A', 'R-410A', 'HFC', 'R-407A/F', 'R-407C', 'R-290']",
+      "analysis_timestamp": "2025-12-26T00:14:02.711983",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sporlan/Raw/catalogs/10-9.pdf",
+      "pdf_name": "10-9.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sporlan",
+      "total_pages": 19,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "Thermostatic Expansion Valve",
+        "Valve",
+        "valve"
+      ],
+      "relevance_score": 79,
+      "recommendation": "extract",
+      "reason": "High relevance (79%), 1 extractable pages, refrigerants: ['R-12', 'R-717 (Ammonia)', 'R-22', 'R-134a', 'R-404A', 'R-502']",
+      "analysis_timestamp": "2025-12-26T00:14:23.079273",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sporlan/Raw/catalogs/Bulletin%2010-513%20FR%20Series.pdf",
+      "pdf_name": "Bulletin%2010-513%20FR%20Series.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sporlan",
+      "total_pages": 4,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "Thermostatic Expansion Valve",
+        "valve"
+      ],
+      "relevance_score": 63,
+      "recommendation": "extract",
+      "reason": "High relevance (63%), 1 extractable pages, refrigerants: ['R-513A', 'R-507', 'R-134a', 'All Common Refrigeration Refrigerants', 'R-449A', 'low GWP or natural refrigerants', 'R-404A', 'R-448A', 'R-407F', 'R-290']",
+      "analysis_timestamp": "2025-12-26T00:14:49.374942",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sporlan/Raw/catalogs/SPORLAN_THERMOSTATIC_EXPANSION_VALVES.pdf",
+      "pdf_name": "SPORLAN_THERMOSTATIC_EXPANSION_VALVES.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sporlan",
+      "total_pages": 40,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "Thermostatic Expansion Valve",
+        "valve"
+      ],
+      "relevance_score": 79,
+      "recommendation": "extract",
+      "reason": "High relevance (79%), 1 extractable pages, refrigerants: ['R-22', 'R-507', 'R-134a', 'R-404A', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:15:10.942827",
+      "error": null
+    },
+    {
+      "pdf_path": "data/thermostatic_expansion_valve/Sporlan/Raw/catalogs/sporlan-301.pdf",
+      "pdf_name": "sporlan-301.pdf",
+      "component": "thermostatic_expansion_valve",
+      "company": "Sporlan",
+      "total_pages": 64,
+      "pages_analyzed": 3,
+      "is_refrigeration_related": true,
+      "product_types_found": [
+        "distributor",
+        "filter drier",
+        "solenoid coil",
+        "valve"
+      ],
+      "relevance_score": 80,
+      "recommendation": "extract",
+      "reason": "High relevance (80%), 1 extractable pages, refrigerants: ['R-22', 'R-507', 'R-134a', 'R-409A', 'R-404A', 'R-407C', 'R-410A']",
+      "analysis_timestamp": "2025-12-26T00:15:35.033100",
+      "error": null
+    }
+  ]
+}

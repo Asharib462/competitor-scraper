@@ -46,6 +46,7 @@ Archived/
 *.md
 !README.md
 docs/
+!docs/thermostatic_expansion_valve/
 presentations/
 
 # Temporary files

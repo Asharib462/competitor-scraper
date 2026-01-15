@@ -83,7 +83,7 @@ def main():
         return 1
 
     # Check required files
-    print_step(0, 5, "Checking Required Files")
+    print_step(0, 7, "Checking Required Files")
 
     required_files = {
         "database/init_db.py": "Database initialization script",
@@ -121,7 +121,7 @@ def main():
 
     # Step 1: Initialize database
     print("\n" + "="*70)
-    print_step(1, 5, "Initialize Database Schema")
+    print_step(1, 7, "Initialize Database Schema")
     if not run_command(
         "python3 database/init_db.py database/products.db",
         "Creating database schema and tables"
@@ -130,7 +130,7 @@ def main():
         return 1
 
     # Step 2: Import Danfoss valves
-    print_step(2, 5, "Import Danfoss Products")
+    print_step(2, 7, "Import Danfoss Products")
     if not run_command(
         'python3 database/import_danfoss.py "danfoss_data/Solenoid_Valves extract_06102025.xlsx"',
         "Importing Danfoss valves"
@@ -150,7 +150,7 @@ def main():
         print("ℹ️  Danfoss coils file not found, skipping...")
 
     # Step 3: Import Sporlan
-    print_step(3, 5, "Import Sporlan Competitor Products")
+    print_step(3, 7, "Import Sporlan Competitor Products")
     if not run_command(
         'python3 database/import_competitor.py sporlan "processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx"',
         "Importing Sporlan products"
@@ -159,7 +159,7 @@ def main():
         return 1
 
     # Step 4: Import Parker (optional)
-    print_step(4, 5, "Import Parker Competitor Products")
+    print_step(4, 7, "Import Parker Competitor Products")
     parker_file = Path("processed_data/parker_products_extraction.xlsx")
     if parker_file.exists():
         if not run_command(
@@ -170,8 +170,32 @@ def main():
     else:
         print("ℹ️  Parker file not found, skipping...")
 
-    # Step 5: Compute matches
-    print_step(5, 5, "Compute Product Matches")
+    # Step 5: Import Danfoss TXV (expansion valves)
+    print_step(5, 7, "Import Danfoss TXV Products")
+    danfoss_txv_file = Path("danfoss_data/TXVData.xlsx")
+    if danfoss_txv_file.exists():
+        if not run_command(
+            f'python3 database/import_danfoss_txv.py "{danfoss_txv_file}"',
+            "Importing Danfoss TXV products"
+        ):
+            print("⚠️  Danfoss TXV import failed, continuing...")
+    else:
+        print("ℹ️  Danfoss TXV file not found, skipping...")
+
+    # Step 6: Import Sporlan TXV (expansion valves)
+    print_step(6, 7, "Import Sporlan TXV Products")
+    sporlan_txv_file = Path("docs/thermostatic_expansion_valve/Sporlan/Scrapped/_merged_dedup.xlsx")
+    if sporlan_txv_file.exists():
+        if not run_command(
+            f'python3 database/import_sporlan_txv.py "{sporlan_txv_file}"',
+            "Importing Sporlan TXV products"
+        ):
+            print("⚠️  Sporlan TXV import failed, continuing...")
+    else:
+        print("ℹ️  Sporlan TXV file not found, skipping...")
+
+    # Step 7: Compute matches
+    print_step(7, 7, "Compute Product Matches")
     if not run_command(
         "python3 database/compute_matches.py",
         "Computing similarity scores and product matches"
