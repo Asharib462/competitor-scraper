@@ -38,8 +38,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 # Copy application code
 COPY . .
 
-# Make entrypoint executable
-RUN chmod +x /app/docker-entrypoint.sh
+# Fix line endings and make entrypoint executable
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
 
 # Expose ports (8001=API, 8000=Frontend)
 EXPOSE 8000 8001
