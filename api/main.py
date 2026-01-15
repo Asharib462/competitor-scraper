@@ -183,28 +183,16 @@ def format_key_specs(product: dict, source_product: dict, differences: List[dict
 
         size_str = f"{product.get('inlet_size_in', 0):.3f}\"" if product.get('inlet_size_in') else 'N/A'
         specs.append(KeySpec(
-            name="Connection",
-            value=f"{size_str} {inlet_type} inlet/outlet",
-            status=status,
-            icon=icon
+            key="Connection",
+            value=f"{size_str} {inlet_type} inlet/outlet"
         ))
 
     # Pressure
     pressure = product.get('max_working_pressure_psi')
     if pressure:
-        source_pressure = source_product.get('max_working_pressure_psi')
-        status = 'match'
-        if source_pressure:
-            diff_pct = abs(pressure - source_pressure) / source_pressure * 100
-            if diff_pct > 10:
-                status = 'different'
-
-        icon = '✅' if status == 'match' else '⚠️'
         specs.append(KeySpec(
-            name="Max Pressure",
-            value=f"{pressure:.0f} PSI",
-            status=status,
-            icon=icon
+            key="Max Pressure",
+            value=f"{pressure:.0f} PSI"
         ))
 
     # Temperature range
@@ -212,10 +200,8 @@ def format_key_specs(product: dict, source_product: dict, differences: List[dict
     temp_max = product.get('medium_temp_max_c')
     if temp_min is not None and temp_max is not None:
         specs.append(KeySpec(
-            name="Temperature",
-            value=f"{temp_min}°C to {temp_max}°C",
-            status='neutral',
-            icon='🌡️'
+            key="Temperature",
+            value=f"{temp_min}°C to {temp_max}°C"
         ))
 
     # Voltage
@@ -223,17 +209,13 @@ def format_key_specs(product: dict, source_product: dict, differences: List[dict
     voltage_dc = product.get('voltage_dc')
     if voltage_ac:
         specs.append(KeySpec(
-            name="Voltage",
-            value=f"{voltage_ac:.0f}V AC",
-            status='neutral',
-            icon='⚡'
+            key="Voltage",
+            value=f"{voltage_ac:.0f}V AC"
         ))
     elif voltage_dc:
         specs.append(KeySpec(
-            name="Voltage",
-            value=f"{voltage_dc:.0f}V DC",
-            status='neutral',
-            icon='⚡'
+            key="Voltage",
+            value=f"{voltage_dc:.0f}V DC"
         ))
 
     # Flow coefficient
@@ -241,17 +223,13 @@ def format_key_specs(product: dict, source_product: dict, differences: List[dict
     kv = product.get('kv_value')
     if cv:
         specs.append(KeySpec(
-            name="Flow (Cv)",
-            value=f"{cv:.2f}",
-            status='neutral',
-            icon='💧'
+            key="Flow (Cv)",
+            value=f"{cv:.2f}"
         ))
     elif kv:
         specs.append(KeySpec(
-            name="Flow (Kv)",
-            value=f"{kv:.2f}",
-            status='neutral',
-            icon='💧'
+            key="Flow (Kv)",
+            value=f"{kv:.2f}"
         ))
 
     return specs
@@ -1107,33 +1085,25 @@ async def search_by_specifications(
             key_specs = []
             if product_dict.get('inlet_connection_type') and product_dict.get('inlet_size_in'):
                 key_specs.append(KeySpec(
-                    name="Connection",
-                    value=f"{product_dict['inlet_size_in']:.3f}\" {product_dict['inlet_connection_type']}",
-                    status="neutral",
-                    icon="🔌"
+                    key="Connection",
+                    value=f"{product_dict['inlet_size_in']:.3f}\" {product_dict['inlet_connection_type']}"
                 ))
             if product_dict.get('orifice_size_mm'):
                 key_specs.append(KeySpec(
-                    name="Orifice",
-                    value=f"{product_dict['orifice_size_mm']:.2f} mm",
-                    status="neutral",
-                    icon="⚙️"
+                    key="Orifice",
+                    value=f"{product_dict['orifice_size_mm']:.2f} mm"
                 ))
             if product_dict.get('max_working_pressure_psi'):
                 key_specs.append(KeySpec(
-                    name="Max Pressure",
-                    value=f"{product_dict['max_working_pressure_psi']:.0f} PSI",
-                    status="neutral",
-                    icon="💪"
+                    key="Max Pressure",
+                    value=f"{product_dict['max_working_pressure_psi']:.0f} PSI"
                 ))
             if product_dict.get('voltage_ac') or product_dict.get('voltage_dc'):
                 voltage = product_dict.get('voltage_ac') or product_dict.get('voltage_dc')
                 voltage_type = "AC" if product_dict.get('voltage_ac') else "DC"
                 key_specs.append(KeySpec(
-                    name="Voltage",
-                    value=f"{voltage:.0f}V {voltage_type}",
-                    status="neutral",
-                    icon="⚡"
+                    key="Voltage",
+                    value=f"{voltage:.0f}V {voltage_type}"
                 ))
 
             # Get compatible coils
