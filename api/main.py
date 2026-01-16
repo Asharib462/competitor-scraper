@@ -86,15 +86,35 @@ def get_manufacturer_id(cursor, manufacturer_name: str) -> Optional[int]:
 
 
 def get_product_by_manufacturer_and_model(cursor, manufacturer_id: int, model_number: str) -> Optional[dict]:
-    """Get product by manufacturer and model number"""
+    """Get product by manufacturer and model number.
+
+    When multiple products have the same model number, prefer the one with:
+    1. Most complete spec data (inlet_size, outlet_size, pressure)
+    2. Highest pre-computed match score
+    """
+    # First, try to get the product with the best specs and match scores
     cursor.execute("""
-        SELECT * FROM products
-        WHERE manufacturer_id = ? AND model_number = ?
+        SELECT p.*,
+               COALESCE(MAX(pm.match_score), 0) as best_match_score,
+               (CASE WHEN p.inlet_size_in IS NOT NULL THEN 1 ELSE 0 END +
+                CASE WHEN p.outlet_size_in IS NOT NULL THEN 1 ELSE 0 END +
+                CASE WHEN p.max_working_pressure_psi IS NOT NULL THEN 1 ELSE 0 END +
+                CASE WHEN p.inlet_connection_type IS NOT NULL THEN 1 ELSE 0 END) as spec_completeness
+        FROM products p
+        LEFT JOIN product_matches pm ON p.id = pm.source_product_id
+        WHERE p.manufacturer_id = ? AND p.model_number = ?
+        GROUP BY p.id
+        ORDER BY spec_completeness DESC, best_match_score DESC
+        LIMIT 1
     """, (manufacturer_id, model_number))
 
     result = cursor.fetchone()
     if result:
-        return dict(result)
+        # Convert to dict and remove the computed columns
+        product_dict = dict(result)
+        product_dict.pop('best_match_score', None)
+        product_dict.pop('spec_completeness', None)
+        return product_dict
     return None
 
 
@@ -102,21 +122,34 @@ def search_competitor_product_by_model(cursor, model_number: str) -> Optional[di
     """Search for a competitor product by model number across all non-Danfoss manufacturers.
 
     Tries multiple matching strategies:
-    1. Exact match
+    1. Exact match (prefer products with best specs and match scores)
     2. Partial match (contains)
     3. Hyphen-separated parts matching (if model_number contains '-')
     """
     # Strategy 1: Exact match across all competitor manufacturers
+    # Prefer products with most complete specs and best match scores
     cursor.execute("""
-        SELECT p.*, m.name as manufacturer_name, m.display_name as manufacturer_display_name
+        SELECT p.*, m.name as manufacturer_name, m.display_name as manufacturer_display_name,
+               COALESCE(MAX(pm.match_score), 0) as best_match_score,
+               (CASE WHEN p.inlet_size_in IS NOT NULL THEN 1 ELSE 0 END +
+                CASE WHEN p.outlet_size_in IS NOT NULL THEN 1 ELSE 0 END +
+                CASE WHEN p.max_working_pressure_psi IS NOT NULL THEN 1 ELSE 0 END +
+                CASE WHEN p.inlet_connection_type IS NOT NULL THEN 1 ELSE 0 END) as spec_completeness
         FROM products p
         JOIN manufacturers m ON p.manufacturer_id = m.id
+        LEFT JOIN product_matches pm ON p.id = pm.source_product_id
         WHERE p.model_number = ? AND m.is_primary = 0
+        GROUP BY p.id
+        ORDER BY spec_completeness DESC, best_match_score DESC
+        LIMIT 1
     """, (model_number,))
 
     result = cursor.fetchone()
     if result:
-        return dict(result)
+        product_dict = dict(result)
+        product_dict.pop('best_match_score', None)
+        product_dict.pop('spec_completeness', None)
+        return product_dict
 
     # Strategy 2: Partial match (contains)
     cursor.execute("""
@@ -650,6 +683,7 @@ async def search_by_specifications(
 
         # If model_number is provided, first check if it's a Danfoss product
         is_danfoss_product = False
+        source_product_type = None  # Track product type for filtering Danfoss results
         if model_number:
             # Check if this is a Danfoss product
             cursor.execute("""
@@ -817,6 +851,26 @@ async def search_by_specifications(
 
                 competitor_product = cursor.fetchone()
 
+            # Strategy 1.5: Hyphen-insensitive matching
+            # Match C-163S to C-163-S by stripping hyphens for comparison
+            if not competitor_product:
+                # Create normalized version without hyphens
+                normalized_model = model_number.replace('-', '')
+                cursor.execute("""
+                    SELECT * FROM products
+                    WHERE REPLACE(model_number, '-', '') LIKE ?
+                    AND manufacturer_id != (SELECT id FROM manufacturers WHERE name = 'danfoss')
+                    ORDER BY
+                        CASE WHEN REPLACE(model_number, '-', '') = ? THEN 0 ELSE 1 END,
+                        (CASE WHEN orifice_size_mm IS NOT NULL OR port_size_in IS NOT NULL THEN 1 ELSE 0 END +
+                         CASE WHEN voltage_ac IS NOT NULL OR voltage_dc IS NOT NULL THEN 1 ELSE 0 END +
+                         CASE WHEN power_watts IS NOT NULL THEN 1 ELSE 0 END +
+                         CASE WHEN kv_value IS NOT NULL OR cv_value IS NOT NULL THEN 1 ELSE 0 END +
+                         CASE WHEN inlet_size_in IS NOT NULL THEN 1 ELSE 0 END) DESC
+                    LIMIT 1
+                """, (f"%{normalized_model}%", normalized_model))
+                competitor_product = cursor.fetchone()
+
             # Strategy 2: Hyphen-separated parts matching
             # If still no match and model_number contains "-", split and match each part
             if not competitor_product and '-' in model_number:
@@ -866,6 +920,8 @@ async def search_by_specifications(
 
             if competitor_product:
                 product_dict = dict(competitor_product)
+                # Capture product_type for filtering Danfoss results
+                source_product_type = product_dict.get('product_type')
                 # Use competitor product specs to search
                 if not orifice_size_mm and product_dict.get('orifice_size_mm'):
                     orifice_size_mm = product_dict['orifice_size_mm']
@@ -945,14 +1001,23 @@ async def search_by_specifications(
             else:
                 max_pressure_psi = max_working_pressure
 
-        # Get ALL Danfoss products (no filtering, we'll score them all)
-        query = """
-            SELECT *
-            FROM products
-            WHERE manufacturer_id = (SELECT id FROM manufacturers WHERE name = 'danfoss')
-        """
-
-        cursor.execute(query)
+        # Get Danfoss products - filter by product_type if we have a source product type
+        # This ensures filter driers match filter driers, valves match valves, etc.
+        if source_product_type:
+            query = """
+                SELECT *
+                FROM products
+                WHERE manufacturer_id = (SELECT id FROM manufacturers WHERE name = 'danfoss')
+                AND product_type = ?
+            """
+            cursor.execute(query, (source_product_type,))
+        else:
+            query = """
+                SELECT *
+                FROM products
+                WHERE manufacturer_id = (SELECT id FROM manufacturers WHERE name = 'danfoss')
+            """
+            cursor.execute(query)
         results = cursor.fetchall()
 
         if not results:
