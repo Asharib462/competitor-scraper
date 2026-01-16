@@ -184,7 +184,7 @@ def main():
 
     # Step 6: Import Sporlan TXV (expansion valves)
     print_step(6, 7, "Import Sporlan TXV Products")
-    sporlan_txv_file = Path("docs/thermostatic_expansion_valve/Sporlan/Scrapped/_merged_dedup.xlsx")
+    sporlan_txv_file = Path("data/thermostatic_expansion_valve/Sporlan/Scrapped/_merged_dedup.xlsx")
     if sporlan_txv_file.exists():
         if not run_command(
             f'python3 database/import_sporlan_txv.py "{sporlan_txv_file}"',

@@ -6,7 +6,9 @@ Import Sporlan TXV (Thermostatic Expansion Valve) data into the database.
 import pandas as pd
 import sqlite3
 import sys
+import re
 from pathlib import Path
+from itertools import product as cartesian_product
 
 
 def clean_text(value):
@@ -14,6 +16,20 @@ def clean_text(value):
     if pd.isna(value) or value is None:
         return None
     return str(value).strip()
+
+
+def split_comma_values(value):
+    """Split comma-separated values into a list, return [None] if empty"""
+    if pd.isna(value) or value is None:
+        return [None]
+
+    val_str = str(value).strip()
+    if not val_str:
+        return [None]
+
+    # Split by comma and clean each part
+    parts = [p.strip() for p in val_str.split(',') if p.strip()]
+    return parts if parts else [None]
 
 
 def parse_size_inches(value):
@@ -47,7 +63,6 @@ def parse_float(value):
         return None
     try:
         val_str = str(value).strip()
-        import re
         match = re.search(r'[-+]?\d*\.?\d+', val_str)
         if match:
             return float(match.group())
@@ -62,7 +77,6 @@ def parse_refrigerants(value):
         return []
 
     # Clean up the string - remove charge codes in parentheses
-    import re
     val = str(value)
     val = re.sub(r'\([^)]*\)', '', val)  # Remove parenthetical content
 
@@ -77,6 +91,43 @@ def parse_refrigerants(value):
                 r = 'R' + r.lstrip('R')
             result.append(r.upper())
     return result
+
+
+def expand_row_combinations(row):
+    """
+    Expand a row with comma-separated values into multiple rows.
+    Returns a list of dictionaries, each representing a unique combination.
+    """
+    # Fields that can have comma-separated values
+    expandable_fields = [
+        'inlet_size (in)', 'outlet_size (in)', 'connection_size (in)',
+        'inlet_connection_type', 'outlet_connection_type', 'connection_type',
+        'series', 'refrigerants', 'compatible_refrigerants'
+    ]
+
+    # Build lists of values for each expandable field
+    field_values = {}
+    for field in expandable_fields:
+        if field in row.index:
+            field_values[field] = split_comma_values(row.get(field))
+        else:
+            field_values[field] = [None]
+
+    # Generate all combinations using cartesian product
+    keys = list(field_values.keys())
+    value_lists = [field_values[k] for k in keys]
+
+    combinations = list(cartesian_product(*value_lists))
+
+    # Create expanded rows
+    expanded_rows = []
+    for combo in combinations:
+        new_row = row.copy()
+        for i, key in enumerate(keys):
+            new_row[key] = combo[i]
+        expanded_rows.append(new_row)
+
+    return expanded_rows
 
 
 def import_sporlan_txv(excel_path: str, db_path: str = 'database/products.db'):
@@ -112,104 +163,135 @@ def import_sporlan_txv(excel_path: str, db_path: str = 'database/products.db'):
     imported = 0
     skipped = 0
     errors = 0
+    expanded_count = 0
 
     # Filter rows with useful data (model_number + some connection info)
-    df_filtered = df[
-        df['model_number'].notna() &
-        (df['inlet_size (in)'].notna() | df['connection_type'].notna() | df['connection_size (in)'].notna())
-    ]
+    has_model = df['model_number'].notna() if 'model_number' in df.columns else pd.Series([False] * len(df))
+    has_inlet = df['inlet_size (in)'].notna() if 'inlet_size (in)' in df.columns else pd.Series([False] * len(df))
+    has_conn_type = df['connection_type'].notna() if 'connection_type' in df.columns else pd.Series([False] * len(df))
+    has_conn_size = df['connection_size (in)'].notna() if 'connection_size (in)' in df.columns else pd.Series([False] * len(df))
+
+    df_filtered = df[has_model & (has_inlet | has_conn_type | has_conn_size)]
     print(f"Rows with usable data: {len(df_filtered)}")
 
     for idx, row in df_filtered.iterrows():
         try:
-            model_number = clean_text(row.get('model_number'))
-            series = clean_text(row.get('series'))
+            # Expand row if it has comma-separated values
+            expanded_rows = expand_row_combinations(row)
+            expanded_count += len(expanded_rows) - 1  # Track extra rows created
 
-            if not model_number:
-                skipped += 1
-                continue
+            for exp_row in expanded_rows:
+                model_number = clean_text(exp_row.get('model_number'))
+                series = clean_text(exp_row.get('series'))
 
-            # Check if product already exists
-            cursor.execute(
-                "SELECT id FROM products WHERE model_number = ? AND manufacturer_id = ?",
-                (model_number, sporlan_id)
-            )
-            if cursor.fetchone():
-                skipped += 1
-                continue
+                if not model_number:
+                    skipped += 1
+                    continue
 
-            # Parse values - try multiple column names
-            inlet_size = parse_size_inches(row.get('inlet_size (in)'))
-            if inlet_size is None:
-                inlet_size = parse_size_inches(row.get('connection_size (in)'))
+                # Parse values - try multiple column names
+                inlet_size = parse_size_inches(exp_row.get('inlet_size (in)'))
+                if inlet_size is None:
+                    inlet_size = parse_size_inches(exp_row.get('connection_size (in)'))
 
-            outlet_size = parse_size_inches(row.get('outlet_size (in)'))
+                outlet_size = parse_size_inches(exp_row.get('outlet_size (in)'))
 
-            inlet_conn_type = clean_text(row.get('inlet_connection_type'))
-            if not inlet_conn_type:
-                inlet_conn_type = clean_text(row.get('connection_type'))
+                inlet_conn_type = clean_text(exp_row.get('inlet_connection_type'))
+                if not inlet_conn_type:
+                    inlet_conn_type = clean_text(exp_row.get('connection_type'))
 
-            outlet_conn_type = clean_text(row.get('outlet_connection_type'))
-            if not outlet_conn_type:
-                outlet_conn_type = clean_text(row.get('connection_type'))
+                outlet_conn_type = clean_text(exp_row.get('outlet_connection_type'))
+                if not outlet_conn_type:
+                    outlet_conn_type = clean_text(exp_row.get('connection_type'))
 
-            # Pressure - try multiple columns
-            max_pressure = parse_float(row.get('maximum_rated_pressure (psig)'))
-            if max_pressure is None:
-                # Convert bar to psi if available
-                pressure_bar = parse_float(row.get('maximum_rated_pressure (bar)'))
-                if pressure_bar:
-                    max_pressure = pressure_bar * 14.5038
+                # Pressure - try multiple columns
+                max_pressure = parse_float(exp_row.get('maximum_rated_pressure (psig)'))
+                if max_pressure is None:
+                    # Convert bar to psi if available
+                    pressure_bar = parse_float(exp_row.get('maximum_rated_pressure (bar)'))
+                    if pressure_bar:
+                        max_pressure = pressure_bar * 14.5038
 
-            body_material = clean_text(row.get('body_material'))
+                body_material = clean_text(exp_row.get('body_material'))
 
-            # Product name
-            product_type_desc = clean_text(row.get('product_type'))
-            product_name = f"Sporlan {product_type_desc}" if product_type_desc else "Sporlan TXV"
+                # Product name
+                product_type_desc = clean_text(exp_row.get('product_type'))
+                product_name = f"Sporlan {product_type_desc}" if product_type_desc else "Sporlan TXV"
 
-            # Insert product
-            cursor.execute("""
-                INSERT INTO products (
-                    manufacturer_id, model_number, product_name, series,
-                    product_type, inlet_connection_type, inlet_size_in,
-                    outlet_connection_type, outlet_size_in, max_working_pressure_psi,
+                # Check if product already exists - use ALL columns for uniqueness
+                # A product is only a duplicate if ALL columns are identical
+                cursor.execute("""
+                    SELECT id FROM products
+                    WHERE manufacturer_id = ?
+                    AND (model_number = ? OR (model_number IS NULL AND ? IS NULL))
+                    AND (product_name = ? OR (product_name IS NULL AND ? IS NULL))
+                    AND (series = ? OR (series IS NULL AND ? IS NULL))
+                    AND product_type = ?
+                    AND (inlet_connection_type = ? OR (inlet_connection_type IS NULL AND ? IS NULL))
+                    AND (inlet_size_in = ? OR (inlet_size_in IS NULL AND ? IS NULL))
+                    AND (outlet_connection_type = ? OR (outlet_connection_type IS NULL AND ? IS NULL))
+                    AND (outlet_size_in = ? OR (outlet_size_in IS NULL AND ? IS NULL))
+                    AND (max_working_pressure_psi = ? OR (max_working_pressure_psi IS NULL AND ? IS NULL))
+                    AND (body_material = ? OR (body_material IS NULL AND ? IS NULL))
+                """, (
+                    sporlan_id,
+                    model_number, model_number,
+                    product_name, product_name,
+                    series, series,
+                    'expansion_valve',
+                    inlet_conn_type, inlet_conn_type,
+                    inlet_size, inlet_size,
+                    outlet_conn_type, outlet_conn_type,
+                    outlet_size, outlet_size,
+                    max_pressure, max_pressure,
+                    body_material, body_material
+                ))
+                if cursor.fetchone():
+                    skipped += 1
+                    continue
+
+                # Insert product
+                cursor.execute("""
+                    INSERT INTO products (
+                        manufacturer_id, model_number, product_name, series,
+                        product_type, inlet_connection_type, inlet_size_in,
+                        outlet_connection_type, outlet_size_in, max_working_pressure_psi,
+                        body_material
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    sporlan_id, model_number, product_name, series,
+                    'expansion_valve', inlet_conn_type, inlet_size,
+                    outlet_conn_type, outlet_size, max_pressure,
                     body_material
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                sporlan_id, model_number, product_name, series,
-                'expansion_valve', inlet_conn_type, inlet_size,
-                outlet_conn_type, outlet_size, max_pressure,
-                body_material
-            ))
+                ))
 
-            product_id = cursor.lastrowid
+                product_id = cursor.lastrowid
 
-            # Parse and insert refrigerants
-            refrigerants = parse_refrigerants(row.get('refrigerants'))
-            if not refrigerants:
-                refrigerants = parse_refrigerants(row.get('compatible_refrigerants'))
+                # Parse and insert refrigerants
+                refrigerants = parse_refrigerants(exp_row.get('refrigerants'))
+                if not refrigerants:
+                    refrigerants = parse_refrigerants(exp_row.get('compatible_refrigerants'))
 
-            for ref_code in refrigerants:
-                # Get or create refrigerant
-                cursor.execute("SELECT id FROM refrigerants WHERE code = ?", (ref_code,))
-                ref_result = cursor.fetchone()
-                if ref_result:
-                    ref_id = ref_result[0]
-                else:
-                    cursor.execute("INSERT INTO refrigerants (code) VALUES (?)", (ref_code,))
-                    ref_id = cursor.lastrowid
+                for ref_code in refrigerants:
+                    # Get or create refrigerant
+                    cursor.execute("SELECT id FROM refrigerants WHERE code = ?", (ref_code,))
+                    ref_result = cursor.fetchone()
+                    if ref_result:
+                        ref_id = ref_result[0]
+                    else:
+                        cursor.execute("INSERT INTO refrigerants (code) VALUES (?)", (ref_code,))
+                        ref_id = cursor.lastrowid
 
-                # Link product to refrigerant
-                cursor.execute(
-                    "INSERT OR IGNORE INTO product_refrigerants (product_id, refrigerant_id) VALUES (?, ?)",
-                    (product_id, ref_id)
-                )
+                    # Link product to refrigerant
+                    cursor.execute(
+                        "INSERT OR IGNORE INTO product_refrigerants (product_id, refrigerant_id) VALUES (?, ?)",
+                        (product_id, ref_id)
+                    )
 
-            imported += 1
+                imported += 1
 
-            if imported % 100 == 0:
-                conn.commit()
-                print(f"  Progress: {imported} products imported...")
+                if imported % 100 == 0:
+                    conn.commit()
+                    print(f"  Progress: {imported} products imported...")
 
         except Exception as e:
             errors += 1
@@ -224,6 +306,7 @@ def import_sporlan_txv(excel_path: str, db_path: str = 'database/products.db'):
     print(f"{'='*70}")
     print(f"  Imported: {imported}")
     print(f"  Skipped (duplicates/empty): {skipped}")
+    print(f"  Expanded rows (from comma-separated): {expanded_count}")
     print(f"  Errors: {errors}")
     print(f"{'='*70}\n")
 

@@ -61,5 +61,6 @@ test_*.py
 # Windows specific
 Competetive_scrapper_windows/
 
-# database
-database/products.db
+# database backups (but include products.db for pre-built DB)
+database/products.db.backup_*
+database/*.backup

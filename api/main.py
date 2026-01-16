@@ -75,6 +75,8 @@ def get_db():
 
 def get_manufacturer_id(cursor, manufacturer_name: str) -> Optional[int]:
     """Get manufacturer ID by name"""
+    if not manufacturer_name:
+        return None
     cursor.execute(
         "SELECT id FROM manufacturers WHERE name = ? OR display_name = ?",
         (manufacturer_name.lower(), manufacturer_name)
@@ -93,6 +95,96 @@ def get_product_by_manufacturer_and_model(cursor, manufacturer_id: int, model_nu
     result = cursor.fetchone()
     if result:
         return dict(result)
+    return None
+
+
+def search_competitor_product_by_model(cursor, model_number: str) -> Optional[dict]:
+    """Search for a competitor product by model number across all non-Danfoss manufacturers.
+
+    Tries multiple matching strategies:
+    1. Exact match
+    2. Partial match (contains)
+    3. Hyphen-separated parts matching (if model_number contains '-')
+    """
+    # Strategy 1: Exact match across all competitor manufacturers
+    cursor.execute("""
+        SELECT p.*, m.name as manufacturer_name, m.display_name as manufacturer_display_name
+        FROM products p
+        JOIN manufacturers m ON p.manufacturer_id = m.id
+        WHERE p.model_number = ? AND m.is_primary = 0
+    """, (model_number,))
+
+    result = cursor.fetchone()
+    if result:
+        return dict(result)
+
+    # Strategy 2: Partial match (contains)
+    cursor.execute("""
+        SELECT p.*, m.name as manufacturer_name, m.display_name as manufacturer_display_name
+        FROM products p
+        JOIN manufacturers m ON p.manufacturer_id = m.id
+        WHERE p.model_number LIKE ? AND m.is_primary = 0
+        LIMIT 1
+    """, (f"%{model_number}%",))
+
+    result = cursor.fetchone()
+    if result:
+        return dict(result)
+
+    # Strategy 3: Hyphen-separated parts matching
+    # First part = series/product family (e.g., "BBIZE")
+    # Remaining parts = specifications (capacity, charge type, connection, etc.)
+    if '-' in model_number:
+        query_parts = [p.strip() for p in model_number.split('-') if p.strip()]
+
+        if query_parts:
+            first_part = query_parts[0]  # Series/family identifier (e.g., "BBIZE")
+            remaining_parts = query_parts[1:] if len(query_parts) > 1 else []
+
+            like_first = f"%{first_part}%"
+
+            # Build match score for ranking - weight first part match higher
+            # First part match = 10 points, each remaining part = 1-2 points
+            match_score_parts = [
+                "(CASE WHEN p.series LIKE ? OR p.product_name LIKE ? THEN 10 ELSE 0 END)"
+            ]
+            all_params = [like_first, like_first]
+
+            # Remaining parts match against various specification columns (for scoring only)
+            for part in remaining_parts:
+                like_part = f"%{part}%"
+                # Match against model_number, connection type, body_material, product_name
+                match_score_parts.append(f"""
+                    (CASE WHEN p.model_number LIKE ? THEN 2
+                     WHEN p.inlet_connection_type LIKE ? OR p.outlet_connection_type LIKE ? THEN 1
+                     WHEN p.body_material LIKE ? THEN 1
+                     WHEN p.product_name LIKE ? THEN 1
+                     ELSE 0 END)
+                """)
+                all_params.extend([like_part, like_part, like_part, like_part, like_part])
+
+            match_score_sql = " + ".join(match_score_parts)
+
+            # WHERE clause: first part MUST match series/product_name/model_number
+            # Add params for WHERE clause
+            all_params.extend([like_first, like_first, like_first, 0])
+
+            query = f"""
+                SELECT p.*, m.name as manufacturer_name, m.display_name as manufacturer_display_name,
+                       ({match_score_sql}) as match_score
+                FROM products p
+                JOIN manufacturers m ON p.manufacturer_id = m.id
+                WHERE (p.series LIKE ? OR p.product_name LIKE ? OR p.model_number LIKE ?)
+                  AND m.is_primary = ?
+                ORDER BY match_score DESC
+                LIMIT 1
+            """
+
+            cursor.execute(query, all_params)
+            result = cursor.fetchone()
+            if result:
+                return dict(result)
+
     return None
 
 
@@ -291,21 +383,35 @@ async def search_products(
     with get_db() as conn:
         cursor = conn.cursor()
 
-        # Get manufacturer ID
-        mfr_id = get_manufacturer_id(cursor, manufacturer)
-        if not mfr_id:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Manufacturer '{manufacturer}' not found"
-            )
+        source_product = None
+        detected_manufacturer = manufacturer
 
-        # Get source product
-        source_product = get_product_by_manufacturer_and_model(cursor, mfr_id, model_number)
-        if not source_product:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Product '{model_number}' not found for manufacturer '{manufacturer}'"
-            )
+        if manufacturer:
+            # Manufacturer provided - search within that manufacturer
+            mfr_id = get_manufacturer_id(cursor, manufacturer)
+            if not mfr_id:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Manufacturer '{manufacturer}' not found"
+                )
+
+            # Get source product
+            source_product = get_product_by_manufacturer_and_model(cursor, mfr_id, model_number)
+            if not source_product:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Product '{model_number}' not found for manufacturer '{manufacturer}'"
+                )
+        else:
+            # No manufacturer provided - search across all competitors using multi-strategy matching
+            source_product = search_competitor_product_by_model(cursor, model_number)
+            if source_product:
+                detected_manufacturer = source_product.get('manufacturer_display_name') or source_product.get('manufacturer_name')
+            else:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Product '{model_number}' not found in any competitor catalog. Try providing a manufacturer name."
+                )
 
         # Get matches
         matches = get_matches(cursor, source_product['id'], limit)
@@ -314,7 +420,7 @@ async def search_products(
             return SearchResponse(
                 query={
                     "model_number": model_number,
-                    "manufacturer": manufacturer
+                    "manufacturer": detected_manufacturer
                 },
                 total_results=0,
                 danfoss_equivalents=[]
@@ -402,7 +508,7 @@ async def search_products(
         return SearchResponse(
             query={
                 "model_number": model_number,
-                "manufacturer": manufacturer
+                "manufacturer": detected_manufacturer
             },
             total_results=len(equivalents),
             danfoss_equivalents=equivalents
@@ -419,11 +525,22 @@ async def autocomplete(
     Autocomplete product model numbers.
 
     Returns suggestions as the user types.
+    Supports:
+    - Prefix matching (e.g., "BBIZE" matches "BBIZE-6-GA")
+    - Contains matching (e.g., "6-GA" matches "BBIZE-6-GA-B15")
+    - Part matching with "-" separator (e.g., "BBIZE-6" searches for series=BBIZE with size/capacity=6)
     """
     with get_db() as conn:
         cursor = conn.cursor()
 
-        # Build query
+        # Split query by "-" to search parts
+        query_parts = [p.strip() for p in q.split('-') if p.strip()]
+
+        # Build search conditions
+        # 1. Exact prefix match on model_number
+        # 2. Contains match on model_number
+        # 3. Match parts against series, model_number
+
         if manufacturer:
             mfr_id = get_manufacturer_id(cursor, manufacturer)
             if not mfr_id:
@@ -432,38 +549,64 @@ async def autocomplete(
                     detail=f"Manufacturer '{manufacturer}' not found"
                 )
 
+            # Search with multiple strategies
             cursor.execute("""
                 SELECT DISTINCT
                     p.model_number,
                     m.display_name as manufacturer,
-                    p.product_name
+                    p.product_name,
+                    p.series,
+                    CASE
+                        WHEN p.model_number LIKE ? THEN 1  -- Exact prefix match
+                        WHEN p.model_number LIKE ? THEN 2  -- Contains match
+                        WHEN p.series LIKE ? THEN 3        -- Series match
+                        ELSE 4
+                    END as match_rank
                 FROM products p
                 JOIN manufacturers m ON p.manufacturer_id = m.id
                 WHERE p.manufacturer_id = ?
-                  AND p.model_number LIKE ?
-                ORDER BY p.model_number
+                  AND (
+                    p.model_number LIKE ?
+                    OR p.model_number LIKE ?
+                    OR p.series LIKE ?
+                  )
+                ORDER BY match_rank, p.model_number
                 LIMIT ?
-            """, (mfr_id, f"{q}%", limit))
+            """, (f"{q}%", f"%{q}%", f"%{query_parts[0]}%",
+                  mfr_id, f"{q}%", f"%{q}%", f"%{query_parts[0]}%", limit))
         else:
             # Search across all competitor manufacturers (not Danfoss)
             cursor.execute("""
                 SELECT DISTINCT
                     p.model_number,
                     m.display_name as manufacturer,
-                    p.product_name
+                    p.product_name,
+                    p.series,
+                    CASE
+                        WHEN p.model_number LIKE ? THEN 1  -- Exact prefix match
+                        WHEN p.model_number LIKE ? THEN 2  -- Contains match
+                        WHEN p.series LIKE ? THEN 3        -- Series match
+                        ELSE 4
+                    END as match_rank
                 FROM products p
                 JOIN manufacturers m ON p.manufacturer_id = m.id
                 WHERE m.is_primary = 0
-                  AND p.model_number LIKE ?
-                ORDER BY p.model_number
+                  AND (
+                    p.model_number LIKE ?
+                    OR p.model_number LIKE ?
+                    OR p.series LIKE ?
+                  )
+                ORDER BY match_rank, p.model_number
                 LIMIT ?
-            """, (f"{q}%", limit))
+            """, (f"{q}%", f"%{q}%", f"%{query_parts[0]}%",
+                  f"{q}%", f"%{q}%", f"%{query_parts[0]}%", limit))
 
         suggestions = [
             {
                 "model_number": row[0],
                 "manufacturer": row[1],
-                "product_name": row[2]
+                "product_name": row[2],
+                "series": row[3]
             }
             for row in cursor.fetchall()
         ]
@@ -634,7 +777,10 @@ async def search_by_specifications(
                 # Continue with the normal matching flow below...
 
             # Not a Danfoss product - look for competitor product
-            # Try exact match first
+            # Try exact match first, then contains match, then series match
+            # This supports model numbers like "BBIZE-6-GA-B15" where parts are separated by "-"
+            query_parts = [p.strip() for p in model_number.split('-') if p.strip()]
+
             cursor.execute("""
                 SELECT * FROM products
                 WHERE model_number = ?
@@ -654,7 +800,7 @@ async def search_by_specifications(
                 dict(competitor_product).get('kv_value'),
                 dict(competitor_product).get('cv_value')
             ]):
-                # Find best partial match with most specs (including port_size as an alternative to orifice_size)
+                # Strategy 1: Standard partial match (contains in model_number)
                 cursor.execute("""
                     SELECT * FROM products
                     WHERE model_number LIKE ?
@@ -664,11 +810,59 @@ async def search_by_specifications(
                         (CASE WHEN orifice_size_mm IS NOT NULL OR port_size_in IS NOT NULL THEN 1 ELSE 0 END +
                          CASE WHEN voltage_ac IS NOT NULL OR voltage_dc IS NOT NULL THEN 1 ELSE 0 END +
                          CASE WHEN power_watts IS NOT NULL THEN 1 ELSE 0 END +
-                         CASE WHEN kv_value IS NOT NULL OR cv_value IS NOT NULL THEN 1 ELSE 0 END) DESC
+                         CASE WHEN kv_value IS NOT NULL OR cv_value IS NOT NULL THEN 1 ELSE 0 END +
+                         CASE WHEN inlet_size_in IS NOT NULL THEN 1 ELSE 0 END) DESC
                     LIMIT 1
                 """, (f"%{model_number}%", model_number))
 
                 competitor_product = cursor.fetchone()
+
+            # Strategy 2: Hyphen-separated parts matching
+            # If still no match and model_number contains "-", split and match each part
+            if not competitor_product and '-' in model_number:
+                # Split by "-" and try to match parts against multiple columns
+                # e.g., "BBIZE-6-GA-B15" -> parts = ["BBIZE", "6", "GA", "B15"]
+                # Match: series LIKE "%BBIZE%", inlet_size contains "6", etc.
+
+                # Build dynamic WHERE clause matching any part against key columns
+                conditions = []
+                params = []
+                for part in query_parts:
+                    if part:  # Skip empty parts
+                        conditions.append("""
+                            (model_number LIKE ? OR series LIKE ? OR product_name LIKE ?
+                             OR inlet_connection_type LIKE ? OR outlet_connection_type LIKE ?)
+                        """)
+                        like_part = f"%{part}%"
+                        params.extend([like_part, like_part, like_part, like_part, like_part])
+
+                if conditions:
+                    # Count how many parts match for ranking
+                    match_score_sql = " + ".join([
+                        f"(CASE WHEN model_number LIKE ? OR series LIKE ? OR product_name LIKE ? THEN 1 ELSE 0 END)"
+                        for _ in query_parts if _
+                    ])
+                    score_params = []
+                    for part in query_parts:
+                        if part:
+                            like_part = f"%{part}%"
+                            score_params.extend([like_part, like_part, like_part])
+
+                    query = f"""
+                        SELECT *, ({match_score_sql}) as part_matches
+                        FROM products
+                        WHERE ({" OR ".join(conditions)})
+                        AND manufacturer_id != (SELECT id FROM manufacturers WHERE name = 'danfoss')
+                        ORDER BY part_matches DESC,
+                            (CASE WHEN orifice_size_mm IS NOT NULL OR port_size_in IS NOT NULL THEN 1 ELSE 0 END +
+                             CASE WHEN voltage_ac IS NOT NULL OR voltage_dc IS NOT NULL THEN 1 ELSE 0 END +
+                             CASE WHEN power_watts IS NOT NULL THEN 1 ELSE 0 END +
+                             CASE WHEN inlet_size_in IS NOT NULL THEN 1 ELSE 0 END) DESC
+                        LIMIT 1
+                    """
+
+                    cursor.execute(query, score_params + params)
+                    competitor_product = cursor.fetchone()
 
             if competitor_product:
                 product_dict = dict(competitor_product)
