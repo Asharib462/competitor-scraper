@@ -1935,40 +1935,61 @@ async def match_from_label_text(request: MatchRequest):
 
 
 # Key specs configuration per category (based on matching algorithm weights)
+# Each entry has: key (display name), id (database column or PIM attribute ID), order (priority - 0 is highest)
 CATEGORY_KEY_SPECS = {
-    "valve": [
-        {"key": "inlet_connection_type", "id": "inlet_connection_type", "order": 0},
-        {"key": "inlet_size_in", "id": "inlet_size_in", "order": 1},
-        {"key": "outlet_connection_type", "id": "outlet_connection_type", "order": 2},
-        {"key": "outlet_size_in", "id": "outlet_size_in", "order": 3},
-        {"key": "max_working_pressure_psi", "id": "max_working_pressure_psi", "order": 4},
-        {"key": "medium_temp_min_c", "id": "medium_temp_min_c", "order": 5},
-        {"key": "medium_temp_max_c", "id": "medium_temp_max_c", "order": 6},
-        {"key": "cv_value", "id": "cv_value", "order": 7},
-        {"key": "kv_value", "id": "kv_value", "order": 8},
+    "solenoid_valve": [
+        {"key": "Inlet Connection", "id": "inlet_connection_type", "order": 0},
+        {"key": "Inlet Size", "id": "inlet_size_in", "order": 1},
+        {"key": "Outlet Connection", "id": "outlet_connection_type", "order": 2},
+        {"key": "Outlet Size", "id": "outlet_size_in", "order": 3},
+        {"key": "Max Pressure", "id": "max_working_pressure_psi", "order": 4},
+        {"key": "Temp Min", "id": "medium_temp_min_c", "order": 5},
+        {"key": "Temp Max", "id": "medium_temp_max_c", "order": 6},
+        {"key": "Cv Value", "id": "cv_value", "order": 7},
+        {"key": "Kv Value", "id": "kv_value", "order": 8},
+        {"key": "Refrigerants", "id": "refrigerants", "order": 9},
     ],
-    "coil": [
-        {"key": "voltage_ac", "id": "voltage_ac", "order": 0},
-        {"key": "voltage_dc", "id": "voltage_dc", "order": 1},
-        {"key": "frequency_hz", "id": "frequency_hz", "order": 2},
-        {"key": "power_watts", "id": "power_watts", "order": 3},
+    "solenoid_coil": [
+        {"key": "Voltage AC", "id": "voltage_ac", "order": 0},
+        {"key": "Voltage DC", "id": "voltage_dc", "order": 1},
+        {"key": "Frequency", "id": "frequency_hz", "order": 2},
+        {"key": "Power", "id": "power_watts", "order": 3},
     ],
-    "expansion_valve": [
-        {"key": "inlet_connection_type", "id": "inlet_connection_type", "order": 0},
-        {"key": "inlet_size_in", "id": "inlet_size_in", "order": 1},
-        {"key": "outlet_connection_type", "id": "outlet_connection_type", "order": 2},
-        {"key": "outlet_size_in", "id": "outlet_size_in", "order": 3},
-        {"key": "max_working_pressure_psi", "id": "max_working_pressure_psi", "order": 4},
-        {"key": "medium_temp_min_c", "id": "medium_temp_min_c", "order": 5},
-        {"key": "medium_temp_max_c", "id": "medium_temp_max_c", "order": 6},
+    # thermostatic_expansion_valve: Based on Danfoss official TXV priority specs from TXVData (3).xlsx
+    # Order values match exact Danfoss priority numbers
+    "thermostatic_expansion_valve": [
+        # Priority 0
+        {"key": "Refrigerants", "id": "A918_339730", "order": 0},
+        # Priority 1 - Capacity
+        {"key": "Orifice capacities [kW]", "id": "A327_339240.NOMINAL", "order": 1},
+        {"key": "Orifice capacities [TR]", "id": "A210_339143.NOMINAL", "order": 1},
+        # Priority 2 - Inlet + Bleed
+        {"key": "Bleed [%]", "id": "A335_339248.NOMINAL", "order": 2},
+        {"key": "Inlet connection type", "id": "A214_339147", "order": 2},
+        {"key": "Inlet size [in]", "id": "A199_339133", "order": 2},
+        # Priority 3 - Outlet
+        {"key": "Outlet connection type", "id": "A213_339146", "order": 3},
+        {"key": "Outlet size [in]", "id": "A194_339128", "order": 3},
+        # Priority 4 - Equalizer tube length
+        {"key": "Equal. Capillar tube lgt. [in]", "id": "A376_339287.NOMINAL", "order": 4},
+        # Priority 5 - Equalization
+        {"key": "Equalization connection type", "id": "A220_339152", "order": 5},
+        {"key": "Equalization size [in]", "id": "A326_339239", "order": 5},
+        # Priority 6 - Direction
+        {"key": "Direction", "id": "A331_339244", "order": 6},
+        # Priority 7 - Check valve
+        {"key": "Check valve", "id": "A198_339132", "order": 7},
+        # Priority 8 - Capillary tube length
+        {"key": "Capillary tube length [in]", "id": "A384_339295.NOMINAL", "order": 8},
     ],
     "filter_drier": [
-        {"key": "inlet_connection_type", "id": "inlet_connection_type", "order": 0},
-        {"key": "inlet_size_in", "id": "inlet_size_in", "order": 1},
-        {"key": "outlet_connection_type", "id": "outlet_connection_type", "order": 2},
-        {"key": "outlet_size_in", "id": "outlet_size_in", "order": 3},
-        {"key": "max_working_pressure_psi", "id": "max_working_pressure_psi", "order": 4},
-        {"key": "body_material", "id": "body_material", "order": 5},
+        {"key": "Inlet Connection", "id": "inlet_connection_type", "order": 0},
+        {"key": "Inlet Size", "id": "inlet_size_in", "order": 1},
+        {"key": "Outlet Connection", "id": "outlet_connection_type", "order": 2},
+        {"key": "Outlet Size", "id": "outlet_size_in", "order": 3},
+        {"key": "Max Pressure", "id": "max_working_pressure_psi", "order": 4},
+        {"key": "Body Material", "id": "body_material", "order": 5},
+        {"key": "Refrigerants", "id": "refrigerants", "order": 6},
     ],
 }
 
@@ -1983,19 +2004,19 @@ async def list_categories():
     """
     categories = []
 
-    # Map database product_type values to their key specs
-    category_mapping = {
-        "valve": "valve",
-        "coil": "coil",
-        "expansion_valve": "expansion_valve",
-        "filter_drier": "filter_drier",
-    }
+    # Categories with their key specs - using proper enum names
+    category_list = [
+        "solenoid_valve",
+        "solenoid_coil",
+        "thermostatic_expansion_valve",
+        "filter_drier",
+    ]
 
-    for db_type, config_key in category_mapping.items():
-        key_specs = CATEGORY_KEY_SPECS.get(config_key, [])
+    for category_name in category_list:
+        key_specs = CATEGORY_KEY_SPECS.get(category_name, [])
         categories.append(
             Category(
-                value=db_type,
+                value=category_name,
                 key_specs=[CategoryKeySpec(**spec) for spec in key_specs]
             )
         )
