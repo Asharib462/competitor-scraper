@@ -48,20 +48,29 @@ import sqlite3
 conn = sqlite3.connect('/app/database/products.db')
 cursor = conn.cursor()
 
-# Add product_code column if not exists
+# Add product_code and type_designation columns if not exists
 cursor.execute(\"PRAGMA table_info(products)\")
 columns = [col[1] for col in cursor.fetchall()]
+needs_migration = False
+
 if 'product_code' not in columns:
     print('      Adding product_code column...')
     cursor.execute('ALTER TABLE products ADD COLUMN product_code TEXT')
+    needs_migration = True
+
+if 'type_designation' not in columns:
+    print('      Adding type_designation column...')
+    cursor.execute('ALTER TABLE products ADD COLUMN type_designation TEXT')
+    needs_migration = True
+
+if needs_migration:
     conn.commit()
-    print('      Column added. Re-importing Danfoss data...')
+    print('      Columns added. Running Danfoss migration...')
     conn.close()
 
-    # Re-import Danfoss data to populate product_code
+    # Run migration script to fix existing data
     import subprocess
-    subprocess.run(['python3', 'database/import_danfoss.py', 'danfoss_data/Solenoid_Valves extract_06102025.xlsx'], check=True)
-    subprocess.run(['python3', 'database/import_danfoss.py', 'danfoss_data/Updated_Solenoid_coils extract_06102025.xlsx'], check=True)
+    subprocess.run(['python3', 'database/migrate_danfoss_columns.py'], check=True)
 
     # Recompute matches
     print('      Recomputing matches...')

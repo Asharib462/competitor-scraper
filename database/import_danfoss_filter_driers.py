@@ -123,9 +123,10 @@ def import_danfoss_filter_driers(excel_path: str, db_path: str = 'database/produ
 
     for idx, row in df_filtered.iterrows():
         try:
-            model_number = clean_text(row.get('Type designation'))
+            product_code = clean_text(row.get('<ID>'))  # Danfoss order code / PIM ID
+            type_designation = clean_text(row.get('Type designation'))  # e.g., DCL 032, DAS 083VV
 
-            if not model_number:
+            if not product_code:
                 skipped += 1
                 continue
 
@@ -136,6 +137,8 @@ def import_danfoss_filter_driers(excel_path: str, db_path: str = 'database/produ
             # Connection types
             inlet_conn_type = clean_text(row.get('Inlet connection type'))
             outlet_conn_type = clean_text(row.get('Outlet connection type'))
+            # Generic connection type (fallback field used in matching)
+            conn_type = clean_text(row.get('Connection type')) or inlet_conn_type or outlet_conn_type
 
             # Pressure
             max_pressure = parse_float(row.get('Max. Working Pressure [psig]'))
@@ -148,57 +151,37 @@ def import_danfoss_filter_driers(excel_path: str, db_path: str = 'database/produ
             if not product_name:
                 product_name = clean_text(row.get('Product description'))
             if not product_name:
-                product_name = f"Danfoss Filter Drier {model_number}"
+                product_name = f"Danfoss Filter Drier {type_designation or product_code}"
 
             # Series from Core Size code or Brand
             series = clean_text(row.get('Core Size code'))
             if not series:
                 series = clean_text(row.get('Brand'))
 
-            # Check if product already exists - use ALL columns for uniqueness
+            # Check if product already exists by product_code (Danfoss order code)
             cursor.execute("""
                 SELECT id FROM products
                 WHERE manufacturer_id = ?
-                AND (model_number = ? OR (model_number IS NULL AND ? IS NULL))
-                AND (product_name = ? OR (product_name IS NULL AND ? IS NULL))
-                AND (series = ? OR (series IS NULL AND ? IS NULL))
+                AND product_code = ?
                 AND product_type = ?
-                AND (inlet_connection_type = ? OR (inlet_connection_type IS NULL AND ? IS NULL))
-                AND (inlet_size_in = ? OR (inlet_size_in IS NULL AND ? IS NULL))
-                AND (outlet_connection_type = ? OR (outlet_connection_type IS NULL AND ? IS NULL))
-                AND (outlet_size_in = ? OR (outlet_size_in IS NULL AND ? IS NULL))
-                AND (max_working_pressure_psi = ? OR (max_working_pressure_psi IS NULL AND ? IS NULL))
-                AND (body_material = ? OR (body_material IS NULL AND ? IS NULL))
-            """, (
-                danfoss_id,
-                model_number, model_number,
-                product_name, product_name,
-                series, series,
-                'filter_drier',
-                inlet_conn_type, inlet_conn_type,
-                inlet_size, inlet_size,
-                outlet_conn_type, outlet_conn_type,
-                outlet_size, outlet_size,
-                max_pressure, max_pressure,
-                body_material, body_material
-            ))
+            """, (danfoss_id, product_code, 'filter_drier'))
             if cursor.fetchone():
                 skipped += 1
                 continue
 
-            # Insert product
+            # Insert product (model_number required due to NOT NULL constraint, use product_code)
             cursor.execute("""
                 INSERT INTO products (
-                    manufacturer_id, model_number, product_name, series,
+                    manufacturer_id, model_number, product_code, product_name, series, type_designation,
                     product_type, inlet_connection_type, inlet_size_in,
-                    outlet_connection_type, outlet_size_in, max_working_pressure_psi,
-                    body_material
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    outlet_connection_type, outlet_size_in, connection_type,
+                    max_working_pressure_psi, body_material
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
-                danfoss_id, model_number, product_name, series,
+                danfoss_id, product_code, product_code, product_name, series, type_designation,
                 'filter_drier', inlet_conn_type, inlet_size,
-                outlet_conn_type, outlet_size, max_pressure,
-                body_material
+                outlet_conn_type, outlet_size, conn_type,
+                max_pressure, body_material
             ))
 
             product_id = cursor.lastrowid

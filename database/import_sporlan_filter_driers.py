@@ -199,9 +199,13 @@ def import_sporlan_filter_driers(excel_path: str, db_path: str = 'database/produ
                 outlet_size = conn_size
 
                 # Connection type
+                # NOTE: Sporlan's inlet_connection_type/outlet_connection_type columns contain
+                # gender info (Male/Female), NOT connection type. The actual connection type
+                # (ODF Solder, SAE FLARE, etc.) is in the connection_type column.
                 conn_type = clean_text(exp_row.get('connection_type'))
-                inlet_conn_type = clean_text(exp_row.get('inlet_connection_type')) or conn_type
-                outlet_conn_type = clean_text(exp_row.get('outlet_connection_type')) or conn_type
+                # Use conn_type for both inlet/outlet since filter driers typically have same type
+                inlet_conn_type = conn_type
+                outlet_conn_type = conn_type
 
                 # Pressure - try multiple columns
                 max_pressure = None
@@ -264,14 +268,14 @@ def import_sporlan_filter_driers(excel_path: str, db_path: str = 'database/produ
                     INSERT INTO products (
                         manufacturer_id, model_number, product_name, series,
                         product_type, inlet_connection_type, inlet_size_in,
-                        outlet_connection_type, outlet_size_in, max_working_pressure_psi,
-                        body_material
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        outlet_connection_type, outlet_size_in, connection_type,
+                        max_working_pressure_psi, body_material
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     sporlan_id, model_number, product_name, series,
                     'filter_drier', inlet_conn_type, inlet_size,
-                    outlet_conn_type, outlet_size, max_pressure,
-                    body_material
+                    outlet_conn_type, outlet_size, conn_type,
+                    max_pressure, body_material
                 ))
 
                 product_id = cursor.lastrowid

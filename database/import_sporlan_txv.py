@@ -71,6 +71,102 @@ def parse_float(value):
         return None
 
 
+def parse_fraction(value):
+    """Parse fraction string to decimal (e.g., '1/5' -> 0.2, '1-1/2' -> 1.5)"""
+    if pd.isna(value) or value is None:
+        return None
+
+    val_str = str(value).strip()
+
+    # Handle ranges like '1/8 thru 1/3' - take the first value
+    if 'thru' in val_str.lower():
+        val_str = val_str.lower().split('thru')[0].strip()
+
+    # Handle mixed fractions like '1-1/2' or '1 1/2'
+    if '-' in val_str and '/' in val_str:
+        parts = val_str.split('-')
+        if len(parts) == 2:
+            try:
+                whole = float(parts[0])
+                frac_parts = parts[1].split('/')
+                if len(frac_parts) == 2:
+                    return whole + float(frac_parts[0]) / float(frac_parts[1])
+            except:
+                pass
+
+    # Handle space-separated mixed fractions like '1 1/2'
+    if ' ' in val_str and '/' in val_str:
+        parts = val_str.split(' ')
+        if len(parts) == 2:
+            try:
+                whole = float(parts[0])
+                frac_parts = parts[1].split('/')
+                if len(frac_parts) == 2:
+                    return whole + float(frac_parts[0]) / float(frac_parts[1])
+            except:
+                pass
+
+    # Handle simple fractions like '1/5'
+    if '/' in val_str:
+        parts = val_str.split('/')
+        if len(parts) == 2:
+            try:
+                return float(parts[0]) / float(parts[1])
+            except:
+                pass
+
+    # Try direct float conversion
+    try:
+        return float(val_str)
+    except:
+        return None
+
+
+def parse_capacity_kw(value):
+    """Parse capacity in kW (e.g., '1.46' or '1.46 kW' -> 1.46)"""
+    if pd.isna(value) or value is None:
+        return None
+    val_str = str(value).strip().lower().replace('kw', '').strip()
+    try:
+        return float(val_str)
+    except:
+        return None
+
+
+def parse_capacity_tons(value):
+    """Parse capacity in tons - handles decimals and fractions (e.g., '0.41', '1/5' -> 0.2)"""
+    if pd.isna(value) or value is None:
+        return None
+
+    val_str = str(value).strip().lower()
+    # Remove unit suffixes
+    for suffix in ['tons', 'tr', 'ton', 'tons of refrigeration']:
+        val_str = val_str.replace(suffix, '').strip()
+
+    # Try fraction parsing first (handles '1/5', '1-1/2', etc.)
+    result = parse_fraction(val_str)
+    if result is not None:
+        return result
+
+    # Fallback to direct float
+    try:
+        return float(val_str)
+    except:
+        return None
+
+
+def parse_equalizer_type(value):
+    """Parse equalizer type and return normalized equalization info"""
+    if pd.isna(value) or value is None:
+        return None
+    val = str(value).strip().lower()
+    if 'internal' in val:
+        return 'Internal'
+    elif 'external' in val:
+        return 'External'
+    return clean_text(value)
+
+
 def parse_refrigerants(value):
     """Parse refrigerant codes from string"""
     if pd.isna(value) or value is None:
@@ -213,6 +309,36 @@ def import_sporlan_txv(excel_path: str, db_path: str = 'database/products.db'):
 
                 body_material = clean_text(exp_row.get('body_material'))
 
+                # Parse new TXV-specific values (equivalent to Danfoss priority specs)
+                # Try multiple capacity columns with fallbacks for better coverage
+                capacity_kw = parse_capacity_kw(exp_row.get('nominal_capacity (kW)'))
+                if capacity_kw is None:
+                    capacity_kw = parse_capacity_kw(exp_row.get('nominal_capacity_of_refrigeration (kW)'))
+
+                capacity_tr = parse_capacity_tons(exp_row.get('nominal_capacity (Tons)'))
+                if capacity_tr is None:
+                    capacity_tr = parse_capacity_tons(exp_row.get('nominal_capacity (Tons of Refrigeration)'))
+                if capacity_tr is None:
+                    capacity_tr = parse_capacity_tons(exp_row.get('nominal_capacity (tons_of_refrigeration)'))
+                # Sporlan doesn't have bleed - leave as None
+                bleed_percent = None
+                # Parse equalizer type (Internal/External)
+                equalizer_type = parse_equalizer_type(exp_row.get('equalizer_type'))
+                # If external, the equalizer connection info might be specified
+                equalization_conn_type = equalizer_type  # Store "Internal" or "External"
+                equalization_size = None  # Sporlan doesn't specify size separately
+                equalizer_tube_length = None  # Sporlan doesn't have this
+                # Sporlan doesn't have direction field
+                direction = None
+                # Sporlan doesn't have check valve field
+                check_valve = None
+                # Capillary tube length
+                capillary_tube_length = parse_size_inches(exp_row.get('standard_cap_tube_length (in)'))
+                # MOP point
+                mop_point = parse_float(exp_row.get('mop_point (°C)'))
+                if mop_point is None:
+                    mop_point = parse_float(exp_row.get('mop_point'))
+
                 # Product name
                 product_type_desc = clean_text(exp_row.get('product_type'))
                 product_name = f"Sporlan {product_type_desc}" if product_type_desc else "Sporlan TXV"
@@ -249,19 +375,25 @@ def import_sporlan_txv(excel_path: str, db_path: str = 'database/products.db'):
                     skipped += 1
                     continue
 
-                # Insert product
+                # Insert product with all TXV fields
                 cursor.execute("""
                     INSERT INTO products (
                         manufacturer_id, model_number, product_name, series,
                         product_type, inlet_connection_type, inlet_size_in,
                         outlet_connection_type, outlet_size_in, max_working_pressure_psi,
-                        body_material
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        body_material, capacity_kw, capacity_tr, bleed_percent,
+                        equalization_size_in, equalization_connection_type,
+                        equalizer_tube_length_in, direction, check_valve,
+                        capillary_tube_length_in, mop_point_c
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     sporlan_id, model_number, product_name, series,
                     'expansion_valve', inlet_conn_type, inlet_size,
                     outlet_conn_type, outlet_size, max_pressure,
-                    body_material
+                    body_material, capacity_kw, capacity_tr, bleed_percent,
+                    equalization_size, equalization_conn_type,
+                    equalizer_tube_length, direction, check_valve,
+                    capillary_tube_length, mop_point
                 ))
 
                 product_id = cursor.lastrowid

@@ -253,9 +253,9 @@ def import_danfoss_products(db_path, excel_path):
             product = {
                 'manufacturer_id': danfoss_id,
                 'product_code': clean_text(row.get('<ID>')),  # Actual Danfoss order code (e.g., '042N2208')
-                'model_number': model,  # Product type (e.g., 'EVR 18', 'BV024B')
+                'model_number': clean_text(row.get('<ID>')),  # Use order code as model_number (NOT NULL constraint)
                 'product_name': clean_text(row.get('Product name')),
-                'series': clean_text(row.get('Product line')),
+                'series': model,  # Product Type (e.g., 'EVR 18', 'BV024B') -> series
                 'product_type': determine_product_type(row),
 
                 # Physical - Handle inlet/outlet for valves
@@ -323,8 +323,8 @@ def import_danfoss_products(db_path, excel_path):
                     data_completeness
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
-                product['manufacturer_id'], product['product_code'], product['model_number'], product['product_name'],
-                product['series'], product['product_type'],
+                product['manufacturer_id'], product['product_code'], product['model_number'],
+                product['product_name'], product['series'], product['product_type'],
                 product['inlet_connection_type'], product['inlet_size_in'],
                 product['outlet_connection_type'], product['outlet_size_in'],
                 product['connection_type'], product['connection_size_in'],

@@ -14,7 +14,11 @@ import pandas as pd
 
 FIELD_MAPPINGS = {
     'danfoss': {
-        'model_number': ['Type designation', 'type_designation', 'Product ID'],
+        # For Danfoss: <ID> is order code (product_code), Type designation is type_designation
+        # model_number uses <ID> for NOT NULL constraint compatibility
+        'model_number': ['<ID>', 'Product ID'],
+        'product_code': ['<ID>', 'Product ID'],
+        'type_designation': ['Type designation', 'type_designation'],
         'product_name': ['Product name', 'Headline'],
         'series': ['Product line', 'Product group'],
         'product_type': ['Product Type', 'Product name'],

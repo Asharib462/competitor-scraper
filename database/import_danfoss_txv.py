@@ -67,6 +67,50 @@ def parse_refrigerants(value):
     return [r.strip() for r in refs if r.strip()]
 
 
+def parse_capacity_kw(value):
+    """Parse capacity in kW (e.g., '1.46 kW' -> 1.46)"""
+    if pd.isna(value) or value is None:
+        return None
+    val_str = str(value).strip().lower().replace('kw', '').strip()
+    try:
+        return float(val_str)
+    except:
+        return None
+
+
+def parse_capacity_tr(value):
+    """Parse capacity in TR (e.g., '0.41 TR' -> 0.41)"""
+    if pd.isna(value) or value is None:
+        return None
+    val_str = str(value).strip().lower().replace('tr', '').strip()
+    try:
+        return float(val_str)
+    except:
+        return None
+
+
+def parse_percent(value):
+    """Parse percentage value (e.g., '15 %' -> 15.0)"""
+    if pd.isna(value) or value is None:
+        return None
+    val_str = str(value).strip().replace('%', '').strip()
+    try:
+        return float(val_str)
+    except:
+        return None
+
+
+def parse_temperature_c(value):
+    """Parse temperature in Celsius (e.g., '-10 °C' -> -10.0)"""
+    if pd.isna(value) or value is None:
+        return None
+    val_str = str(value).strip().lower().replace('°c', '').replace('c', '').strip()
+    try:
+        return float(val_str)
+    except:
+        return None
+
+
 def import_danfoss_txv(excel_path: str, db_path: str = 'database/products.db'):
     """Import Danfoss TXV data from Excel file"""
     print(f"\n{'='*70}")
@@ -75,8 +119,18 @@ def import_danfoss_txv(excel_path: str, db_path: str = 'database/products.db'):
     print(f"Source: {excel_path}")
     print(f"Database: {db_path}")
 
-    # Read Excel file
+    # Read Excel file - skip the priority row if present
     df = pd.read_excel(excel_path)
+
+    # Check if first row looks like priority values (contains numbers like 0, 1, 2...)
+    first_row = df.iloc[0] if len(df) > 0 else None
+    if first_row is not None:
+        # Check if first few values look like priority numbers
+        first_vals = [str(v).strip() for v in first_row.head(10).values if pd.notna(v)]
+        if any(v.isdigit() and int(v) < 20 for v in first_vals[:5]):
+            print("Detected priority row, skipping it...")
+            df = df.iloc[1:].reset_index(drop=True)
+
     print(f"Found {len(df)} rows in Excel file")
 
     # Connect to database
@@ -116,7 +170,7 @@ def import_danfoss_txv(excel_path: str, db_path: str = 'database/products.db'):
                 skipped += 1
                 continue
 
-            # Parse values
+            # Parse values - basic specs
             inlet_size = parse_size_inches(row.get('Inlet size [in]'))
             outlet_size = parse_size_inches(row.get('Outlet size [in]'))
             inlet_conn_type = clean_text(row.get('Inlet connection type'))
@@ -127,22 +181,37 @@ def import_danfoss_txv(excel_path: str, db_path: str = 'database/products.db'):
             orifice = parse_float(row.get('Orifice size'))
             body_material = clean_text(row.get('Body material'))
 
-            # Use product_code as model_number for TXV (they use order codes)
-            model_number = product_code
+            # Parse new TXV-specific values (from Danfoss priority specs)
+            capacity_kw = parse_capacity_kw(row.get('Orifice capacities [kW]'))
+            capacity_tr = parse_capacity_tr(row.get('Orifice capacities [TR]'))
+            bleed_percent = parse_percent(row.get('Bleed [%]'))
+            equalization_size = parse_size_inches(row.get('Equalization size [in]'))
+            equalization_conn_type = clean_text(row.get('Equalization connection type'))
+            equalizer_tube_length = parse_size_inches(row.get('Equal. Capillar tube lgt. [in]'))
+            direction = clean_text(row.get('Direction'))
+            check_valve = clean_text(row.get('Check valve'))
+            capillary_tube_length = parse_size_inches(row.get('Capillary tube length [in]'))
+            mop_point = parse_temperature_c(row.get('MOP Point [°C]'))
 
-            # Insert product
+            # Insert product with all TXV fields (model_number required due to NOT NULL constraint, use product_code)
             cursor.execute("""
                 INSERT INTO products (
-                    manufacturer_id, product_code, model_number, product_name, series,
+                    manufacturer_id, model_number, product_code, product_name, series,
                     product_type, inlet_connection_type, inlet_size_in,
                     outlet_connection_type, outlet_size_in, max_working_pressure_psi,
-                    medium_temp_min_c, medium_temp_max_c, orifice_size_mm, body_material
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    medium_temp_min_c, medium_temp_max_c, orifice_size_mm, body_material,
+                    capacity_kw, capacity_tr, bleed_percent, equalization_size_in,
+                    equalization_connection_type, equalizer_tube_length_in, direction,
+                    check_valve, capillary_tube_length_in, mop_point_c
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
-                danfoss_id, product_code, model_number, product_name, product_type_series,
+                danfoss_id, product_code, product_code, product_name, product_type_series,
                 'expansion_valve', inlet_conn_type, inlet_size,
                 outlet_conn_type, outlet_size, max_pressure,
-                temp_min, temp_max, orifice, body_material
+                temp_min, temp_max, orifice, body_material,
+                capacity_kw, capacity_tr, bleed_percent, equalization_size,
+                equalization_conn_type, equalizer_tube_length, direction,
+                check_valve, capillary_tube_length, mop_point
             ))
 
             product_id = cursor.lastrowid

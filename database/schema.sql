@@ -86,6 +86,18 @@ CREATE TABLE IF NOT EXISTS products (
     -- Application
     valve_operation TEXT,           -- 'NC', 'NO'
 
+    -- TXV/Expansion Valve specific fields (based on Danfoss priority specs)
+    capacity_kw REAL,               -- Priority 1: Orifice capacity in kW
+    capacity_tr REAL,               -- Priority 1: Orifice capacity in Tons of Refrigeration
+    bleed_percent REAL,             -- Priority 2: Bleed percentage (if applicable)
+    equalization_size_in REAL,      -- Priority 5: External equalization size (inches)
+    equalization_connection_type TEXT, -- Priority 5: Equalization connection type
+    equalizer_tube_length_in REAL,  -- Priority 4: Equalizer capillary tube length (inches)
+    direction TEXT,                 -- Priority 6: Straightway, Angleway, etc.
+    check_valve TEXT,               -- Priority 7: Yes/No for built-in check valve
+    capillary_tube_length_in REAL,  -- Priority 8: Capillary tube length (inches)
+    mop_point_c REAL,               -- MOP (Maximum Operating Pressure) point in Celsius
+
     -- Quality & Status
     notes TEXT,
     data_completeness REAL,         -- 0-100 score
@@ -113,6 +125,11 @@ CREATE INDEX IF NOT EXISTS idx_prod_flow ON products(cv_value, kv_value);
 CREATE INDEX IF NOT EXISTS idx_prod_voltage ON products(voltage_ac, voltage_dc);
 CREATE INDEX IF NOT EXISTS idx_prod_freq ON products(frequency_hz);
 CREATE INDEX IF NOT EXISTS idx_prod_power ON products(power_watts);
+
+-- TXV/Expansion valve indexes (based on Danfoss priority specs)
+CREATE INDEX IF NOT EXISTS idx_prod_capacity ON products(capacity_kw, capacity_tr);
+CREATE INDEX IF NOT EXISTS idx_prod_direction ON products(direction);
+CREATE INDEX IF NOT EXISTS idx_prod_equalization ON products(equalization_size_in, equalization_connection_type);
 
 -- Full-text search on model numbers and names
 CREATE VIRTUAL TABLE IF NOT EXISTS products_fts USING fts5(
