@@ -175,3 +175,21 @@ class ScanMatchResponse(BaseModel):
     parsed_info: Optional[Any] # todo: define a proper model for this
     competitor_product: Optional[dict] # todo: define a proper model for this
     matches: List[ProductMatch]
+
+
+class CategoryKeySpec(BaseModel):
+    """Key specification definition for a category"""
+    key: str = Field(..., description="Display name for the spec")
+    id: str = Field(..., description="Database column identifier")
+    order: int = Field(..., description="Display order (0 = highest priority)")
+
+
+class Category(BaseModel):
+    """Product category with its key specifications"""
+    value: str = Field(..., description="Category identifier")
+    key_specs: List[CategoryKeySpec] = Field(..., description="Key specs for matching")
+
+
+class CategoriesResponse(BaseModel):
+    """Response containing all product categories and their key specs"""
+    categories: List[Category]

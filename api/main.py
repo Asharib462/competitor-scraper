@@ -30,7 +30,10 @@ from api.models import (
     ProductCategory,
     ProductMatch,
     MatchRequest,
-    ScanMatchResponse
+    ScanMatchResponse,
+    CategoriesResponse,
+    Category,
+    CategoryKeySpec
 )
 
 # Import the product identifier
@@ -1931,17 +1934,73 @@ async def match_from_label_text(request: MatchRequest):
         )
 
 
-@app.get("/api/v1/categories", tags=["Matching"])
+# Key specs configuration per category (based on matching algorithm weights)
+CATEGORY_KEY_SPECS = {
+    "valve": [
+        {"key": "inlet_connection_type", "id": "inlet_connection_type", "order": 0},
+        {"key": "inlet_size_in", "id": "inlet_size_in", "order": 1},
+        {"key": "outlet_connection_type", "id": "outlet_connection_type", "order": 2},
+        {"key": "outlet_size_in", "id": "outlet_size_in", "order": 3},
+        {"key": "max_working_pressure_psi", "id": "max_working_pressure_psi", "order": 4},
+        {"key": "medium_temp_min_c", "id": "medium_temp_min_c", "order": 5},
+        {"key": "medium_temp_max_c", "id": "medium_temp_max_c", "order": 6},
+        {"key": "cv_value", "id": "cv_value", "order": 7},
+        {"key": "kv_value", "id": "kv_value", "order": 8},
+    ],
+    "coil": [
+        {"key": "voltage_ac", "id": "voltage_ac", "order": 0},
+        {"key": "voltage_dc", "id": "voltage_dc", "order": 1},
+        {"key": "frequency_hz", "id": "frequency_hz", "order": 2},
+        {"key": "power_watts", "id": "power_watts", "order": 3},
+    ],
+    "expansion_valve": [
+        {"key": "inlet_connection_type", "id": "inlet_connection_type", "order": 0},
+        {"key": "inlet_size_in", "id": "inlet_size_in", "order": 1},
+        {"key": "outlet_connection_type", "id": "outlet_connection_type", "order": 2},
+        {"key": "outlet_size_in", "id": "outlet_size_in", "order": 3},
+        {"key": "max_working_pressure_psi", "id": "max_working_pressure_psi", "order": 4},
+        {"key": "medium_temp_min_c", "id": "medium_temp_min_c", "order": 5},
+        {"key": "medium_temp_max_c", "id": "medium_temp_max_c", "order": 6},
+    ],
+    "filter_drier": [
+        {"key": "inlet_connection_type", "id": "inlet_connection_type", "order": 0},
+        {"key": "inlet_size_in", "id": "inlet_size_in", "order": 1},
+        {"key": "outlet_connection_type", "id": "outlet_connection_type", "order": 2},
+        {"key": "outlet_size_in", "id": "outlet_size_in", "order": 3},
+        {"key": "max_working_pressure_psi", "id": "max_working_pressure_psi", "order": 4},
+        {"key": "body_material", "id": "body_material", "order": 5},
+    ],
+}
+
+
+@app.get("/api/v1/categories", response_model=CategoriesResponse, tags=["Matching"])
 async def list_categories():
     """
-    List all available product categories for matching.
+    List all available product categories with their key specifications for matching.
+
+    Returns categories with key_specs that define which specifications are used
+    in the matching algorithm for each product type.
     """
-    return {
-        "categories": [
-            {"value": cat.value, "label": cat.value.replace("_", " ").title()}
-            for cat in ProductCategory
-        ]
+    categories = []
+
+    # Map database product_type values to their key specs
+    category_mapping = {
+        "valve": "valve",
+        "coil": "coil",
+        "expansion_valve": "expansion_valve",
+        "filter_drier": "filter_drier",
     }
+
+    for db_type, config_key in category_mapping.items():
+        key_specs = CATEGORY_KEY_SPECS.get(config_key, [])
+        categories.append(
+            Category(
+                value=db_type,
+                key_specs=[CategoryKeySpec(**spec) for spec in key_specs]
+            )
+        )
+
+    return CategoriesResponse(categories=categories)
 
 
 if __name__ == "__main__":
