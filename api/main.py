@@ -1227,6 +1227,89 @@ async def search_by_specifications(
                     'icon': '🌡️'
                 })
 
+            # Connection type matching (exact match for string fields)
+            # Get source connection types from the competitor product if available
+            source_inlet_conn_type = None
+            source_outlet_conn_type = None
+            if model_number and 'competitor_product' in dir() and competitor_product:
+                cp = dict(competitor_product)
+                source_inlet_conn_type = cp.get('inlet_connection_type')
+                source_outlet_conn_type = cp.get('outlet_connection_type')
+
+            if source_inlet_conn_type and product_dict.get('inlet_connection_type'):
+                params_checked += 1
+                # Normalize for comparison (case-insensitive, strip whitespace)
+                src_type = str(source_inlet_conn_type).strip().upper()
+                prod_type = str(product_dict['inlet_connection_type']).strip().upper()
+                if src_type == prod_type:
+                    param_score = 100
+                elif src_type in prod_type or prod_type in src_type:
+                    param_score = 70  # Partial match (e.g., "ODF" in "ODF Solder")
+                else:
+                    param_score = 0
+                score += param_score
+                field_matches_list.append({
+                    'field_name': 'Inlet Connection Type',
+                    'competitor_value': source_inlet_conn_type,
+                    'danfoss_value': product_dict['inlet_connection_type'],
+                    'match_score': param_score,
+                    'icon': '🔧'
+                })
+                if param_score < 100:
+                    differences.append(f"Inlet type: {product_dict['inlet_connection_type']} vs {source_inlet_conn_type}")
+
+            if source_outlet_conn_type and product_dict.get('outlet_connection_type'):
+                params_checked += 1
+                src_type = str(source_outlet_conn_type).strip().upper()
+                prod_type = str(product_dict['outlet_connection_type']).strip().upper()
+                if src_type == prod_type:
+                    param_score = 100
+                elif src_type in prod_type or prod_type in src_type:
+                    param_score = 70
+                else:
+                    param_score = 0
+                score += param_score
+                field_matches_list.append({
+                    'field_name': 'Outlet Connection Type',
+                    'competitor_value': source_outlet_conn_type,
+                    'danfoss_value': product_dict['outlet_connection_type'],
+                    'match_score': param_score,
+                    'icon': '🔧'
+                })
+                if param_score < 100:
+                    differences.append(f"Outlet type: {product_dict['outlet_connection_type']} vs {source_outlet_conn_type}")
+
+            # Refrigerant compatibility matching
+            # Get source refrigerants from competitor product
+            source_refrigerants = []
+            if model_number and 'competitor_product' in dir() and competitor_product:
+                cp = dict(competitor_product)
+                source_refrigerants = get_refrigerants(cursor, cp.get('id', 0))
+
+            if source_refrigerants:
+                product_refrigerants = get_refrigerants(cursor, product_dict['id'])
+                if product_refrigerants:
+                    params_checked += 1
+                    # Check overlap - any common refrigerant = good match
+                    source_set = set(r.upper() for r in source_refrigerants)
+                    product_set = set(r.upper() for r in product_refrigerants)
+                    common = source_set & product_set
+                    if common:
+                        # At least one refrigerant matches - full score
+                        param_score = 100
+                    else:
+                        param_score = 0
+                    score += param_score
+                    field_matches_list.append({
+                        'field_name': 'Refrigerants',
+                        'competitor_value': ', '.join(sorted(source_refrigerants)[:5]),
+                        'danfoss_value': ', '.join(sorted(product_refrigerants)[:5]),
+                        'match_score': param_score,
+                        'icon': '❄️'
+                    })
+                    if param_score < 100:
+                        differences.append(f"Refrigerants: no overlap")
+
             # Calculate final score as percentage
             if params_checked > 0:
                 final_score = score / params_checked
@@ -1936,11 +2019,12 @@ async def match_from_label_text(request: MatchRequest):
 
 # Key specs configuration per category (based on matching algorithm weights)
 # Each entry has: key (display name), id (database column or PIM attribute ID), order (priority - 0 is highest)
+# These specs are ALL scored in the matching algorithm with 100 pts each
 CATEGORY_KEY_SPECS = {
     "solenoid_valve": [
-        {"key": "Inlet Connection", "id": "inlet_connection_type", "order": 0},
+        {"key": "Inlet Connection Type", "id": "inlet_connection_type", "order": 0},
         {"key": "Inlet Size", "id": "inlet_size_in", "order": 1},
-        {"key": "Outlet Connection", "id": "outlet_connection_type", "order": 2},
+        {"key": "Outlet Connection Type", "id": "outlet_connection_type", "order": 2},
         {"key": "Outlet Size", "id": "outlet_size_in", "order": 3},
         {"key": "Max Pressure", "id": "max_working_pressure_psi", "order": 4},
         {"key": "Temp Min", "id": "medium_temp_min_c", "order": 5},

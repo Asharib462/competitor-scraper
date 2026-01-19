@@ -15,7 +15,7 @@ if [ ! -f /app/database/products.db ]; then
     echo "[1/4] Database not found. Running initial setup..."
     echo "      This may take ~2 minutes on first run."
     echo ""
-    python3 setup_database.py
+    python3 setup_database.py > /dev/null 2>&1
     echo "$ALGO_VERSION" > "$VERSION_FILE"
     echo ""
     echo "[1/4] Database setup complete!"
@@ -32,7 +32,7 @@ else
     if [ "$CURRENT_VERSION" != "$ALGO_VERSION" ]; then
         echo "      Algorithm version changed ($CURRENT_VERSION -> $ALGO_VERSION)"
         echo "      Recomputing product matches with improved algorithm..."
-        python3 database/compute_matches.py
+        python3 database/compute_matches.py > /dev/null 2>&1
         echo "$ALGO_VERSION" > "$VERSION_FILE"
         echo "      Matches recomputed!"
     else
