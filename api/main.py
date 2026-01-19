@@ -1982,14 +1982,29 @@ CATEGORY_KEY_SPECS = {
         # Priority 8 - Capillary tube length
         {"key": "Capillary tube length [in]", "id": "A384_339295.NOMINAL", "order": 8},
     ],
+    # filter_drier: Based on Danfoss official Filter Drier priority specs from FilterDrierData.xlsx
+    # Order values match exact Danfoss priority numbers (1-10)
     "filter_drier": [
-        {"key": "Inlet Connection", "id": "inlet_connection_type", "order": 0},
-        {"key": "Inlet Size", "id": "inlet_size_in", "order": 1},
-        {"key": "Outlet Connection", "id": "outlet_connection_type", "order": 2},
-        {"key": "Outlet Size", "id": "outlet_size_in", "order": 3},
-        {"key": "Max Pressure", "id": "max_working_pressure_psi", "order": 4},
-        {"key": "Body Material", "id": "body_material", "order": 5},
-        {"key": "Refrigerants", "id": "refrigerants", "order": 6},
+        # Priority 1 - Type designation
+        {"key": "Type designation", "id": "A1588_748991", "order": 1},
+        # Priority 2 - Outlet connection type
+        {"key": "Outlet connection type", "id": "A213_339146", "order": 2},
+        # Priority 3 - Outlet connection size
+        {"key": "Outlet connection size [mm]", "id": "A1373_339791.NOMINAL", "order": 3},
+        # Priority 4 - Inlet connection type
+        {"key": "Inlet connection type", "id": "A214_339147", "order": 4},
+        # Priority 5 - Inlet size
+        {"key": "Inlet size [in]", "id": "A199_339133", "order": 5},
+        # Priority 6 - Connection type
+        {"key": "Connection type", "id": "A149_319", "order": 6},
+        # Priority 7 - Connection size
+        {"key": "Connection size", "id": "A1195_338584", "order": 7},
+        # Priority 8 - Connection Solder size
+        {"key": "Connection Solder size [in]", "id": "A754_339569", "order": 8},
+        # Priority 9 - Connection Weld size
+        {"key": "Connection Weld size [in]", "id": "A917_339729", "order": 9},
+        # Priority 10 - Filter application
+        {"key": "Filter application", "id": "ATT_14109263", "order": 10},
     ],
 }
 
