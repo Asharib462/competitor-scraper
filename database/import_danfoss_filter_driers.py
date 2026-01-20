@@ -146,6 +146,22 @@ def import_danfoss_filter_driers(excel_path: str, db_path: str = 'database/produ
             # Body material
             body_material = clean_text(row.get('Body material'))
 
+            # NEW COLUMNS - Filter drier specific fields
+            # outlet_size_mm - parse from mm value
+            outlet_size_mm = parse_float(row.get('Outlet connection size [mm]'))
+
+            # connection_size - DN size (e.g., 'DN 40', 'DN 50')
+            connection_size = clean_text(row.get('Connection size'))
+
+            # connection_solder_size_in - solder connection size in inches
+            connection_solder_size_in = parse_size_inches(row.get('Connection Solder size [in]'))
+
+            # connection_weld_size_in - weld connection size in inches
+            connection_weld_size_in = parse_size_inches(row.get('Connection Weld size [in]'))
+
+            # filter_application - filter application type
+            filter_application = clean_text(row.get('Filter application'))
+
             # Product name
             product_name = clean_text(row.get('Product name'))
             if not product_name:
@@ -175,13 +191,17 @@ def import_danfoss_filter_driers(excel_path: str, db_path: str = 'database/produ
                     manufacturer_id, model_number, product_code, product_name, series, type_designation,
                     product_type, inlet_connection_type, inlet_size_in,
                     outlet_connection_type, outlet_size_in, connection_type,
-                    max_working_pressure_psi, body_material
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    max_working_pressure_psi, body_material,
+                    outlet_size_mm, connection_size, connection_solder_size_in,
+                    connection_weld_size_in, filter_application
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 danfoss_id, product_code, product_code, product_name, series, type_designation,
                 'filter_drier', inlet_conn_type, inlet_size,
                 outlet_conn_type, outlet_size, conn_type,
-                max_pressure, body_material
+                max_pressure, body_material,
+                outlet_size_mm, connection_size, connection_solder_size_in,
+                connection_weld_size_in, filter_application
             ))
 
             product_id = cursor.lastrowid

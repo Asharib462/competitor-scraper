@@ -86,6 +86,13 @@ CREATE TABLE IF NOT EXISTS products (
     -- Application
     valve_operation TEXT,           -- 'NC', 'NO'
 
+    -- Filter Drier specific fields
+    outlet_size_mm REAL,            -- Outlet connection size in mm
+    connection_size TEXT,           -- DN size (e.g., 'DN 40', 'DN 50')
+    connection_solder_size_in REAL, -- Solder connection size in inches
+    connection_weld_size_in REAL,   -- Weld connection size in inches
+    filter_application TEXT,        -- Filter application type (e.g., 'High Moisture Capacity')
+
     -- TXV/Expansion Valve specific fields (based on Danfoss priority specs)
     capacity_kw REAL,               -- Priority 1: Orifice capacity in kW
     capacity_tr REAL,               -- Priority 1: Orifice capacity in Tons of Refrigeration

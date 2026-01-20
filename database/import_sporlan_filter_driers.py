@@ -228,6 +228,38 @@ def import_sporlan_filter_driers(excel_path: str, db_path: str = 'database/produ
 
                 body_material = clean_text(exp_row.get('construction_material'))
 
+                # NEW COLUMNS - Filter drier specific fields
+                # outlet_size_mm - convert from inches to mm (* 25.4)
+                outlet_size_in_val = None
+                for col in ['outlet_size (Inches)', 'outlet_size (in)', 'outlet_size (inches)', 'outlet_size']:
+                    if col in exp_row.index:
+                        outlet_size_in_val = parse_size_inches(exp_row.get(col))
+                        if outlet_size_in_val is not None:
+                            break
+                # If no outlet size, use connection size
+                if outlet_size_in_val is None:
+                    outlet_size_in_val = conn_size
+                outlet_size_mm = outlet_size_in_val * 25.4 if outlet_size_in_val else None
+
+                # connection_size - use the raw value from connection_size column (as text)
+                connection_size_text = None
+                for col in ['connection_size (Inches)', 'connection_size (in)', 'connection_size (inches)', 'connection_size']:
+                    if col in exp_row.index:
+                        connection_size_text = clean_text(exp_row.get(col))
+                        if connection_size_text is not None:
+                            break
+
+                # connection_solder_size_in - connection size when type is solder
+                connection_solder_size_in = None
+                if conn_type and 'solder' in conn_type.lower():
+                    connection_solder_size_in = conn_size
+
+                # connection_weld_size_in - Sporlan doesn't have weld connections, always None
+                connection_weld_size_in = None
+
+                # filter_application - from applications column
+                filter_application = clean_text(exp_row.get('applications'))
+
                 # Product name
                 product_type_desc = clean_text(exp_row.get('product_type'))
                 product_name = f"Sporlan {product_type_desc}" if product_type_desc else "Sporlan Filter Drier"
@@ -269,13 +301,17 @@ def import_sporlan_filter_driers(excel_path: str, db_path: str = 'database/produ
                         manufacturer_id, model_number, product_name, series,
                         product_type, inlet_connection_type, inlet_size_in,
                         outlet_connection_type, outlet_size_in, connection_type,
-                        max_working_pressure_psi, body_material
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        max_working_pressure_psi, body_material,
+                        outlet_size_mm, connection_size, connection_solder_size_in,
+                        connection_weld_size_in, filter_application
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     sporlan_id, model_number, product_name, series,
                     'filter_drier', inlet_conn_type, inlet_size,
                     outlet_conn_type, outlet_size, conn_type,
-                    max_pressure, body_material
+                    max_pressure, body_material,
+                    outlet_size_mm, connection_size_text, connection_solder_size_in,
+                    connection_weld_size_in, filter_application
                 ))
 
                 product_id = cursor.lastrowid

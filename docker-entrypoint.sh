@@ -63,6 +63,32 @@ if 'type_designation' not in columns:
     cursor.execute('ALTER TABLE products ADD COLUMN type_designation TEXT')
     needs_migration = True
 
+# Filter drier specific columns
+if 'outlet_size_mm' not in columns:
+    print('      Adding outlet_size_mm column...')
+    cursor.execute('ALTER TABLE products ADD COLUMN outlet_size_mm REAL')
+    needs_migration = True
+
+if 'connection_size' not in columns:
+    print('      Adding connection_size column...')
+    cursor.execute('ALTER TABLE products ADD COLUMN connection_size TEXT')
+    needs_migration = True
+
+if 'connection_solder_size_in' not in columns:
+    print('      Adding connection_solder_size_in column...')
+    cursor.execute('ALTER TABLE products ADD COLUMN connection_solder_size_in REAL')
+    needs_migration = True
+
+if 'connection_weld_size_in' not in columns:
+    print('      Adding connection_weld_size_in column...')
+    cursor.execute('ALTER TABLE products ADD COLUMN connection_weld_size_in REAL')
+    needs_migration = True
+
+if 'filter_application' not in columns:
+    print('      Adding filter_application column...')
+    cursor.execute('ALTER TABLE products ADD COLUMN filter_application TEXT')
+    needs_migration = True
+
 if needs_migration:
     conn.commit()
     print('      Columns added. Running Danfoss migration...')

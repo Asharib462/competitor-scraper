@@ -1208,17 +1208,21 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
     Priority 3: Outlet connection size [mm] / Outlet size [in]
     Priority 4: Inlet connection type
     Priority 5: Inlet size [in]
-    Priority 6-9: Connection type/size variants (use generic connection fields)
-    Priority 10: Filter application (not in DB - skip)
+    Priority 6-9: Connection type/size variants (solder/weld sizes, DN size)
+    Priority 10: Filter application
 
     Scoring weights (total 100 points when all data present):
-    - Outlet connection type (Priority 2): 20 points
-    - Outlet size (Priority 3): 20 points
-    - Inlet connection type (Priority 4): 15 points
-    - Inlet size (Priority 5): 15 points
-    - Connection type (Priority 6): 10 points
-    - Max working pressure: 10 points
-    - Refrigerant compatibility: 10 points
+    - Outlet connection type (Priority 2): 15 points
+    - Outlet size (Priority 3): 15 points
+    - Inlet connection type (Priority 4): 12 points
+    - Inlet size (Priority 5): 12 points
+    - Connection type (Priority 6): 8 points
+    - Connection solder size (Priority 7): 6 points
+    - Connection weld size (Priority 8): 6 points
+    - Connection size / DN (Priority 9): 6 points
+    - Filter application (Priority 10): 5 points
+    - Max working pressure: 8 points
+    - Refrigerant compatibility: 7 points
 
     Returns:
         (score, comparison_dict, key_differences)
@@ -1230,8 +1234,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
     weighted_score = 0.0
     total_weight = 0.0
 
-    # Priority 2: Outlet connection type (20 points) - highest priority in DB
-    outlet_type_weight = 20
+    # Priority 2: Outlet connection type (15 points) - highest priority in DB
+    outlet_type_weight = 15
     comp_outlet_type = competitor.get('outlet_connection_type')
     df_outlet_type = danfoss.get('outlet_connection_type')
     if _has_data(comp_outlet_type, df_outlet_type):
@@ -1254,8 +1258,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 3: Outlet size (20 points)
-    outlet_size_weight = 20
+    # Priority 3: Outlet size (15 points)
+    outlet_size_weight = 15
     comp_outlet_size = competitor.get('outlet_size_in')
     df_outlet_size = danfoss.get('outlet_size_in')
     if _has_data(comp_outlet_size, df_outlet_size):
@@ -1278,8 +1282,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 4: Inlet connection type (15 points)
-    inlet_type_weight = 15
+    # Priority 4: Inlet connection type (12 points)
+    inlet_type_weight = 12
     comp_inlet_type = competitor.get('inlet_connection_type')
     df_inlet_type = danfoss.get('inlet_connection_type')
     if _has_data(comp_inlet_type, df_inlet_type):
@@ -1302,8 +1306,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 5: Inlet size (15 points)
-    inlet_size_weight = 15
+    # Priority 5: Inlet size (12 points)
+    inlet_size_weight = 12
     comp_inlet_size = competitor.get('inlet_size_in')
     df_inlet_size = danfoss.get('inlet_size_in')
     if _has_data(comp_inlet_size, df_inlet_size):
@@ -1326,8 +1330,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 6: Connection type (10 points) - generic connection field
-    conn_type_weight = 10
+    # Priority 6: Connection type (8 points) - generic connection field
+    conn_type_weight = 8
     comp_conn_type = competitor.get('connection_type')
     df_conn_type = danfoss.get('connection_type')
     if _has_data(comp_conn_type, df_conn_type):
@@ -1350,8 +1354,124 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Max working pressure (10 points) - important for safety/compatibility
-    pressure_weight = 10
+    # Priority 7: Connection solder size (6 points)
+    solder_size_weight = 6
+    comp_solder_size = competitor.get('connection_solder_size_in')
+    df_solder_size = danfoss.get('connection_solder_size_in')
+    if _has_data(comp_solder_size, df_solder_size):
+        solder_size_score = get_tolerance_match_score(comp_solder_size, df_solder_size, tolerance_percent=5.0)
+        weighted_score += solder_size_score * solder_size_weight
+        total_weight += solder_size_weight
+        comparison['connection_solder_size'] = {
+            'status': 'match' if solder_size_score >= 0.9 else ('close' if solder_size_score >= 0.5 else 'no_match'),
+            'competitor': comp_solder_size,
+            'danfoss': df_solder_size,
+            'score': solder_size_score
+        }
+        if solder_size_score < 0.9:
+            differences.append(f"Solder size: {comp_solder_size:.3f}\" vs {df_solder_size:.3f}\"")
+    else:
+        comparison['connection_solder_size'] = {
+            'status': 'missing_data',
+            'competitor': comp_solder_size,
+            'danfoss': df_solder_size,
+            'score': None
+        }
+
+    # Priority 8: Connection weld size (6 points)
+    weld_size_weight = 6
+    comp_weld_size = competitor.get('connection_weld_size_in')
+    df_weld_size = danfoss.get('connection_weld_size_in')
+    if _has_data(comp_weld_size, df_weld_size):
+        weld_size_score = get_tolerance_match_score(comp_weld_size, df_weld_size, tolerance_percent=5.0)
+        weighted_score += weld_size_score * weld_size_weight
+        total_weight += weld_size_weight
+        comparison['connection_weld_size'] = {
+            'status': 'match' if weld_size_score >= 0.9 else ('close' if weld_size_score >= 0.5 else 'no_match'),
+            'competitor': comp_weld_size,
+            'danfoss': df_weld_size,
+            'score': weld_size_score
+        }
+        if weld_size_score < 0.9:
+            differences.append(f"Weld size: {comp_weld_size:.3f}\" vs {df_weld_size:.3f}\"")
+    else:
+        comparison['connection_weld_size'] = {
+            'status': 'missing_data',
+            'competitor': comp_weld_size,
+            'danfoss': df_weld_size,
+            'score': None
+        }
+
+    # Priority 9: Connection size / DN size (6 points)
+    conn_size_weight = 6
+    comp_conn_size = competitor.get('connection_size')
+    df_conn_size = danfoss.get('connection_size')
+    if _has_data(comp_conn_size, df_conn_size):
+        # Text comparison - exact match or partial
+        comp_lower = str(comp_conn_size).lower().strip()
+        df_lower = str(df_conn_size).lower().strip()
+        if comp_lower == df_lower:
+            conn_size_score = 1.0
+        elif comp_lower in df_lower or df_lower in comp_lower:
+            conn_size_score = 0.8
+        else:
+            conn_size_score = 0.0
+        weighted_score += conn_size_score * conn_size_weight
+        total_weight += conn_size_weight
+        comparison['connection_size'] = {
+            'status': 'match' if conn_size_score >= 0.9 else ('close' if conn_size_score >= 0.5 else 'no_match'),
+            'competitor': comp_conn_size,
+            'danfoss': df_conn_size,
+            'score': conn_size_score
+        }
+        if conn_size_score < 0.9:
+            differences.append(f"Connection size: {comp_conn_size} vs {df_conn_size}")
+    else:
+        comparison['connection_size'] = {
+            'status': 'missing_data',
+            'competitor': comp_conn_size,
+            'danfoss': df_conn_size,
+            'score': None
+        }
+
+    # Priority 10: Filter application (5 points)
+    filter_app_weight = 5
+    comp_filter_app = competitor.get('filter_application')
+    df_filter_app = danfoss.get('filter_application')
+    if _has_data(comp_filter_app, df_filter_app):
+        # Text comparison - check for keyword overlap
+        comp_words = set(str(comp_filter_app).lower().split())
+        df_words = set(str(df_filter_app).lower().split())
+        # Remove common words
+        stop_words = {'the', 'a', 'an', 'and', 'or', 'for', 'with', 'in', 'on', 'at', 'to'}
+        comp_words = comp_words - stop_words
+        df_words = df_words - stop_words
+        if comp_words and df_words:
+            overlap = len(comp_words & df_words)
+            total_words = len(comp_words | df_words)
+            filter_app_score = overlap / total_words if total_words > 0 else 0.0
+        else:
+            filter_app_score = 0.0
+        weighted_score += filter_app_score * filter_app_weight
+        total_weight += filter_app_weight
+        comparison['filter_application'] = {
+            'status': 'match' if filter_app_score >= 0.9 else ('close' if filter_app_score >= 0.5 else 'no_match'),
+            'competitor': comp_filter_app,
+            'danfoss': df_filter_app,
+            'score': filter_app_score
+        }
+        if filter_app_score < 0.5:
+            differences.append(f"Filter application: {comp_filter_app} vs {df_filter_app}")
+    else:
+        comparison['filter_application'] = {
+            'status': 'missing_data',
+            'competitor': comp_filter_app,
+            'danfoss': df_filter_app,
+            'score': None
+        }
+
+    # Max working pressure (8 points) - important for safety/compatibility
+    pressure_weight = 8
     comp_pressure = competitor.get('max_working_pressure_psi')
     df_pressure = danfoss.get('max_working_pressure_psi')
     if _has_data(comp_pressure, df_pressure):
@@ -1374,8 +1494,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Refrigerant compatibility (10 points)
-    ref_weight = 10
+    # Refrigerant compatibility (7 points)
+    ref_weight = 7
     if competitor_refs and danfoss_refs:
         ref_score = compare_refrigerants(competitor_refs, danfoss_refs)
         weighted_score += ref_score * ref_weight
