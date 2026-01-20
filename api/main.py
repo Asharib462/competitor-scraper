@@ -2046,25 +2046,25 @@ CATEGORY_KEY_SPECS = {
         {"key": "refrigerants", "id": "A918_339730", "order": 0},
         # Priority 1 - Capacity
         {"key": "capacity_kw", "id": "A327_339240.NOMINAL", "order": 1},
-        {"key": "capacity_tr", "id": "A210_339143.NOMINAL", "order": 1},
+        {"key": "capacity_tr", "id": "A210_339143.NOMINAL", "order": 2},
         # Priority 2 - Inlet + Bleed
-        {"key": "bleed_percent", "id": "A335_339248.NOMINAL", "order": 2},
-        {"key": "inlet_connection_type", "id": "A214_339147", "order": 2},
-        {"key": "inlet_size_in", "id": "A199_339133", "order": 2},
+        {"key": "bleed_percent", "id": "A335_339248.NOMINAL", "order": 3},
+        {"key": "inlet_connection_type", "id": "A214_339147", "order": 4},
+        {"key": "inlet_size_in", "id": "A199_339133", "order": 5},
         # Priority 3 - Outlet
-        {"key": "outlet_connection_type", "id": "A213_339146", "order": 3},
-        {"key": "outlet_size_in", "id": "A194_339128", "order": 3},
+        {"key": "outlet_connection_type", "id": "A213_339146", "order": 6},
+        {"key": "outlet_size_in", "id": "A194_339128", "order": 7},
         # Priority 4 - Equalizer tube length
-        {"key": "equalizer_tube_length_in", "id": "A376_339287.NOMINAL", "order": 4},
+        {"key": "equalizer_tube_length_in", "id": "A376_339287.NOMINAL", "order": 8},
         # Priority 5 - Equalization
-        {"key": "equalization_connection_type", "id": "A220_339152", "order": 5},
-        {"key": "equalization_size_in", "id": "A326_339239", "order": 5},
+        {"key": "equalization_connection_type", "id": "A220_339152", "order": 9},
+        {"key": "equalization_size_in", "id": "A326_339239", "order": 10},
         # Priority 6 - Direction
-        {"key": "direction", "id": "A331_339244", "order": 6},
+        {"key": "direction", "id": "A331_339244", "order": 11},
         # Priority 7 - Check valve
-        {"key": "check_valve", "id": "A198_339132", "order": 7},
+        {"key": "check_valve", "id": "A198_339132", "order": 12},
         # Priority 8 - Capillary tube length
-        {"key": "capillary_tube_length_in", "id": "A384_339295.NOMINAL", "order": 8},
+        {"key": "capillary_tube_length_in", "id": "A384_339295.NOMINAL", "order": 13},
     ],
     # filter_drier: Based on Danfoss official Filter Drier priority specs from FilterDrierData.xlsx
     # Order values match exact Danfoss priority numbers (1-10)
