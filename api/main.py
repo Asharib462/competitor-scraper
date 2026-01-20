@@ -2043,52 +2043,52 @@ CATEGORY_KEY_SPECS = {
     # Order values match exact Danfoss priority numbers
     "thermostatic_expansion_valve": [
         # Priority 0
-        {"key": "Refrigerants", "id": "A918_339730", "order": 0},
+        {"key": "refrigerants", "id": "A918_339730", "order": 0},
         # Priority 1 - Capacity
-        {"key": "Orifice capacities [kW]", "id": "A327_339240.NOMINAL", "order": 1},
-        {"key": "Orifice capacities [TR]", "id": "A210_339143.NOMINAL", "order": 1},
+        {"key": "capacity_kw", "id": "A327_339240.NOMINAL", "order": 1},
+        {"key": "capacity_tr", "id": "A210_339143.NOMINAL", "order": 1},
         # Priority 2 - Inlet + Bleed
-        {"key": "Bleed [%]", "id": "A335_339248.NOMINAL", "order": 2},
-        {"key": "Inlet connection type", "id": "A214_339147", "order": 2},
-        {"key": "Inlet size [in]", "id": "A199_339133", "order": 2},
+        {"key": "bleed_percent", "id": "A335_339248.NOMINAL", "order": 2},
+        {"key": "inlet_connection_type", "id": "A214_339147", "order": 2},
+        {"key": "inlet_size_in", "id": "A199_339133", "order": 2},
         # Priority 3 - Outlet
-        {"key": "Outlet connection type", "id": "A213_339146", "order": 3},
-        {"key": "Outlet size [in]", "id": "A194_339128", "order": 3},
+        {"key": "outlet_connection_type", "id": "A213_339146", "order": 3},
+        {"key": "outlet_size_in", "id": "A194_339128", "order": 3},
         # Priority 4 - Equalizer tube length
-        {"key": "Equal. Capillar tube lgt. [in]", "id": "A376_339287.NOMINAL", "order": 4},
+        {"key": "equalizer_tube_length_in", "id": "A376_339287.NOMINAL", "order": 4},
         # Priority 5 - Equalization
-        {"key": "Equalization connection type", "id": "A220_339152", "order": 5},
-        {"key": "Equalization size [in]", "id": "A326_339239", "order": 5},
+        {"key": "equalization_connection_type", "id": "A220_339152", "order": 5},
+        {"key": "equalization_size_in", "id": "A326_339239", "order": 5},
         # Priority 6 - Direction
-        {"key": "Direction", "id": "A331_339244", "order": 6},
+        {"key": "direction", "id": "A331_339244", "order": 6},
         # Priority 7 - Check valve
-        {"key": "Check valve", "id": "A198_339132", "order": 7},
+        {"key": "check_valve", "id": "A198_339132", "order": 7},
         # Priority 8 - Capillary tube length
-        {"key": "Capillary tube length [in]", "id": "A384_339295.NOMINAL", "order": 8},
+        {"key": "capillary_tube_length_in", "id": "A384_339295.NOMINAL", "order": 8},
     ],
     # filter_drier: Based on Danfoss official Filter Drier priority specs from FilterDrierData.xlsx
     # Order values match exact Danfoss priority numbers (1-10)
     "filter_drier": [
         # Priority 1 - Type designation
-        {"key": "Type designation", "id": "A1588_748991", "order": 1},
+        {"key": "type_designation", "id": "A1588_748991", "order": 1},
         # Priority 2 - Outlet connection type
-        {"key": "Outlet connection type", "id": "A213_339146", "order": 2},
+        {"key": "outlet_connection_type", "id": "A213_339146", "order": 2},
         # Priority 3 - Outlet connection size
-        {"key": "Outlet connection size [mm]", "id": "A1373_339791.NOMINAL", "order": 3},
+        {"key": "outlet_size_in", "id": "A1373_339791.NOMINAL", "order": 3},
         # Priority 4 - Inlet connection type
-        {"key": "Inlet connection type", "id": "A214_339147", "order": 4},
+        {"key": "inlet_connection_type", "id": "A214_339147", "order": 4},
         # Priority 5 - Inlet size
-        {"key": "Inlet size [in]", "id": "A199_339133", "order": 5},
+        {"key": "inlet_size_in", "id": "A199_339133", "order": 5},
         # Priority 6 - Connection type
-        {"key": "Connection type", "id": "A149_319", "order": 6},
+        {"key": "connection_type", "id": "A149_319", "order": 6},
         # Priority 7 - Connection size
-        {"key": "Connection size", "id": "A1195_338584", "order": 7},
+        {"key": "connection_size_in", "id": "A1195_338584", "order": 7},
         # Priority 8 - Connection Solder size
-        {"key": "Connection Solder size [in]", "id": "A754_339569", "order": 8},
+        {"key": "connection_solder_size_in", "id": "A754_339569", "order": 8},
         # Priority 9 - Connection Weld size
-        {"key": "Connection Weld size [in]", "id": "A917_339729", "order": 9},
+        {"key": "connection_weld_size_in", "id": "A917_339729", "order": 9},
         # Priority 10 - Filter application
-        {"key": "Filter application", "id": "ATT_14109263", "order": 10},
+        {"key": "filter_application", "id": "ATT_14109263", "order": 10},
     ],
 }
 
@@ -2105,8 +2105,8 @@ async def list_categories():
 
     # Categories with their key specs - using proper enum names
     category_list = [
-        "solenoid_valve",
-        "solenoid_coil",
+        # "solenoid_valve",
+        # "solenoid_coil",
         "thermostatic_expansion_valve",
         "filter_drier",
     ]
