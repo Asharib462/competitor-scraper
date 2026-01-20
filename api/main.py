@@ -2041,7 +2041,7 @@ CATEGORY_KEY_SPECS = {
     ],
     # thermostatic_expansion_valve: Based on Danfoss official TXV priority specs from TXVData (3).xlsx
     # Order values match exact Danfoss priority numbers
-    "thermostatic_expansion_valve": [
+    "expansion_valve": [
         # Priority 0
         {"key": "refrigerants", "id": "A918_339730", "order": 0},
         # Priority 1 - Capacity
@@ -2107,7 +2107,7 @@ async def list_categories():
     category_list = [
         # "solenoid_valve",
         # "solenoid_coil",
-        "thermostatic_expansion_valve",
+        "expansion_valve",
         "filter_drier",
     ]
 
