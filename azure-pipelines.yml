@@ -50,7 +50,7 @@ stages:
         steps:
           - task: AzureCLI@2
             displayName: Create New Revision in Container App
-            enabled: false
+            enabled: true
             inputs:
               azureSubscription: danfoss-webapi-pulumi-identity-globalgpt
               scriptType: bash
