@@ -1,0 +1,64 @@
+trigger:
+  branches:
+    include:
+      - develop
+
+variables:
+  imageName: dcs-ai-services-scan-match-api
+  tag: latest
+  containerAppName: dcs-ai-services-scan-match-api
+  resourceGroup: danfoss-globalgpt-shared-services-manual
+  acrLoginServer: globalgptsharedservicesmanualcontainerregistry.azurecr.io
+
+stages:
+  - stage: BuildAndPush
+    displayName: Build and Push Docker Image
+    jobs:
+      - job: Build
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - checkout: self
+
+          - task: Docker@2
+            displayName: Build Docker Image
+            inputs:
+              command: build
+              repository: $(imageName)
+              dockerfile: Dockerfile
+              tags: |
+                $(tag)
+              buildContext: .
+              containerRegistry: globalgpt-shared-services-container-registry
+
+          - task: Docker@2
+            displayName: Push Docker Image to ACR
+            inputs:
+              command: push
+              repository: $(imageName)
+              tags: |
+                $(tag)
+              containerRegistry: globalgpt-shared-services-container-registry
+
+  - stage: Deploy
+    displayName: Deploy to Azure Container App
+    dependsOn: BuildAndPush
+    jobs:
+      - job: Deploy
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: AzureCLI@2
+            displayName: Create New Revision in Container App
+            enabled: false
+            inputs:
+              azureSubscription: danfoss-webapi-pulumi-identity-globalgpt
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az config set extension.use_dynamic_install=yes_without_prompt
+                az containerapp update \
+                  --name $(containerAppName) \
+                  --resource-group $(resourceGroup) \
+                  --image $(acrLoginServer)/$(imageName):$(tag) \
+                  --revision-suffix rev-$(Build.BuildId)
