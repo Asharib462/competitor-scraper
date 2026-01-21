@@ -254,12 +254,15 @@ def get_matches(cursor, source_product_id: int, limit: int = 10) -> List[dict]:
             pm.key_differences,
             p.product_code,
             p.model_number,
+            p.type_designation,
             p.product_name,
             p.series,
+            p.product_type,
             p.inlet_connection_type,
             p.inlet_size_in,
             p.outlet_connection_type,
             p.outlet_size_in,
+            p.connection_type,
             p.max_working_pressure_psi,
             p.max_diff_pressure_psi,
             p.medium_temp_min_c,
@@ -270,7 +273,12 @@ def get_matches(cursor, source_product_id: int, limit: int = 10) -> List[dict]:
             p.power_watts,
             p.cv_value,
             p.kv_value,
-            p.orifice_size_mm
+            p.orifice_size_mm,
+            p.outlet_size_mm,
+            p.connection_size,
+            p.connection_solder_size_in,
+            p.connection_weld_size_in,
+            p.filter_application
         FROM product_matches pm
         JOIN products p ON pm.target_product_id = p.id
         WHERE pm.source_product_id = ?
@@ -300,9 +308,89 @@ def get_matches(cursor, source_product_id: int, limit: int = 10) -> List[dict]:
 
 
 def format_key_specs(product: dict, source_product: dict, differences: List[dict]) -> List[KeySpec]:
-    """Format key specifications with match status"""
-    specs = []
+    """Format key specifications with match status.
 
+    Returns ALL key specs for the product type, with '-' for missing values.
+    This ensures the frontend can display a complete spec sheet.
+    """
+    specs = []
+    product_type = product.get('product_type')
+
+    # Filter drier specific key specs (priority order from CATEGORY_KEY_SPECS)
+    if product_type == 'filter_drier':
+        # Priority 1 - Type designation
+        type_designation = product.get('type_designation')
+        specs.append(KeySpec(
+            key="Type Designation",
+            value=str(type_designation) if type_designation else "-"
+        ))
+
+        # Priority 2 - Outlet connection type
+        outlet_conn_type = product.get('outlet_connection_type')
+        specs.append(KeySpec(
+            key="Outlet Connection Type",
+            value=str(outlet_conn_type) if outlet_conn_type else "-"
+        ))
+
+        # Priority 3 - Outlet connection size (in)
+        outlet_size = product.get('outlet_size_in')
+        specs.append(KeySpec(
+            key="Outlet Size",
+            value=f"{outlet_size}\"" if outlet_size else "-"
+        ))
+
+        # Priority 4 - Inlet connection type
+        inlet_conn_type = product.get('inlet_connection_type')
+        specs.append(KeySpec(
+            key="Inlet Connection Type",
+            value=str(inlet_conn_type) if inlet_conn_type else "-"
+        ))
+
+        # Priority 5 - Inlet size (in)
+        inlet_size = product.get('inlet_size_in')
+        specs.append(KeySpec(
+            key="Inlet Size",
+            value=f"{inlet_size}\"" if inlet_size else "-"
+        ))
+
+        # Priority 6 - Connection type
+        conn_type = product.get('connection_type')
+        specs.append(KeySpec(
+            key="Connection Type",
+            value=str(conn_type) if conn_type else "-"
+        ))
+
+        # Priority 7 - Connection size (DN)
+        conn_size = product.get('connection_size')
+        specs.append(KeySpec(
+            key="Connection Size",
+            value=str(conn_size) if conn_size else "-"
+        ))
+
+        # Priority 8 - Connection Solder size
+        solder_size = product.get('connection_solder_size_in')
+        specs.append(KeySpec(
+            key="Solder Size",
+            value=f"{solder_size}\"" if solder_size else "-"
+        ))
+
+        # Priority 9 - Connection Weld size
+        weld_size = product.get('connection_weld_size_in')
+        specs.append(KeySpec(
+            key="Weld Size",
+            value=f"{weld_size}\"" if weld_size else "-"
+        ))
+
+        # Priority 10 - Filter application
+        filter_app = product.get('filter_application')
+        specs.append(KeySpec(
+            key="Filter Application",
+            value=str(filter_app) if filter_app else "-"
+        ))
+
+        return specs
+
+    # Generic key specs for other product types
     # Connection type
     inlet_type = product.get('inlet_connection_type')
     if inlet_type:
@@ -476,6 +564,7 @@ async def search_products(
                 id=match['target_product_id'],
                 product_code=match.get('product_code'),
                 model_number=match['model_number'],
+                type_designation=match.get('type_designation'),
                 product_name=match['product_name'],
                 series=match['series'],
                 manufacturer="Danfoss A/S",
@@ -489,6 +578,13 @@ async def search_products(
                 connection_type=match.get('connection_type'),
                 connection_size_in=match.get('connection_size_in'),
                 port_size_in=match.get('port_size_in'),
+
+                # Filter drier specific fields
+                outlet_size_mm=match.get('outlet_size_mm'),
+                connection_size=match.get('connection_size'),
+                connection_solder_size_in=match.get('connection_solder_size_in'),
+                connection_weld_size_in=match.get('connection_weld_size_in'),
+                filter_application=match.get('filter_application'),
 
                 # Pressure
                 max_working_pressure_psi=match.get('max_working_pressure_psi'),
@@ -725,6 +821,7 @@ async def search_by_specifications(
                         id=product_dict['id'],
                         product_code=product_dict.get('product_code'),
                         model_number=product_dict['model_number'],
+                        type_designation=product_dict.get('type_designation'),
                         product_name=product_dict['product_name'],
                         series=product_dict['series'],
                         manufacturer="Danfoss A/S",
@@ -736,6 +833,11 @@ async def search_by_specifications(
                         connection_type=product_dict.get('connection_type'),
                         connection_size_in=product_dict.get('connection_size_in'),
                         port_size_in=product_dict.get('port_size_in'),
+                        outlet_size_mm=product_dict.get('outlet_size_mm'),
+                        connection_size=product_dict.get('connection_size'),
+                        connection_solder_size_in=product_dict.get('connection_solder_size_in'),
+                        connection_weld_size_in=product_dict.get('connection_weld_size_in'),
+                        filter_application=product_dict.get('filter_application'),
                         max_working_pressure_psi=product_dict.get('max_working_pressure_psi'),
                         max_diff_pressure_psi=product_dict.get('max_diff_pressure_psi'),
                         min_diff_pressure_psi=product_dict.get('min_diff_pressure_psi'),
@@ -1376,6 +1478,7 @@ async def search_by_specifications(
                 id=product_dict['id'],
                 product_code=product_dict.get('product_code'),
                 model_number=product_dict['model_number'],
+                type_designation=product_dict.get('type_designation'),
                 product_name=product_dict['product_name'],
                 series=product_dict['series'],
                 manufacturer="Danfoss A/S",
@@ -1389,6 +1492,13 @@ async def search_by_specifications(
                 connection_type=product_dict.get('connection_type'),
                 connection_size_in=product_dict.get('connection_size_in'),
                 port_size_in=product_dict.get('port_size_in'),
+
+                # Filter drier specific fields
+                outlet_size_mm=product_dict.get('outlet_size_mm'),
+                connection_size=product_dict.get('connection_size'),
+                connection_solder_size_in=product_dict.get('connection_solder_size_in'),
+                connection_weld_size_in=product_dict.get('connection_weld_size_in'),
+                filter_application=product_dict.get('filter_application'),
 
                 # Pressure
                 max_working_pressure_psi=product_dict.get('max_working_pressure_psi'),
@@ -1430,30 +1540,8 @@ async def search_by_specifications(
                 refrigerants=refrigerants
             )
 
-            # Format key specs
-            key_specs = []
-            if product_dict.get('inlet_connection_type') and product_dict.get('inlet_size_in'):
-                key_specs.append(KeySpec(
-                    key="Connection",
-                    value=f"{product_dict['inlet_size_in']:.3f}\" {product_dict['inlet_connection_type']}"
-                ))
-            if product_dict.get('orifice_size_mm'):
-                key_specs.append(KeySpec(
-                    key="Orifice",
-                    value=f"{product_dict['orifice_size_mm']:.2f} mm"
-                ))
-            if product_dict.get('max_working_pressure_psi'):
-                key_specs.append(KeySpec(
-                    key="Max Pressure",
-                    value=f"{product_dict['max_working_pressure_psi']:.0f} PSI"
-                ))
-            if product_dict.get('voltage_ac') or product_dict.get('voltage_dc'):
-                voltage = product_dict.get('voltage_ac') or product_dict.get('voltage_dc')
-                voltage_type = "AC" if product_dict.get('voltage_ac') else "DC"
-                key_specs.append(KeySpec(
-                    key="Voltage",
-                    value=f"{voltage:.0f}V {voltage_type}"
-                ))
+            # Format key specs using the format_key_specs function
+            key_specs = format_key_specs(product_dict, {}, result['differences'])
 
             # Get compatible coils
             compatible_coils = get_compatible_coils(cursor, product_dict['id'])
@@ -1523,6 +1611,7 @@ async def get_product_details(product_id: int):
             id=product_dict['id'],
             product_code=product_dict.get('product_code'),
             model_number=product_dict['model_number'],
+            type_designation=product_dict.get('type_designation'),
             product_name=product_dict['product_name'],
             series=product_dict['series'],
             manufacturer=manufacturer,
@@ -1536,6 +1625,13 @@ async def get_product_details(product_id: int):
             connection_type=product_dict.get('connection_type'),
             connection_size_in=product_dict.get('connection_size_in'),
             port_size_in=product_dict.get('port_size_in'),
+
+            # Filter drier specific
+            outlet_size_mm=product_dict.get('outlet_size_mm'),
+            connection_size=product_dict.get('connection_size'),
+            connection_solder_size_in=product_dict.get('connection_solder_size_in'),
+            connection_weld_size_in=product_dict.get('connection_weld_size_in'),
+            filter_application=product_dict.get('filter_application'),
 
             # Pressure
             max_working_pressure_psi=product_dict.get('max_working_pressure_psi'),

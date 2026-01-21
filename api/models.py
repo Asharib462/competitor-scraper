@@ -36,6 +36,7 @@ class Product(BaseModel):
     id: int
     product_code: Optional[str] = None  # Actual order code (e.g., '042N2208')
     model_number: str
+    type_designation: Optional[str] = None  # Type designation (e.g., 'DCL 303', '48-DM')
     product_name: Optional[str] = None
     series: Optional[str] = None
     manufacturer: str
@@ -49,6 +50,13 @@ class Product(BaseModel):
     connection_type: Optional[str] = None
     connection_size_in: Optional[float] = None
     port_size_in: Optional[float] = None
+
+    # Filter drier specific fields
+    outlet_size_mm: Optional[float] = None
+    connection_size: Optional[str] = None  # DN size (e.g., 'DN 40')
+    connection_solder_size_in: Optional[float] = None
+    connection_weld_size_in: Optional[float] = None
+    filter_application: Optional[str] = None
 
     # Pressure
     max_working_pressure_psi: Optional[float] = None
