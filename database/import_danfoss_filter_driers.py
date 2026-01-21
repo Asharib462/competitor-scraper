@@ -123,10 +123,11 @@ def import_danfoss_filter_driers(excel_path: str, db_path: str = 'database/produ
 
     for idx, row in df_filtered.iterrows():
         try:
-            product_code = clean_text(row.get('<ID>'))  # Danfoss order code / PIM ID
+            model_number = clean_text(row.get('<ID>'))  # PIM ID e.g., 023U1496
             type_designation = clean_text(row.get('Type designation'))  # e.g., DCL 032, DAS 083VV
 
-            if not product_code:
+            # Skip header/priority row and invalid entries
+            if not model_number or model_number.lower() == 'priority':
                 skipped += 1
                 continue
 
@@ -167,36 +168,36 @@ def import_danfoss_filter_driers(excel_path: str, db_path: str = 'database/produ
             if not product_name:
                 product_name = clean_text(row.get('Product description'))
             if not product_name:
-                product_name = f"Danfoss Filter Drier {type_designation or product_code}"
+                product_name = f"Danfoss Filter Drier {type_designation or model_number}"
 
             # Series from Core Size code or Brand
             series = clean_text(row.get('Core Size code'))
             if not series:
                 series = clean_text(row.get('Brand'))
 
-            # Check if product already exists by product_code (Danfoss order code)
+            # Check if product already exists by model_number (PIM ID)
             cursor.execute("""
                 SELECT id FROM products
                 WHERE manufacturer_id = ?
-                AND product_code = ?
+                AND model_number = ?
                 AND product_type = ?
-            """, (danfoss_id, product_code, 'filter_drier'))
+            """, (danfoss_id, model_number, 'filter_drier'))
             if cursor.fetchone():
                 skipped += 1
                 continue
 
-            # Insert product (model_number required due to NOT NULL constraint, use product_code)
+            # Insert product (model_number = <ID>, type_designation = Type designation)
             cursor.execute("""
                 INSERT INTO products (
-                    manufacturer_id, model_number, product_code, product_name, series, type_designation,
+                    manufacturer_id, model_number, type_designation, product_name, series,
                     product_type, inlet_connection_type, inlet_size_in,
                     outlet_connection_type, outlet_size_in, connection_type,
                     max_working_pressure_psi, body_material,
                     outlet_size_mm, connection_size, connection_solder_size_in,
                     connection_weld_size_in, filter_application
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
-                danfoss_id, product_code, product_code, product_name, series, type_designation,
+                danfoss_id, model_number, type_designation, product_name, series,
                 'filter_drier', inlet_conn_type, inlet_size,
                 outlet_conn_type, outlet_size, conn_type,
                 max_pressure, body_material,
