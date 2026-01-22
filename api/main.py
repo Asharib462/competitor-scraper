@@ -1027,6 +1027,131 @@ async def search_by_specifications(
                 product_dict = dict(competitor_product)
                 # Capture product_type for filtering Danfoss results
                 source_product_type = product_dict.get('product_type')
+
+                # Check for precomputed matches first - this is much faster and more accurate
+                cursor.execute("""
+                    SELECT pm.match_score, pm.match_type, pm.key_differences, p.*
+                    FROM product_matches pm
+                    JOIN products p ON pm.target_product_id = p.id
+                    WHERE pm.source_product_id = ?
+                    ORDER BY pm.match_score DESC
+                """, (product_dict['id'],))
+                precomputed_matches = cursor.fetchall()
+
+                if precomputed_matches:
+                    # Use precomputed matches - return them directly
+                    danfoss_equivalents = []
+                    for row in precomputed_matches:
+                        row_dict = dict(row)
+                        match_score = row_dict.pop('match_score')
+                        match_type = row_dict.pop('match_type')
+                        key_differences = row_dict.pop('key_differences', None)
+
+                        differences = []
+                        if key_differences:
+                            try:
+                                differences = json.loads(key_differences)
+                            except:
+                                pass
+
+                        # Get refrigerants
+                        cursor.execute("""
+                            SELECT r.code FROM refrigerants r
+                            JOIN product_refrigerants pr ON r.id = pr.refrigerant_id
+                            WHERE pr.product_id = ?
+                        """, (row_dict['id'],))
+                        refrigerants = [r[0] for r in cursor.fetchall()]
+
+                        # Build key specs based on product type
+                        key_specs = []
+                        product_type = row_dict.get('product_type')
+
+                        if product_type == 'filter_drier':
+                            # Filter drier key specs
+                            if row_dict.get('outlet_connection_type'):
+                                key_specs.append(KeySpec(key="Connection Type", value=row_dict['outlet_connection_type']))
+                            if row_dict.get('inlet_size_in'):
+                                key_specs.append(KeySpec(key="Inlet Size", value=f"{row_dict['inlet_size_in']}\""))
+                            if row_dict.get('outlet_size_in'):
+                                key_specs.append(KeySpec(key="Outlet Size", value=f"{row_dict['outlet_size_in']}\""))
+                            if row_dict.get('max_working_pressure_psi'):
+                                key_specs.append(KeySpec(key="Max Pressure", value=f"{row_dict['max_working_pressure_psi']:.0f} PSI"))
+                            if row_dict.get('filter_application'):
+                                key_specs.append(KeySpec(key="Application", value=row_dict['filter_application']))
+                        else:
+                            # Other product types
+                            if row_dict.get('orifice_size_mm'):
+                                key_specs.append(KeySpec(key="Orifice Size", value=f"{row_dict['orifice_size_mm']:.2f} mm"))
+                            if row_dict.get('max_working_pressure_psi'):
+                                key_specs.append(KeySpec(key="Max Pressure", value=f"{row_dict['max_working_pressure_psi']:.0f} PSI"))
+                            voltage = row_dict.get('voltage_ac') or row_dict.get('voltage_dc')
+                            if voltage:
+                                v_type = "AC" if row_dict.get('voltage_ac') else "DC"
+                                key_specs.append(KeySpec(key="Voltage", value=f"{voltage:.0f}V {v_type}"))
+
+                        product = Product(
+                            id=row_dict['id'],
+                            product_code=row_dict.get('product_code'),
+                            model_number=row_dict['model_number'],
+                            type_designation=row_dict.get('type_designation'),
+                            product_name=row_dict.get('product_name'),
+                            series=row_dict.get('series'),
+                            manufacturer="Danfoss A/S",
+                            product_type=row_dict.get('product_type'),
+                            inlet_connection_type=row_dict.get('inlet_connection_type'),
+                            inlet_size_in=row_dict.get('inlet_size_in'),
+                            outlet_connection_type=row_dict.get('outlet_connection_type'),
+                            outlet_size_in=row_dict.get('outlet_size_in'),
+                            connection_type=row_dict.get('connection_type'),
+                            connection_size_in=row_dict.get('connection_size_in'),
+                            port_size_in=row_dict.get('port_size_in'),
+                            outlet_size_mm=row_dict.get('outlet_size_mm'),
+                            connection_size=row_dict.get('connection_size'),
+                            connection_solder_size_in=row_dict.get('connection_solder_size_in'),
+                            connection_weld_size_in=row_dict.get('connection_weld_size_in'),
+                            filter_application=row_dict.get('filter_application'),
+                            max_working_pressure_psi=row_dict.get('max_working_pressure_psi'),
+                            max_diff_pressure_psi=row_dict.get('max_diff_pressure_psi'),
+                            min_diff_pressure_psi=row_dict.get('min_diff_pressure_psi'),
+                            medium_temp_min_c=row_dict.get('medium_temp_min_c'),
+                            medium_temp_max_c=row_dict.get('medium_temp_max_c'),
+                            ambient_temp_min_c=row_dict.get('ambient_temp_min_c'),
+                            ambient_temp_max_c=row_dict.get('ambient_temp_max_c'),
+                            voltage_ac=row_dict.get('voltage_ac'),
+                            voltage_dc=row_dict.get('voltage_dc'),
+                            voltage_range=row_dict.get('voltage_range'),
+                            frequency_hz=row_dict.get('frequency_hz'),
+                            frequency_range=row_dict.get('frequency_range'),
+                            power_watts=row_dict.get('power_watts'),
+                            cv_value=row_dict.get('cv_value'),
+                            kv_value=row_dict.get('kv_value'),
+                            orifice_size_mm=row_dict.get('orifice_size_mm'),
+                            body_material=row_dict.get('body_material'),
+                            seal_material=row_dict.get('seal_material'),
+                            valve_operation=row_dict.get('valve_operation'),
+                            enclosure=row_dict.get('enclosure'),
+                            coil_compatibility=row_dict.get('coil_compatibility'),
+                            notes=row_dict.get('notes'),
+                            refrigerants=refrigerants
+                        )
+
+                        danfoss_equivalents.append(DanfossEquivalent(
+                            match_score=round(match_score, 1),
+                            match_type=match_type,
+                            product=product,
+                            key_specs=key_specs,
+                            compatible_coils=[],
+                            differences=differences if isinstance(differences, list) else [],
+                            field_matches=[]
+                        ))
+
+                    return SearchResponse(
+                        query={"model_number": model_number, "source": "precomputed matches"},
+                        total_results=len(danfoss_equivalents),
+                        danfoss_equivalents=danfoss_equivalents
+                    )
+
+                # No precomputed matches found, fall back to live matching
                 # Use competitor product specs to search
                 if not orifice_size_mm and product_dict.get('orifice_size_mm'):
                     orifice_size_mm = product_dict['orifice_size_mm']
