@@ -6,7 +6,7 @@ echo "  Product Matching Platform - Starting"
 echo "=========================================="
 
 # Algorithm version - increment this when matching algorithm changes
-ALGO_VERSION="2.1.0"
+ALGO_VERSION="2.3.0"
 VERSION_FILE="/app/database/.algo_version"
 
 # Check if database exists, if not, set it up
