@@ -111,6 +111,16 @@ def parse_temperature_c(value):
         return None
 
 
+def get_column_value(row, *possible_names):
+    """Try multiple possible column names, return first non-null value"""
+    for name in possible_names:
+        if name in row.index:
+            val = row.get(name)
+            if pd.notna(val):
+                return val
+    return None
+
+
 def import_danfoss_txv(excel_path: str, db_path: str = 'database/products.db'):
     """Import Danfoss TXV data from Excel file"""
     print(f"\n{'='*70}")
@@ -153,59 +163,68 @@ def import_danfoss_txv(excel_path: str, db_path: str = 'database/products.db'):
 
     for idx, row in df.iterrows():
         try:
-            product_code = clean_text(row.get('<ID>'))
-            product_type_series = clean_text(row.get('Product Type'))
+            # model_number = <ID> (PIM ID e.g., 068U3996)
+            model_number = clean_text(row.get('<ID>'))
+
+            # Series from Parts Program name (e.g., T2/TE2) or fallback to Product Type (e.g., TUB)
+            series = clean_text(get_column_value(row, 'Parts Program name', 'Product Type'))
             product_name = clean_text(row.get('Product name'))
 
-            if not product_code:
+            if not model_number:
+                skipped += 1
+                continue
+
+            # Skip priority/header rows (check if ID looks like a priority number)
+            if model_number.lower() == 'priority' or (model_number.isdigit() and int(model_number) < 20):
                 skipped += 1
                 continue
 
             # Check if product already exists
             cursor.execute(
-                "SELECT id FROM products WHERE product_code = ? AND manufacturer_id = ?",
-                (product_code, danfoss_id)
+                "SELECT id FROM products WHERE model_number = ? AND manufacturer_id = ? AND product_type = ?",
+                (model_number, danfoss_id, 'expansion_valve')
             )
             if cursor.fetchone():
                 skipped += 1
                 continue
 
-            # Parse values - basic specs
-            inlet_size = parse_size_inches(row.get('Inlet size [in]'))
-            outlet_size = parse_size_inches(row.get('Outlet size [in]'))
-            inlet_conn_type = clean_text(row.get('Inlet connection type'))
-            outlet_conn_type = clean_text(row.get('Outlet connection type'))
-            max_pressure = parse_float(row.get('Max. Working Pressure [psig]'))
-            temp_min = parse_float(row.get('Temperature range [°C] [min]'))
-            temp_max = parse_float(row.get('Temperature range [°C] [max]'))
-            orifice = parse_float(row.get('Orifice size'))
-            body_material = clean_text(row.get('Body material'))
+            # Parse values - basic specs (try multiple column names for compatibility)
+            inlet_size = parse_size_inches(get_column_value(row, 'Inlet size [in]', 'Inlet 1 connection size [in]'))
+            outlet_size = parse_size_inches(get_column_value(row, 'Outlet size [in]', 'Outlet 1 connection size [in]'))
+            inlet_conn_type = clean_text(get_column_value(row, 'Inlet connection type'))
+            outlet_conn_type = clean_text(get_column_value(row, 'Outlet connection type'))
+            max_pressure = parse_float(get_column_value(row, 'Max. Working Pressure [psig]'))
+            temp_min = parse_float(get_column_value(row, 'Temperature range [°C] [min]'))
+            temp_max = parse_float(get_column_value(row, 'Temperature range [°C] [max]'))
+            orifice = parse_float(get_column_value(row, 'Orifice size'))
+            body_material = clean_text(get_column_value(row, 'Body material'))
 
             # Parse new TXV-specific values (from Danfoss priority specs)
-            capacity_kw = parse_capacity_kw(row.get('Orifice capacities [kW]'))
-            capacity_tr = parse_capacity_tr(row.get('Orifice capacities [TR]'))
-            bleed_percent = parse_percent(row.get('Bleed [%]'))
-            equalization_size = parse_size_inches(row.get('Equalization size [in]'))
-            equalization_conn_type = clean_text(row.get('Equalization connection type'))
-            equalizer_tube_length = parse_size_inches(row.get('Equal. Capillar tube lgt. [in]'))
-            direction = clean_text(row.get('Direction'))
-            check_valve = clean_text(row.get('Check valve'))
-            capillary_tube_length = parse_size_inches(row.get('Capillary tube length [in]'))
-            mop_point = parse_temperature_c(row.get('MOP Point [°C]'))
+            capacity_kw = parse_capacity_kw(get_column_value(row, 'Orifice capacities [kW]'))
+            capacity_tr = parse_capacity_tr(get_column_value(row, 'Orifice capacities [TR]'))
+            bleed_percent = parse_percent(get_column_value(row, 'Bleed [%]'))
+            equalization_size = parse_size_inches(get_column_value(row, 'Equalization size [in]'))
+            equalization_conn_type = clean_text(get_column_value(row, 'Equalization connection type'))
+            equalizer_tube_length = parse_size_inches(get_column_value(row, 'Equal. Capillar tube lgt. [in]', 'Equal. connector length [in]'))
+            direction = clean_text(get_column_value(row, 'Direction'))
+            check_valve = clean_text(get_column_value(row, 'Check valve'))
+            capillary_tube_length = parse_size_inches(get_column_value(row, 'Capillary tube length [in]', 'Cap. tube length fraction [in]'))
+            mop_point = parse_temperature_c(get_column_value(row, 'MOP Point [°C]'))
 
-            # Insert product with all TXV fields (model_number required due to NOT NULL constraint, use product_code)
+            # Insert product with all TXV fields
+            # model_number = <ID> (PIM ID e.g., 068U3996)
             cursor.execute("""
                 INSERT INTO products (
-                    manufacturer_id, model_number, product_code, product_name, series,
+                    manufacturer_id, model_number, product_name, series,
                     product_type, inlet_connection_type, inlet_size_in,
                     outlet_connection_type, outlet_size_in, max_working_pressure_psi,
                     medium_temp_min_c, medium_temp_max_c, orifice_size_mm, body_material,
                     capacity_kw, capacity_tr, bleed_percent, equalization_size_in,
                     equalization_connection_type, equalizer_tube_length_in, direction,
                     check_valve, capillary_tube_length_in, mop_point_c
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
-                danfoss_id, product_code, product_code, product_name, product_type_series,
+                danfoss_id, model_number, product_name, series,
                 'expansion_valve', inlet_conn_type, inlet_size,
                 outlet_conn_type, outlet_size, max_pressure,
                 temp_min, temp_max, orifice, body_material,
@@ -216,8 +235,8 @@ def import_danfoss_txv(excel_path: str, db_path: str = 'database/products.db'):
 
             product_id = cursor.lastrowid
 
-            # Parse and insert refrigerants
-            refrigerants = parse_refrigerants(row.get('Refrigerants'))
+            # Parse and insert refrigerants (try multiple columns)
+            refrigerants = parse_refrigerants(get_column_value(row, 'Refrigerants', 'UL approved refrigerants'))
             for ref_code in refrigerants:
                 # Get or create refrigerant
                 cursor.execute("SELECT id FROM refrigerants WHERE code = ?", (ref_code,))

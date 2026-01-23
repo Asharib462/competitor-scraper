@@ -353,11 +353,17 @@ def import_danfoss_products(db_path, excel_path):
                 # Delete existing
                 cursor.execute("DELETE FROM product_refrigerants WHERE product_id = ?", (product_id,))
 
-                # Insert new
-                for ref_code in refrigerants.split(','):
+                # Insert new - handle comma and slash separators, normalize R-404 -> R404
+                refs_str = str(refrigerants).replace('/', ',').replace(';', ',')
+                for ref_code in refs_str.split(','):
                     ref_code = ref_code.strip()
                     if not ref_code:
                         continue
+
+                    # Normalize refrigerant code: R-404A -> R404A, 404A -> R404A
+                    ref_code = ref_code.upper().replace('-', '')
+                    if ref_code and ref_code[0].isdigit():
+                        ref_code = 'R' + ref_code
 
                     # Get or create refrigerant
                     cursor.execute("SELECT id FROM refrigerants WHERE code = ?", (ref_code,))

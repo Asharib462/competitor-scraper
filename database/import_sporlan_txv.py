@@ -172,20 +172,35 @@ def parse_refrigerants(value):
     if pd.isna(value) or value is None:
         return []
 
-    # Clean up the string - remove charge codes in parentheses
+    # Clean up the string - remove charge codes in parentheses like (J), (V), (S)
     val = str(value)
-    val = re.sub(r'\([^)]*\)', '', val)  # Remove parenthetical content
+    val = re.sub(r'\s*\([^)]*\)', '', val)  # Remove parenthetical content
+
+    # Remove all brackets and quotes (handle Python list format and malformed data)
+    val = val.replace('[', '').replace(']', '').replace("'", "").replace('"', '')
 
     # Split by common delimiters
     refs = val.replace(';', ',').replace('/', ',').split(',')
     result = []
     for r in refs:
         r = r.strip()
-        if r and not r.startswith('('):
-            # Normalize refrigerant code (e.g., "12" -> "R12", "R22" stays "R22")
-            if r.isdigit() or (len(r) > 0 and r[0].isdigit()):
-                r = 'R' + r.lstrip('R')
-            result.append(r.upper())
+        if not r or r.startswith('('):
+            continue
+
+        # Normalize: remove R- or R prefix first, then add R back
+        r_upper = r.upper()
+        # Remove any existing R- or R prefix
+        if r_upper.startswith('R-'):
+            r_upper = r_upper[2:]
+        elif r_upper.startswith('R') and len(r_upper) > 1 and r_upper[1].isdigit():
+            r_upper = r_upper[1:]
+
+        # Now add R prefix to get consistent format like R22, R134A, R404A
+        if r_upper and (r_upper[0].isdigit() or re.match(r'^\d+[A-Z]*$', r_upper)):
+            r_upper = 'R' + r_upper
+
+        if r_upper and r_upper not in result:
+            result.append(r_upper)
     return result
 
 

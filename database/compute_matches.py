@@ -8,6 +8,7 @@ Implements weighted scoring for valves and coils based on specifications.
 
 import sqlite3
 import sys
+import re
 from pathlib import Path
 import json
 from typing import Dict, List, Tuple, Optional
@@ -65,7 +66,7 @@ def normalize_connection_type(conn_type: Optional[str]) -> str:
     - "Extended ODF Solder" -> "ODF_SOLDER"
     - "['ODF Solder'" (list artifact) -> "ODF_SOLDER"
     - "ODM Solder" vs "Solder, ODM" -> "ODM_SOLDER"
-    - "Flare" vs "SAE Flare" -> "FLARE"
+    - "Flare" vs "SAE Flare" vs "External SAE" -> "FLARE"
     - "NPT" vs "NPT Female" vs "NPT Male" -> "NPT"
     - "Sweat" -> "SOLDER" (equivalent)
     - "ODF Solder Flange" -> "ODF_SOLDER_FLANGE"
@@ -117,11 +118,13 @@ def normalize_connection_type(conn_type: Optional[str]) -> str:
     if 'SOLDER' in tokens or 'SOLDE' in tokens or 'SWEAT' in tokens:
         return 'SOLDER'
 
-    # Check for Flare
+    # Check for Flare (includes SAE Flare, External SAE, etc.)
     if 'FLARE' in tokens:
         return 'FLARE'
     if 'SAE' in tokens:
-        return 'FLARE'  # SAE usually means flare
+        return 'FLARE'  # SAE, SAE Flare, External SAE all mean flare
+    if 'EXTERNAL' in tokens:
+        return 'FLARE'  # External SAE = Flare
 
     # Check for ORFS (O-Ring Face Seal)
     if 'ORFS' in tokens:
@@ -163,16 +166,147 @@ def normalize_connection_type(conn_type: Optional[str]) -> str:
     return ' '.join(sorted(tokens)) if tokens else ""
 
 
+def extract_filter_drier_size_code(model_number: Optional[str]) -> Optional[str]:
+    """
+    Extract the size code from a filter drier model number.
+
+    This extracts the numeric portion that indicates the size:
+    - Sporlan: C-052 -> 052, C-052-S -> 052, C-084s -> 084
+    - Danfoss: DCL 052 -> 052, DCL 084S -> 084, DAS 083VV -> 083
+
+    Returns the numeric size code or None if not found.
+    """
+    if not model_number:
+        return None
+
+    model = str(model_number).upper().strip()
+
+    # Pattern for Sporlan: C-XXX or C-XXX-S or C-XXXs
+    # Examples: C-052, C-052-S, C-084s, C-163, C-163-S
+    sporlan_match = re.match(r'^C[-\s]?(\d{2,3})(?:[-\s]?[A-Z])?$', model)
+    if sporlan_match:
+        return sporlan_match.group(1)
+
+    # Pattern for Danfoss: DCL XXX, DAS XXX, DCB XXX, DMB XXX, etc.
+    # Examples: DCL 052, DCL 084S, DAS 083VV, DCB 052, DMB 084S
+    danfoss_match = re.match(r'^(?:DCL|DAS|DCB|DMB|DML|DCR|DMF|DFD)\s*(\d{2,3})(?:[A-Z]*)?$', model)
+    if danfoss_match:
+        return danfoss_match.group(1)
+
+    return None
+
+
+def compare_filter_drier_model_pattern(comp_model: Optional[str], df_type_des: Optional[str]) -> float:
+    """
+    Compare filter drier model number pattern with Danfoss type designation.
+
+    This provides a bonus score when the size codes match:
+    - Sporlan C-052 should match Danfoss DCL 052 (both have 052)
+    - Sporlan C-084s should match Danfoss DCL 084S (both have 084)
+
+    Returns:
+        1.0 = size codes match exactly (052 == 052)
+        0.0 = no match or patterns not found
+    """
+    comp_size = extract_filter_drier_size_code(comp_model)
+    df_size = extract_filter_drier_size_code(df_type_des)
+
+    if comp_size and df_size:
+        # Direct match
+        if comp_size == df_size:
+            return 1.0
+        # Check if they're numerically equal (052 == 52)
+        try:
+            if int(comp_size) == int(df_size):
+                return 1.0
+        except ValueError:
+            pass
+
+    return 0.0
+
+
+def compare_type_designation(type1: Optional[str], type2: Optional[str]) -> float:
+    """
+    Compare filter drier type designations with intelligent normalization.
+
+    Type designations include:
+    - Liquid Line, Suction Line, Bi-flow
+    - Shell/Replaceable types
+    - HC (High Capacity) variants
+
+    Returns:
+        1.0 = exact match or equivalent
+        0.8 = close variant (e.g., STD Liquid Line vs Liquid Line)
+        0.5 = compatible types (both liquid or both suction)
+        0.0 = different types or missing
+    """
+    if not type1 or not type2:
+        return 0.0
+
+    # Normalize to lowercase
+    t1 = str(type1).lower().strip()
+    t2 = str(type2).lower().strip()
+
+    # Exact match
+    if t1 == t2:
+        return 1.0
+
+    # Define type categories
+    liquid_line_variants = ['liquid line', 'std liquid line', 'hc liquid line', 'liquid', 'standard liquid']
+    suction_line_variants = ['suction line', 'suction', 'std suction line', 'hc suction line']
+    biflow_variants = ['bi-flow', 'biflow', 'std bi-flow', 'hc bi-flow', 'bi flow', 'bidirectional']
+    replaceable_variants = ['replaceable shell', 'replaceable core', 'shell', 'core']
+
+    def is_in_category(val, category):
+        return any(cat in val or val in cat for cat in category)
+
+    # Check if same main category
+    t1_liquid = is_in_category(t1, liquid_line_variants)
+    t2_liquid = is_in_category(t2, liquid_line_variants)
+    t1_suction = is_in_category(t1, suction_line_variants)
+    t2_suction = is_in_category(t2, suction_line_variants)
+    t1_biflow = is_in_category(t1, biflow_variants)
+    t2_biflow = is_in_category(t2, biflow_variants)
+    t1_replaceable = is_in_category(t1, replaceable_variants)
+    t2_replaceable = is_in_category(t2, replaceable_variants)
+
+    # Same category = good match
+    if t1_liquid and t2_liquid:
+        # Check if both are HC or both are STD
+        t1_hc = 'hc' in t1
+        t2_hc = 'hc' in t2
+        return 1.0 if t1_hc == t2_hc else 0.8
+
+    if t1_suction and t2_suction:
+        t1_hc = 'hc' in t1
+        t2_hc = 'hc' in t2
+        return 1.0 if t1_hc == t2_hc else 0.8
+
+    if t1_biflow and t2_biflow:
+        t1_hc = 'hc' in t1
+        t2_hc = 'hc' in t2
+        return 1.0 if t1_hc == t2_hc else 0.8
+
+    if t1_replaceable and t2_replaceable:
+        return 0.9
+
+    # Different categories = no match
+    return 0.0
+
+
 def compare_connection_type(type1: Optional[str], type2: Optional[str]) -> float:
     """
     Compare connection types with intelligent normalization.
 
     Returns:
-        1.0 = exact match or equivalent (e.g., "ODF Solder" == "Solder, ODF")
-        0.9 = same base type variant (e.g., ODF_SOLDER_FLANGE vs ODF_SOLDER)
-        0.8 = same base type (e.g., ODF_SOLDER vs SOLDER)
-        0.7 = compatible types (NPT/BSP, ODF/FLARE)
+        1.0 = exact match or equivalent
+        0.9 = close variant (e.g., ODF_SOLDER_FLANGE vs ODF_SOLDER)
+        0.7 = compatible types (NPT/BSP)
         0.0 = different types or missing
+
+    Equivalences (all 100% match):
+        - "ODF Solder" == "Solder, ODF" == "Solder or ODF" == "ODF" == "Solder"
+        - "SAE Flare" == "Flare"
     """
     if not type1 or not type2:
         return 0.0
@@ -185,29 +319,25 @@ def compare_connection_type(type1: Optional[str], type2: Optional[str]) -> float
     if norm1 == norm2:
         return 1.0
 
-    # Same base type (e.g., ODF_SOLDER vs ODF_SOLDER_FLANGE)
-    if norm1.startswith('ODF') and norm2.startswith('ODF'):
-        # ODF_SOLDER and ODF_SOLDER_FLANGE are close but not identical
-        if norm1 == 'ODF_SOLDER_FLANGE' or norm2 == 'ODF_SOLDER_FLANGE':
-            return 0.9
+    # Define equivalent groups - all types within a group are 100% equivalent
+    solder_group = {'ODF_SOLDER', 'ODM_SOLDER', 'SOLDER'}
+    flare_group = {'FLARE', 'SAE'}
+
+    # Check if both are in the same equivalent group
+    if norm1 in solder_group and norm2 in solder_group:
         return 1.0
-    if norm1.startswith('ODM') and norm2.startswith('ODM'):
+    if norm1 in flare_group and norm2 in flare_group:
         return 1.0
 
-    # ODF_SOLDER matches plain SOLDER (close but not exact)
-    if (norm1 == 'ODF_SOLDER' and norm2 == 'SOLDER') or (norm2 == 'ODF_SOLDER' and norm1 == 'SOLDER'):
-        return 0.8
-    if (norm1 == 'ODM_SOLDER' and norm2 == 'SOLDER') or (norm2 == 'ODM_SOLDER' and norm1 == 'SOLDER'):
-        return 0.8
-    if (norm1 == 'ODF_SOLDER_FLANGE' and norm2 == 'SOLDER') or (norm2 == 'ODF_SOLDER_FLANGE' and norm1 == 'SOLDER'):
-        return 0.7
+    # ODF_SOLDER_FLANGE is close to solder types but not exact
+    if norm1 == 'ODF_SOLDER_FLANGE' or norm2 == 'ODF_SOLDER_FLANGE':
+        other = norm2 if norm1 == 'ODF_SOLDER_FLANGE' else norm1
+        if other in solder_group:
+            return 0.9
 
     # Compatible pairs (can be used with adapters or similar)
     compatible_pairs = [
         {'NPT', 'BSP'},           # Thread types, somewhat compatible
-        {'FLARE', 'SAE'},         # Same thing
-        {'ODF_SOLDER', 'FLARE'},  # Both copper tube connections
-        {'SOLDER', 'SWEAT'},      # Same thing (already normalized to SOLDER)
         {'FACE_SEAL', 'ORFS'},    # Similar sealing types
     ]
 
@@ -323,20 +453,20 @@ def compare_refrigerants(competitor_refs: List[str], danfoss_refs: List[str]) ->
     """
     Compare refrigerant compatibility with normalization.
 
-    Uses containment-based matching: if all competitor refrigerants are present
-    in the Danfoss product's refrigerant list, it's a 100% match.
+    Uses ANY-overlap matching: if ANY refrigerant from one product exists in
+    the other product's list, it's a 100% match.
 
-    This is correct because Danfoss supporting MORE refrigerants (e.g., R22 + R407C)
-    is a superset - if the competitor needs R22, and Danfoss supports R22, that's
-    a full match even if Danfoss also supports R407C.
+    Examples:
+    - Competitor has R22, R134a, R404A and Danfoss has R22 -> 100% match (R22 overlaps)
+    - Competitor has R22 and Danfoss has R22, R134a, R404A -> 100% match (R22 overlaps)
+    - Competitor has R410A and Danfoss has R22, R404A -> 0% match (no overlap)
 
     Handles variations like:
     - "'404A'" vs "R404A" vs "404A" -> all treated as R404A
     - "['22'" -> R22
 
     Returns:
-        1.0 = all competitor refrigerants are supported by Danfoss
-        0.5-0.9 = partial overlap (some competitor refrigerants not supported)
+        1.0 = any refrigerant overlap between competitor and Danfoss
         0.0 = no overlap or missing data
     """
     if not competitor_refs or not danfoss_refs:
@@ -353,15 +483,11 @@ def compare_refrigerants(competitor_refs: List[str], danfoss_refs: List[str]) ->
     if not comp_set or not df_set:
         return 0.0
 
-    # How many of the competitor's refrigerants are supported by Danfoss?
+    # Check for ANY overlap between the two sets
     overlap = comp_set & df_set
 
-    if not overlap:
-        return 0.0
-
-    # Containment-based: what fraction of competitor refrigerants are in Danfoss?
-    # If competitor has R22 and Danfoss has R22+R407C, this is 1/1 = 100%
-    return len(overlap) / len(comp_set)
+    # If ANY refrigerant overlaps, it's a 100% match for this field
+    return 1.0 if overlap else 0.0
 
 
 def normalize_body_material(material: Optional[str]) -> str:
@@ -830,21 +956,36 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
     When data is missing on either side, that field is excluded from scoring
     and the final score is normalized based on fields that WERE compared.
 
-    Based on Danfoss official priority specs from TXVData.xlsx:
-    Priority 1: Capacity (kW/TR) - most critical for sizing
-    Priority 2: Inlet size + Inlet connection type
-    Priority 3: Outlet size + Outlet connection type
-    Priority 4-8: Equalization, Direction, Check valve, Capillary (not in DB yet)
-    Additional: Refrigerants, Max Working Pressure
+    Based on CATEGORY_KEY_SPECS for expansion_valve (matches API exactly):
+    Priority 0: Refrigerants
+    Priority 1: Capacity kW
+    Priority 2: Capacity TR
+    Priority 3: Bleed percent
+    Priority 4: Inlet connection type
+    Priority 5: Inlet size (in)
+    Priority 6: Outlet connection type
+    Priority 7: Outlet size (in)
+    Priority 8: Equalizer tube length (in)
+    Priority 9: Equalization connection type
+    Priority 10: Equalization size (in)
+    Priority 11: Direction
+    Priority 12: Check valve
+    Priority 13: Capillary tube length (in)
 
     Scoring weights (total 100 points when all data present):
-    - Capacity kW/TR (Priority 1): 25 points
-    - Inlet size (Priority 2): 15 points
-    - Inlet connection type (Priority 2): 10 points
-    - Outlet size (Priority 3): 15 points
-    - Outlet connection type (Priority 3): 10 points
-    - Max working pressure: 10 points
-    - Refrigerant compatibility: 15 points
+    - Refrigerants (Priority 0): 10 points
+    - Capacity kW/TR (Priority 1-2): 15 points
+    - Bleed percent (Priority 3): 5 points
+    - Inlet connection type (Priority 4): 8 points
+    - Inlet size (Priority 5): 10 points
+    - Outlet connection type (Priority 6): 8 points
+    - Outlet size (Priority 7): 10 points
+    - Equalizer tube length (Priority 8): 5 points
+    - Equalization connection type (Priority 9): 5 points
+    - Equalization size (Priority 10): 5 points
+    - Direction (Priority 11): 7 points
+    - Check valve (Priority 12): 7 points
+    - Capillary tube length (Priority 13): 5 points
 
     Returns:
         (score, comparison_dict, key_differences)
@@ -856,9 +997,34 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
     weighted_score = 0.0
     total_weight = 0.0
 
-    # Priority 1: Capacity (25 points) - most critical for proper sizing
-    # Check if we can compare capacity (need at least one capacity measure on each side)
-    capacity_weight = 25
+    # Priority 0: Refrigerant compatibility (10 points)
+    ref_weight = 10
+    if competitor_refs and danfoss_refs:
+        ref_score = compare_refrigerants(competitor_refs, danfoss_refs)
+        weighted_score += ref_score * ref_weight
+        total_weight += ref_weight
+        overlap = set(normalize_refrigerant_code(r) for r in competitor_refs) & set(normalize_refrigerant_code(r) for r in danfoss_refs)
+        has_any_overlap = len(overlap) > 0
+        comparison['refrigerants'] = {
+            'status': 'match' if has_any_overlap else 'no_match',
+            'competitor': competitor_refs,
+            'danfoss': danfoss_refs,
+            'overlap': list(set(competitor_refs) & set(danfoss_refs)),
+            'score': ref_score
+        }
+        if not has_any_overlap:
+            differences.append(f"No refrigerant overlap")
+    else:
+        comparison['refrigerants'] = {
+            'status': 'missing_data',
+            'competitor': competitor_refs,
+            'danfoss': danfoss_refs,
+            'overlap': [],
+            'score': None
+        }
+
+    # Priority 1-2: Capacity kW/TR (15 points combined)
+    capacity_weight = 15
     comp_kw = competitor.get('capacity_kw')
     comp_tr = competitor.get('capacity_tr')
     df_kw = danfoss.get('capacity_kw')
@@ -894,32 +1060,32 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 2: Inlet size (15 points)
-    inlet_size_weight = 15
-    comp_inlet_size = competitor.get('inlet_size_in')
-    df_inlet_size = danfoss.get('inlet_size_in')
-    if _has_data(comp_inlet_size, df_inlet_size):
-        inlet_size_score = get_tolerance_match_score(comp_inlet_size, df_inlet_size, tolerance_percent=5.0)
-        weighted_score += inlet_size_score * inlet_size_weight
-        total_weight += inlet_size_weight
-        comparison['inlet_size'] = {
-            'status': 'match' if inlet_size_score >= 0.9 else ('close' if inlet_size_score >= 0.5 else 'no_match'),
-            'competitor': comp_inlet_size,
-            'danfoss': df_inlet_size,
-            'score': inlet_size_score
+    # Priority 3: Bleed percent (5 points)
+    bleed_weight = 5
+    comp_bleed = competitor.get('bleed_percent')
+    df_bleed = danfoss.get('bleed_percent')
+    if _has_data(comp_bleed, df_bleed):
+        bleed_score = get_tolerance_match_score(comp_bleed, df_bleed, tolerance_percent=20.0)
+        weighted_score += bleed_score * bleed_weight
+        total_weight += bleed_weight
+        comparison['bleed_percent'] = {
+            'status': 'match' if bleed_score >= 0.9 else ('close' if bleed_score >= 0.5 else 'no_match'),
+            'competitor': comp_bleed,
+            'danfoss': df_bleed,
+            'score': bleed_score
         }
-        if inlet_size_score < 0.9:
-            differences.append(f"Inlet size: {comp_inlet_size:.3f}\" vs {df_inlet_size:.3f}\"")
+        if bleed_score < 0.9:
+            differences.append(f"Bleed: {comp_bleed}% vs {df_bleed}%")
     else:
-        comparison['inlet_size'] = {
+        comparison['bleed_percent'] = {
             'status': 'missing_data',
-            'competitor': comp_inlet_size,
-            'danfoss': df_inlet_size,
+            'competitor': comp_bleed,
+            'danfoss': df_bleed,
             'score': None
         }
 
-    # Priority 2: Inlet connection type (10 points)
-    inlet_type_weight = 10
+    # Priority 4: Inlet connection type (8 points)
+    inlet_type_weight = 8
     comp_inlet_type = competitor.get('inlet_connection_type')
     df_inlet_type = danfoss.get('inlet_connection_type')
     if _has_data(comp_inlet_type, df_inlet_type):
@@ -942,32 +1108,32 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 3: Outlet size (15 points)
-    outlet_size_weight = 15
-    comp_outlet_size = competitor.get('outlet_size_in')
-    df_outlet_size = danfoss.get('outlet_size_in')
-    if _has_data(comp_outlet_size, df_outlet_size):
-        outlet_size_score = get_tolerance_match_score(comp_outlet_size, df_outlet_size, tolerance_percent=5.0)
-        weighted_score += outlet_size_score * outlet_size_weight
-        total_weight += outlet_size_weight
-        comparison['outlet_size'] = {
-            'status': 'match' if outlet_size_score >= 0.9 else ('close' if outlet_size_score >= 0.5 else 'no_match'),
-            'competitor': comp_outlet_size,
-            'danfoss': df_outlet_size,
-            'score': outlet_size_score
+    # Priority 5: Inlet size (10 points)
+    inlet_size_weight = 10
+    comp_inlet_size = competitor.get('inlet_size_in')
+    df_inlet_size = danfoss.get('inlet_size_in')
+    if _has_data(comp_inlet_size, df_inlet_size):
+        inlet_size_score = get_tolerance_match_score(comp_inlet_size, df_inlet_size, tolerance_percent=5.0)
+        weighted_score += inlet_size_score * inlet_size_weight
+        total_weight += inlet_size_weight
+        comparison['inlet_size'] = {
+            'status': 'match' if inlet_size_score >= 0.9 else ('close' if inlet_size_score >= 0.5 else 'no_match'),
+            'competitor': comp_inlet_size,
+            'danfoss': df_inlet_size,
+            'score': inlet_size_score
         }
-        if outlet_size_score < 0.9:
-            differences.append(f"Outlet size: {comp_outlet_size:.3f}\" vs {df_outlet_size:.3f}\"")
+        if inlet_size_score < 0.9:
+            differences.append(f"Inlet size: {comp_inlet_size:.3f}\" vs {df_inlet_size:.3f}\"")
     else:
-        comparison['outlet_size'] = {
+        comparison['inlet_size'] = {
             'status': 'missing_data',
-            'competitor': comp_outlet_size,
-            'danfoss': df_outlet_size,
+            'competitor': comp_inlet_size,
+            'danfoss': df_inlet_size,
             'score': None
         }
 
-    # Priority 3: Outlet connection type (10 points)
-    outlet_type_weight = 10
+    # Priority 6: Outlet connection type (8 points)
+    outlet_type_weight = 8
     comp_outlet_type = competitor.get('outlet_connection_type')
     df_outlet_type = danfoss.get('outlet_connection_type')
     if _has_data(comp_outlet_type, df_outlet_type):
@@ -990,56 +1156,183 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Max working pressure (10 points) - important for safety/compatibility
-    pressure_weight = 10
-    comp_pressure = competitor.get('max_working_pressure_psi')
-    df_pressure = danfoss.get('max_working_pressure_psi')
-    if _has_data(comp_pressure, df_pressure):
-        pressure_score = get_tolerance_match_score(comp_pressure, df_pressure, tolerance_percent=15.0)
-        weighted_score += pressure_score * pressure_weight
-        total_weight += pressure_weight
-        comparison['pressure'] = {
-            'status': 'match' if pressure_score >= 0.9 else ('close' if pressure_score >= 0.5 else 'no_match'),
-            'competitor': comp_pressure,
-            'danfoss': df_pressure,
-            'score': pressure_score
+    # Priority 7: Outlet size (10 points)
+    outlet_size_weight = 10
+    comp_outlet_size = competitor.get('outlet_size_in')
+    df_outlet_size = danfoss.get('outlet_size_in')
+    if _has_data(comp_outlet_size, df_outlet_size):
+        outlet_size_score = get_tolerance_match_score(comp_outlet_size, df_outlet_size, tolerance_percent=5.0)
+        weighted_score += outlet_size_score * outlet_size_weight
+        total_weight += outlet_size_weight
+        comparison['outlet_size'] = {
+            'status': 'match' if outlet_size_score >= 0.9 else ('close' if outlet_size_score >= 0.5 else 'no_match'),
+            'competitor': comp_outlet_size,
+            'danfoss': df_outlet_size,
+            'score': outlet_size_score
         }
-        if pressure_score < 0.9:
-            differences.append(f"Pressure: {comp_pressure:.0f} vs {df_pressure:.0f} PSI")
+        if outlet_size_score < 0.9:
+            differences.append(f"Outlet size: {comp_outlet_size:.3f}\" vs {df_outlet_size:.3f}\"")
     else:
-        comparison['pressure'] = {
+        comparison['outlet_size'] = {
             'status': 'missing_data',
-            'competitor': comp_pressure,
-            'danfoss': df_pressure,
+            'competitor': comp_outlet_size,
+            'danfoss': df_outlet_size,
             'score': None
         }
 
-    # Refrigerant compatibility (15 points) - critical for application matching
-    ref_weight = 15
-    if competitor_refs and danfoss_refs:
-        ref_score = compare_refrigerants(competitor_refs, danfoss_refs)
-        weighted_score += ref_score * ref_weight
-        total_weight += ref_weight
-        # Calculate overlap for refrigerant matching
-        overlap = set(normalize_refrigerant_code(r) for r in competitor_refs) & set(normalize_refrigerant_code(r) for r in danfoss_refs)
-        has_any_overlap = len(overlap) > 0
-        comparison['refrigerants'] = {
-            # If ANY refrigerant overlaps, consider it a match
-            'status': 'match' if has_any_overlap else 'no_match',
-            'competitor': competitor_refs,
-            'danfoss': danfoss_refs,
-            'overlap': list(set(competitor_refs) & set(danfoss_refs)),
-            'score': ref_score
+    # Priority 8: Equalizer tube length (5 points)
+    eq_tube_weight = 5
+    comp_eq_tube = competitor.get('equalizer_tube_length_in')
+    df_eq_tube = danfoss.get('equalizer_tube_length_in')
+    if _has_data(comp_eq_tube, df_eq_tube):
+        eq_tube_score = get_tolerance_match_score(comp_eq_tube, df_eq_tube, tolerance_percent=10.0)
+        weighted_score += eq_tube_score * eq_tube_weight
+        total_weight += eq_tube_weight
+        comparison['equalizer_tube_length'] = {
+            'status': 'match' if eq_tube_score >= 0.9 else ('close' if eq_tube_score >= 0.5 else 'no_match'),
+            'competitor': comp_eq_tube,
+            'danfoss': df_eq_tube,
+            'score': eq_tube_score
         }
-        # Only flag as issue if there's NO overlap at all
-        if not has_any_overlap:
-            differences.append(f"No refrigerant overlap")
+        if eq_tube_score < 0.9:
+            differences.append(f"Equalizer tube: {comp_eq_tube}\" vs {df_eq_tube}\"")
     else:
-        comparison['refrigerants'] = {
+        comparison['equalizer_tube_length'] = {
             'status': 'missing_data',
-            'competitor': competitor_refs,
-            'danfoss': danfoss_refs,
-            'overlap': [],
+            'competitor': comp_eq_tube,
+            'danfoss': df_eq_tube,
+            'score': None
+        }
+
+    # Priority 9: Equalization connection type (5 points)
+    eq_conn_weight = 5
+    comp_eq_conn = competitor.get('equalization_connection_type')
+    df_eq_conn = danfoss.get('equalization_connection_type')
+    if _has_data(comp_eq_conn, df_eq_conn):
+        # Text comparison - External vs Internal
+        comp_eq_norm = str(comp_eq_conn).upper().strip()
+        df_eq_norm = str(df_eq_conn).upper().strip()
+        eq_conn_score = 1.0 if comp_eq_norm == df_eq_norm else 0.0
+        weighted_score += eq_conn_score * eq_conn_weight
+        total_weight += eq_conn_weight
+        comparison['equalization_connection_type'] = {
+            'status': 'match' if eq_conn_score >= 0.9 else 'no_match',
+            'competitor': comp_eq_conn,
+            'danfoss': df_eq_conn,
+            'score': eq_conn_score
+        }
+        if eq_conn_score < 0.9:
+            differences.append(f"Equalization: {comp_eq_conn} vs {df_eq_conn}")
+    else:
+        comparison['equalization_connection_type'] = {
+            'status': 'missing_data',
+            'competitor': comp_eq_conn,
+            'danfoss': df_eq_conn,
+            'score': None
+        }
+
+    # Priority 10: Equalization size (5 points)
+    eq_size_weight = 5
+    comp_eq_size = competitor.get('equalization_size_in')
+    df_eq_size = danfoss.get('equalization_size_in')
+    if _has_data(comp_eq_size, df_eq_size):
+        eq_size_score = get_tolerance_match_score(comp_eq_size, df_eq_size, tolerance_percent=10.0)
+        weighted_score += eq_size_score * eq_size_weight
+        total_weight += eq_size_weight
+        comparison['equalization_size'] = {
+            'status': 'match' if eq_size_score >= 0.9 else ('close' if eq_size_score >= 0.5 else 'no_match'),
+            'competitor': comp_eq_size,
+            'danfoss': df_eq_size,
+            'score': eq_size_score
+        }
+        if eq_size_score < 0.9:
+            differences.append(f"Equalization size: {comp_eq_size}\" vs {df_eq_size}\"")
+    else:
+        comparison['equalization_size'] = {
+            'status': 'missing_data',
+            'competitor': comp_eq_size,
+            'danfoss': df_eq_size,
+            'score': None
+        }
+
+    # Priority 11: Direction (7 points)
+    direction_weight = 7
+    comp_direction = competitor.get('direction')
+    df_direction = danfoss.get('direction')
+    if _has_data(comp_direction, df_direction):
+        # Text comparison - normalize direction values
+        comp_dir_norm = str(comp_direction).upper().strip()
+        df_dir_norm = str(df_direction).upper().strip()
+        direction_score = 1.0 if comp_dir_norm == df_dir_norm else 0.0
+        weighted_score += direction_score * direction_weight
+        total_weight += direction_weight
+        comparison['direction'] = {
+            'status': 'match' if direction_score >= 0.9 else 'no_match',
+            'competitor': comp_direction,
+            'danfoss': df_direction,
+            'score': direction_score
+        }
+        if direction_score < 0.9:
+            differences.append(f"Direction: {comp_direction} vs {df_direction}")
+    else:
+        comparison['direction'] = {
+            'status': 'missing_data',
+            'competitor': comp_direction,
+            'danfoss': df_direction,
+            'score': None
+        }
+
+    # Priority 12: Check valve (7 points)
+    check_valve_weight = 7
+    comp_check = competitor.get('check_valve')
+    df_check = danfoss.get('check_valve')
+    if _has_data(comp_check, df_check):
+        # Text/bool comparison - Yes/No, True/False, etc.
+        comp_check_norm = str(comp_check).upper().strip()
+        df_check_norm = str(df_check).upper().strip()
+        # Normalize Yes/No/True/False
+        comp_has_check = comp_check_norm in ('YES', 'TRUE', '1', 'Y')
+        df_has_check = df_check_norm in ('YES', 'TRUE', '1', 'Y')
+        check_score = 1.0 if comp_has_check == df_has_check else 0.0
+        weighted_score += check_score * check_valve_weight
+        total_weight += check_valve_weight
+        comparison['check_valve'] = {
+            'status': 'match' if check_score >= 0.9 else 'no_match',
+            'competitor': comp_check,
+            'danfoss': df_check,
+            'score': check_score
+        }
+        if check_score < 0.9:
+            differences.append(f"Check valve: {comp_check} vs {df_check}")
+    else:
+        comparison['check_valve'] = {
+            'status': 'missing_data',
+            'competitor': comp_check,
+            'danfoss': df_check,
+            'score': None
+        }
+
+    # Priority 13: Capillary tube length (5 points)
+    cap_tube_weight = 5
+    comp_cap_tube = competitor.get('capillary_tube_length_in')
+    df_cap_tube = danfoss.get('capillary_tube_length_in')
+    if _has_data(comp_cap_tube, df_cap_tube):
+        cap_tube_score = get_tolerance_match_score(comp_cap_tube, df_cap_tube, tolerance_percent=10.0)
+        weighted_score += cap_tube_score * cap_tube_weight
+        total_weight += cap_tube_weight
+        comparison['capillary_tube_length'] = {
+            'status': 'match' if cap_tube_score >= 0.9 else ('close' if cap_tube_score >= 0.5 else 'no_match'),
+            'competitor': comp_cap_tube,
+            'danfoss': df_cap_tube,
+            'score': cap_tube_score
+        }
+        if cap_tube_score < 0.9:
+            differences.append(f"Capillary tube: {comp_cap_tube}\" vs {df_cap_tube}\"")
+    else:
+        comparison['capillary_tube_length'] = {
+            'status': 'missing_data',
+            'competitor': comp_cap_tube,
+            'danfoss': df_cap_tube,
             'score': None
         }
 
@@ -1202,27 +1495,31 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
     When data is missing on either side, that field is excluded from scoring
     and the final score is normalized based on fields that WERE compared.
 
-    Based on Danfoss official priority specs from FilterDrierData.xlsx:
-    Priority 1: Type designation (not in DB - skip)
+    Based on Danfoss official priority specs from CATEGORY_KEY_SPECS:
+    Priority 1: Type designation
     Priority 2: Outlet connection type
     Priority 3: Outlet connection size [mm] / Outlet size [in]
     Priority 4: Inlet connection type
     Priority 5: Inlet size [in]
-    Priority 6-9: Connection type/size variants (solder/weld sizes, DN size)
+    Priority 6: Connection type
+    Priority 7: Connection size
+    Priority 8: Connection solder size
+    Priority 9: Connection weld size
     Priority 10: Filter application
 
     Scoring weights (total 100 points when all data present):
-    - Outlet connection type (Priority 2): 15 points
-    - Outlet size (Priority 3): 15 points
-    - Inlet connection type (Priority 4): 12 points
-    - Inlet size (Priority 5): 12 points
+    - Type designation (Priority 1): 12 points
+    - Outlet connection type (Priority 2): 12 points
+    - Outlet size (Priority 3): 12 points
+    - Inlet connection type (Priority 4): 10 points
+    - Inlet size (Priority 5): 10 points
     - Connection type (Priority 6): 8 points
-    - Connection solder size (Priority 7): 6 points
-    - Connection weld size (Priority 8): 6 points
-    - Connection size / DN (Priority 9): 6 points
-    - Filter application (Priority 10): 5 points
-    - Max working pressure: 8 points
-    - Refrigerant compatibility: 7 points
+    - Connection size (Priority 7): 6 points
+    - Connection solder size (Priority 8): 5 points
+    - Connection weld size (Priority 9): 5 points
+    - Filter application (Priority 10): 8 points
+    - Max working pressure: 7 points
+    - Refrigerant compatibility: 5 points
 
     Returns:
         (score, comparison_dict, key_differences)
@@ -1234,8 +1531,84 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
     weighted_score = 0.0
     total_weight = 0.0
 
-    # Priority 2: Outlet connection type (15 points) - highest priority in DB
-    outlet_type_weight = 15
+    # MODEL PATTERN MATCHING BONUS (15 points) - highest priority
+    # This compares Sporlan model numbers (C-052) with Danfoss type designations (DCL 052)
+    # to boost matches where the size code matches
+    model_pattern_weight = 15
+    comp_model = competitor.get('model_number')
+    df_type_des = danfoss.get('type_designation')
+    model_pattern_score = compare_filter_drier_model_pattern(comp_model, df_type_des)
+    if model_pattern_score > 0:
+        weighted_score += model_pattern_score * model_pattern_weight
+        total_weight += model_pattern_weight
+        comparison['model_pattern'] = {
+            'status': 'match',
+            'competitor_model': comp_model,
+            'danfoss_type': df_type_des,
+            'competitor_size_code': extract_filter_drier_size_code(comp_model),
+            'danfoss_size_code': extract_filter_drier_size_code(df_type_des),
+            'score': model_pattern_score
+        }
+    else:
+        comparison['model_pattern'] = {
+            'status': 'no_match' if comp_model and df_type_des else 'missing_data',
+            'competitor_model': comp_model,
+            'danfoss_type': df_type_des,
+            'competitor_size_code': extract_filter_drier_size_code(comp_model),
+            'danfoss_size_code': extract_filter_drier_size_code(df_type_des),
+            'score': 0.0
+        }
+
+    # Priority 1: Type designation (12 points) - highest priority
+    # NOTE: Skip scoring when comparing different formats:
+    # - Sporlan uses "STD Liquid Line" (application type)
+    # - Danfoss uses "DCL 052" (model series code)
+    # The model_pattern comparison already handles size code matching
+    type_des_weight = 12
+    comp_type_des = competitor.get('type_designation')
+
+    # Check if Danfoss type_designation is a model code (DCL, DML, DMB, etc.)
+    is_danfoss_model_code = df_type_des and any(
+        code in str(df_type_des).upper()
+        for code in ['DCL', 'DML', 'DMB', 'DAS', 'DCR', 'DMC', 'DMS']
+    )
+    # Check if competitor type_designation is an application description
+    is_comp_app_desc = comp_type_des and any(
+        desc in str(comp_type_des).lower()
+        for desc in ['liquid', 'suction', 'line', 'bi-flow', 'biflow']
+    )
+
+    # Skip scoring if formats are incompatible (model code vs application description)
+    if is_danfoss_model_code and is_comp_app_desc:
+        comparison['type_designation'] = {
+            'status': 'info_only',
+            'competitor': comp_type_des,
+            'danfoss': df_type_des,
+            'score': None,
+            'note': 'Different formats - size matching handled by model_pattern'
+        }
+    elif _has_data(comp_type_des, df_type_des):
+        type_des_score = compare_type_designation(comp_type_des, df_type_des)
+        weighted_score += type_des_score * type_des_weight
+        total_weight += type_des_weight
+        comparison['type_designation'] = {
+            'status': 'match' if type_des_score >= 0.9 else ('close' if type_des_score >= 0.5 else 'no_match'),
+            'competitor': comp_type_des,
+            'danfoss': df_type_des,
+            'score': type_des_score
+        }
+        if type_des_score < 0.9:
+            differences.append(f"Type: {comp_type_des} vs {df_type_des}")
+    else:
+        comparison['type_designation'] = {
+            'status': 'missing_data',
+            'competitor': comp_type_des,
+            'danfoss': df_type_des,
+            'score': None
+        }
+
+    # Priority 2: Outlet connection type (12 points)
+    outlet_type_weight = 12
     comp_outlet_type = competitor.get('outlet_connection_type')
     df_outlet_type = danfoss.get('outlet_connection_type')
     if _has_data(comp_outlet_type, df_outlet_type):
@@ -1258,8 +1631,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 3: Outlet size (15 points)
-    outlet_size_weight = 15
+    # Priority 3: Outlet size (12 points)
+    outlet_size_weight = 12
     comp_outlet_size = competitor.get('outlet_size_in')
     df_outlet_size = danfoss.get('outlet_size_in')
     if _has_data(comp_outlet_size, df_outlet_size):
@@ -1282,8 +1655,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 4: Inlet connection type (12 points)
-    inlet_type_weight = 12
+    # Priority 4: Inlet connection type (10 points)
+    inlet_type_weight = 10
     comp_inlet_type = competitor.get('inlet_connection_type')
     df_inlet_type = danfoss.get('inlet_connection_type')
     if _has_data(comp_inlet_type, df_inlet_type):
@@ -1306,8 +1679,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 5: Inlet size (12 points)
-    inlet_size_weight = 12
+    # Priority 5: Inlet size (10 points)
+    inlet_size_weight = 10
     comp_inlet_size = competitor.get('inlet_size_in')
     df_inlet_size = danfoss.get('inlet_size_in')
     if _has_data(comp_inlet_size, df_inlet_size):
@@ -1354,8 +1727,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 7: Connection solder size (6 points)
-    solder_size_weight = 6
+    # Priority 8: Connection solder size (5 points)
+    solder_size_weight = 5
     comp_solder_size = competitor.get('connection_solder_size_in')
     df_solder_size = danfoss.get('connection_solder_size_in')
     if _has_data(comp_solder_size, df_solder_size):
@@ -1378,8 +1751,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 8: Connection weld size (6 points)
-    weld_size_weight = 6
+    # Priority 9: Connection weld size (5 points)
+    weld_size_weight = 5
     comp_weld_size = competitor.get('connection_weld_size_in')
     df_weld_size = danfoss.get('connection_weld_size_in')
     if _has_data(comp_weld_size, df_weld_size):
@@ -1402,7 +1775,7 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 9: Connection size / DN size (6 points)
+    # Priority 7: Connection size / DN size (6 points)
     conn_size_weight = 6
     comp_conn_size = competitor.get('connection_size')
     df_conn_size = danfoss.get('connection_size')
@@ -1434,44 +1807,21 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Priority 10: Filter application (5 points)
-    filter_app_weight = 5
+    # Priority 10: Filter application - NOT included in scoring
+    # Filter application descriptions vary between manufacturers but don't affect compatibility
+    # (e.g., "Liquid line" vs "Std Moisture & Acid Capacity" are functionally equivalent)
     comp_filter_app = competitor.get('filter_application')
     df_filter_app = danfoss.get('filter_application')
-    if _has_data(comp_filter_app, df_filter_app):
-        # Text comparison - check for keyword overlap
-        comp_words = set(str(comp_filter_app).lower().split())
-        df_words = set(str(df_filter_app).lower().split())
-        # Remove common words
-        stop_words = {'the', 'a', 'an', 'and', 'or', 'for', 'with', 'in', 'on', 'at', 'to'}
-        comp_words = comp_words - stop_words
-        df_words = df_words - stop_words
-        if comp_words and df_words:
-            overlap = len(comp_words & df_words)
-            total_words = len(comp_words | df_words)
-            filter_app_score = overlap / total_words if total_words > 0 else 0.0
-        else:
-            filter_app_score = 0.0
-        weighted_score += filter_app_score * filter_app_weight
-        total_weight += filter_app_weight
-        comparison['filter_application'] = {
-            'status': 'match' if filter_app_score >= 0.9 else ('close' if filter_app_score >= 0.5 else 'no_match'),
-            'competitor': comp_filter_app,
-            'danfoss': df_filter_app,
-            'score': filter_app_score
-        }
-        if filter_app_score < 0.5:
-            differences.append(f"Filter application: {comp_filter_app} vs {df_filter_app}")
-    else:
-        comparison['filter_application'] = {
-            'status': 'missing_data',
-            'competitor': comp_filter_app,
-            'danfoss': df_filter_app,
-            'score': None
-        }
+    comparison['filter_application'] = {
+        'status': 'info_only',
+        'competitor': comp_filter_app,
+        'danfoss': df_filter_app,
+        'score': None,
+        'note': 'Not included in scoring - descriptions vary by manufacturer'
+    }
 
-    # Max working pressure (8 points) - important for safety/compatibility
-    pressure_weight = 8
+    # Max working pressure (7 points) - important for safety/compatibility
+    pressure_weight = 7
     comp_pressure = competitor.get('max_working_pressure_psi')
     df_pressure = danfoss.get('max_working_pressure_psi')
     if _has_data(comp_pressure, df_pressure):
@@ -1494,8 +1844,8 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
             'score': None
         }
 
-    # Refrigerant compatibility (7 points)
-    ref_weight = 7
+    # Refrigerant compatibility (5 points)
+    ref_weight = 5
     if competitor_refs and danfoss_refs:
         ref_score = compare_refrigerants(competitor_refs, danfoss_refs)
         weighted_score += ref_score * ref_weight
@@ -1539,10 +1889,11 @@ def calculate_filter_drier_match(competitor: Dict, danfoss: Dict,
         final_score = 0.0
 
     # Store metadata about comparison completeness
+    # Total weight = 115 (100 original + 15 for model pattern matching)
     comparison['_metadata'] = {
-        'total_weight_possible': 100,
+        'total_weight_possible': 115,
         'total_weight_compared': total_weight,
-        'completeness_pct': (total_weight / 100) * 100
+        'completeness_pct': (total_weight / 115) * 100
     }
 
     return final_score, comparison, differences
