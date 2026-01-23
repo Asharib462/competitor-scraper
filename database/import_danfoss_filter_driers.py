@@ -172,8 +172,8 @@ def import_danfoss_filter_driers(excel_path: str, db_path: str = 'database/produ
             if not product_name:
                 product_name = f"Danfoss Filter Drier {type_designation or model_number}"
 
-            # Series from Core Size code or Brand
-            series = clean_text(row.get('Core Size code'))
+            # Series from Product Type (e.g., DAS, DCL, DML) or Brand as fallback
+            series = clean_text(row.get('Product Type'))
             if not series:
                 series = clean_text(row.get('Brand'))
 
