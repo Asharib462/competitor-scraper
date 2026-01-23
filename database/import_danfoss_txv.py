@@ -166,8 +166,8 @@ def import_danfoss_txv(excel_path: str, db_path: str = 'database/products.db'):
             # model_number = <ID> (PIM ID e.g., 068U3996)
             model_number = clean_text(row.get('<ID>'))
 
-            # Series from Parts Program name (e.g., T2/TE2) or fallback to Product Type (e.g., TUB)
-            series = clean_text(get_column_value(row, 'Parts Program name', 'Product Type'))
+            # Series from Product Type (e.g., T 2, TUB) - consistent with filter drier mapping
+            series = clean_text(get_column_value(row, 'Product Type'))
             product_name = clean_text(row.get('Product name'))
 
             if not model_number:
