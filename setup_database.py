@@ -172,7 +172,7 @@ def main():
 
     # Step 5: Import Danfoss TXV (expansion valves)
     print_step(5, 9, "Import Danfoss TXV Products")
-    danfoss_txv_file = Path("danfoss_data/TXVData.xlsx")
+    danfoss_txv_file = Path("danfoss_data/TXVData without TUA TCA.xlsx")
     if danfoss_txv_file.exists():
         if not run_command(
             f'python3 database/import_danfoss_txv.py "{danfoss_txv_file}"',
@@ -184,7 +184,7 @@ def main():
 
     # Step 6: Import Sporlan TXV (expansion valves)
     print_step(6, 9, "Import Sporlan TXV Products")
-    sporlan_txv_file = Path("data/thermostatic_expansion_valve/Sporlan/Scrapped/_merged_dedup.xlsx")
+    sporlan_txv_file = Path("data/thermostatic_expansion_valve/Sporlan/Scrapped/CompetitorTXV_CLEAN.xlsx")
     if sporlan_txv_file.exists():
         if not run_command(
             f'python3 database/import_sporlan_txv.py "{sporlan_txv_file}"',
@@ -196,7 +196,7 @@ def main():
 
     # Step 7: Import Danfoss Filter Driers
     print_step(7, 9, "Import Danfoss Filter Driers")
-    danfoss_fd_file = Path("danfoss_data/FilterDrierData.xlsx")
+    danfoss_fd_file = Path("danfoss_data/FilterDrier_No-outdated-codes.xlsx")
     if danfoss_fd_file.exists():
         if not run_command(
             f'python3 database/import_danfoss_filter_driers.py "{danfoss_fd_file}"',
@@ -208,7 +208,7 @@ def main():
 
     # Step 8: Import Sporlan Filter Driers
     print_step(8, 9, "Import Sporlan Filter Driers")
-    sporlan_fd_file = Path("processed_data/sporlan_filter_driers.xlsx")
+    sporlan_fd_file = Path("data/filter_driers/Sporlan/Scrapped/Filter drier clean.xlsx")
     if sporlan_fd_file.exists():
         if not run_command(
             f'python3 database/import_sporlan_filter_driers.py "{sporlan_fd_file}"',
