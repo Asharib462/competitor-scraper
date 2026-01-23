@@ -77,7 +77,10 @@ ai_agent_results.json
 # WHITELIST: Source data files that should be committed
 !danfoss_data/*.xlsx
 !processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx
+!processed_data/sporlan_extraction_gemini_vision.xlsx
 !processed_data/parker_products_extraction.xlsx
+!data/thermostatic_expansion_valve/Sporlan/Scrapped/CompetitorTXV_CLEAN.xlsx
+!data/filter_driers/Sporlan/Scrapped/Filter drier clean.xlsx
 !Sporlan_Product_Catalog.pdf
 
 # IGNORE: Demo generated outputs
