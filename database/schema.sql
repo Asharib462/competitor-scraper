@@ -35,10 +35,11 @@ CREATE TABLE IF NOT EXISTS products (
 
     -- Identification
     product_code TEXT,              -- Actual product/order code (e.g., '042N2208' for Danfoss)
-    model_number TEXT NOT NULL,     -- Product type/model (e.g., 'EVR 18', 'BV024B')
+    model_number TEXT NOT NULL,     -- PIM ID / order code (e.g., '068U3996', '023Z1004')
+    type_designation TEXT,          -- Type designation (e.g., 'DCL 052', 'DAS 084SVV', 'T 2')
     product_name TEXT,
-    series TEXT,
-    product_type TEXT,              -- 'valve', 'coil', 'accessory'
+    series TEXT,                    -- Product series/family (e.g., 'DCL', 'DAS', 'T 2')
+    product_type TEXT,              -- 'valve', 'coil', 'expansion_valve', 'filter_drier'
 
     -- Physical (normalized to inches/mm)
     -- For VALVES - inlet/outlet are critical and separate
