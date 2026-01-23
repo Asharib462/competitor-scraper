@@ -278,7 +278,17 @@ def get_matches(cursor, source_product_id: int, limit: int = 10) -> List[dict]:
             p.connection_size,
             p.connection_solder_size_in,
             p.connection_weld_size_in,
-            p.filter_application
+            p.filter_application,
+            p.capacity_kw,
+            p.capacity_tr,
+            p.bleed_percent,
+            p.equalization_size_in,
+            p.equalization_connection_type,
+            p.equalizer_tube_length_in,
+            p.direction,
+            p.check_valve,
+            p.capillary_tube_length_in,
+            p.mop_point_c
         FROM product_matches pm
         JOIN products p ON pm.target_product_id = p.id
         WHERE pm.source_product_id = ?
@@ -386,6 +396,135 @@ def format_key_specs(product: dict, source_product: dict, differences: List[dict
         specs.append(KeySpec(
             key="Filter Application",
             value=str(filter_app) if filter_app else "-"
+        ))
+
+        return specs
+
+    # TXV / Expansion valve specific key specs (priority order from CATEGORY_KEY_SPECS)
+    if product_type == 'expansion_valve':
+        # Priority 1 - Capacity kW
+        capacity_kw = product.get('capacity_kw')
+        specs.append(KeySpec(
+            key="Capacity (kW)",
+            value=f"{capacity_kw} kW" if capacity_kw else "-"
+        ))
+
+        # Priority 1 - Capacity TR
+        capacity_tr = product.get('capacity_tr')
+        specs.append(KeySpec(
+            key="Capacity (TR)",
+            value=f"{capacity_tr} TR" if capacity_tr else "-"
+        ))
+
+        # Priority 2 - Bleed percentage
+        bleed_percent = product.get('bleed_percent')
+        specs.append(KeySpec(
+            key="Bleed",
+            value=f"{bleed_percent}%" if bleed_percent else "-"
+        ))
+
+        # Priority 2 - Inlet connection
+        inlet_conn_type = product.get('inlet_connection_type')
+        inlet_size = product.get('inlet_size_in')
+        inlet_value = "-"
+        if inlet_size and inlet_conn_type:
+            inlet_value = f"{inlet_size}\" {inlet_conn_type}"
+        elif inlet_size:
+            inlet_value = f"{inlet_size}\""
+        elif inlet_conn_type:
+            inlet_value = inlet_conn_type
+        specs.append(KeySpec(
+            key="Inlet Connection",
+            value=inlet_value
+        ))
+
+        # Priority 3 - Outlet connection
+        outlet_conn_type = product.get('outlet_connection_type')
+        outlet_size = product.get('outlet_size_in')
+        outlet_value = "-"
+        if outlet_size and outlet_conn_type:
+            outlet_value = f"{outlet_size}\" {outlet_conn_type}"
+        elif outlet_size:
+            outlet_value = f"{outlet_size}\""
+        elif outlet_conn_type:
+            outlet_value = outlet_conn_type
+        specs.append(KeySpec(
+            key="Outlet Connection",
+            value=outlet_value
+        ))
+
+        # Priority 4 - Equalizer tube length
+        equalizer_tube_length = product.get('equalizer_tube_length_in')
+        specs.append(KeySpec(
+            key="Equalizer Tube Length",
+            value=f"{equalizer_tube_length}\"" if equalizer_tube_length else "-"
+        ))
+
+        # Priority 5 - Equalization connection
+        equalization_conn_type = product.get('equalization_connection_type')
+        equalization_size = product.get('equalization_size_in')
+        equalization_value = "-"
+        if equalization_size and equalization_conn_type:
+            equalization_value = f"{equalization_size}\" {equalization_conn_type}"
+        elif equalization_size:
+            equalization_value = f"{equalization_size}\""
+        elif equalization_conn_type:
+            equalization_value = equalization_conn_type
+        specs.append(KeySpec(
+            key="Equalization",
+            value=equalization_value
+        ))
+
+        # Priority 6 - Direction
+        direction = product.get('direction')
+        specs.append(KeySpec(
+            key="Direction",
+            value=str(direction) if direction else "-"
+        ))
+
+        # Priority 7 - Check valve
+        check_valve = product.get('check_valve')
+        specs.append(KeySpec(
+            key="Check Valve",
+            value=str(check_valve) if check_valve else "-"
+        ))
+
+        # Priority 8 - Capillary tube length
+        capillary_tube_length = product.get('capillary_tube_length_in')
+        specs.append(KeySpec(
+            key="Capillary Tube Length",
+            value=f"{capillary_tube_length}\"" if capillary_tube_length else "-"
+        ))
+
+        # Additional useful fields
+        # Max pressure
+        pressure = product.get('max_working_pressure_psi')
+        specs.append(KeySpec(
+            key="Max Pressure",
+            value=f"{pressure:.0f} PSI" if pressure else "-"
+        ))
+
+        # Temperature range
+        temp_min = product.get('medium_temp_min_c')
+        temp_max = product.get('medium_temp_max_c')
+        if temp_min is not None and temp_max is not None:
+            temp_value = f"{temp_min}°C to {temp_max}°C"
+        elif temp_min is not None:
+            temp_value = f"Min: {temp_min}°C"
+        elif temp_max is not None:
+            temp_value = f"Max: {temp_max}°C"
+        else:
+            temp_value = "-"
+        specs.append(KeySpec(
+            key="Temperature Range",
+            value=temp_value
+        ))
+
+        # MOP point
+        mop_point = product.get('mop_point_c')
+        specs.append(KeySpec(
+            key="MOP Point",
+            value=f"{mop_point}°C" if mop_point else "-"
         ))
 
         return specs
@@ -1062,32 +1201,8 @@ async def search_by_specifications(
                         """, (row_dict['id'],))
                         refrigerants = [r[0] for r in cursor.fetchall()]
 
-                        # Build key specs based on product type
-                        key_specs = []
-                        product_type = row_dict.get('product_type')
-
-                        if product_type == 'filter_drier':
-                            # Filter drier key specs
-                            if row_dict.get('outlet_connection_type'):
-                                key_specs.append(KeySpec(key="Connection Type", value=row_dict['outlet_connection_type']))
-                            if row_dict.get('inlet_size_in'):
-                                key_specs.append(KeySpec(key="Inlet Size", value=f"{row_dict['inlet_size_in']}\""))
-                            if row_dict.get('outlet_size_in'):
-                                key_specs.append(KeySpec(key="Outlet Size", value=f"{row_dict['outlet_size_in']}\""))
-                            if row_dict.get('max_working_pressure_psi'):
-                                key_specs.append(KeySpec(key="Max Pressure", value=f"{row_dict['max_working_pressure_psi']:.0f} PSI"))
-                            if row_dict.get('filter_application'):
-                                key_specs.append(KeySpec(key="Application", value=row_dict['filter_application']))
-                        else:
-                            # Other product types
-                            if row_dict.get('orifice_size_mm'):
-                                key_specs.append(KeySpec(key="Orifice Size", value=f"{row_dict['orifice_size_mm']:.2f} mm"))
-                            if row_dict.get('max_working_pressure_psi'):
-                                key_specs.append(KeySpec(key="Max Pressure", value=f"{row_dict['max_working_pressure_psi']:.0f} PSI"))
-                            voltage = row_dict.get('voltage_ac') or row_dict.get('voltage_dc')
-                            if voltage:
-                                v_type = "AC" if row_dict.get('voltage_ac') else "DC"
-                                key_specs.append(KeySpec(key="Voltage", value=f"{voltage:.0f}V {v_type}"))
+                        # Build key specs using the comprehensive format_key_specs function
+                        key_specs = format_key_specs(row_dict, product_dict, differences if isinstance(differences, list) else [])
 
                         product = Product(
                             id=row_dict['id'],

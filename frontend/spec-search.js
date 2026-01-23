@@ -357,6 +357,26 @@ function generateAllProductSpecs(product) {
 
         // Data Quality
         'data_completeness': { icon: '📊', label: 'Data Completeness', format: (v) => `${v.toFixed(0)}%` },
+
+        // TXV / Expansion Valve Specific Fields
+        'capacity_kw': { icon: '⚡', label: 'Capacity (kW)', format: (v) => `${v} kW` },
+        'capacity_tr': { icon: '❄️', label: 'Capacity (TR)', format: (v) => `${v} TR` },
+        'bleed_percent': { icon: '💨', label: 'Bleed', format: (v) => `${v}%` },
+        'equalization_size_in': { icon: '📏', label: 'Equalization Size', format: (v) => `${v}"` },
+        'equalization_connection_type': { icon: '🔧', label: 'Equalization Connection', format: (v) => v },
+        'equalizer_tube_length_in': { icon: '📏', label: 'Equalizer Tube Length', format: (v) => `${v}"` },
+        'direction': { icon: '➡️', label: 'Direction', format: (v) => v },
+        'check_valve': { icon: '✅', label: 'Check Valve', format: (v) => v },
+        'capillary_tube_length_in': { icon: '📏', label: 'Capillary Tube Length', format: (v) => `${v}"` },
+        'mop_point_c': { icon: '🌡️', label: 'MOP Point', format: (v) => `${v}°C` },
+
+        // Filter Drier Specific Fields
+        'type_designation': { icon: '🏷️', label: 'Type Designation', format: (v) => v },
+        'outlet_size_mm': { icon: '📏', label: 'Outlet Size (mm)', format: (v) => `${v} mm` },
+        'connection_size': { icon: '📏', label: 'Connection Size', format: (v) => v },
+        'connection_solder_size_in': { icon: '🔧', label: 'Solder Size', format: (v) => `${v}"` },
+        'connection_weld_size_in': { icon: '🔧', label: 'Weld Size', format: (v) => `${v}"` },
+        'filter_application': { icon: '🔬', label: 'Filter Application', format: (v) => v },
     };
 
     // Fields to skip (internal/irrelevant)

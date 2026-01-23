@@ -58,6 +58,18 @@ class Product(BaseModel):
     connection_weld_size_in: Optional[float] = None
     filter_application: Optional[str] = None
 
+    # TXV / Expansion valve specific fields
+    capacity_kw: Optional[float] = None  # Orifice capacity in kW
+    capacity_tr: Optional[float] = None  # Orifice capacity in Tons of Refrigeration
+    bleed_percent: Optional[float] = None  # Bleed percentage
+    equalization_size_in: Optional[float] = None  # External equalization size (inches)
+    equalization_connection_type: Optional[str] = None  # Equalization connection type
+    equalizer_tube_length_in: Optional[float] = None  # Equalizer capillary tube length (inches)
+    direction: Optional[str] = None  # Straightway, Angleway, etc.
+    check_valve: Optional[str] = None  # Yes/No for built-in check valve
+    capillary_tube_length_in: Optional[float] = None  # Capillary tube length (inches)
+    mop_point_c: Optional[float] = None  # MOP (Maximum Operating Pressure) point in Celsius
+
     # Pressure
     max_working_pressure_psi: Optional[float] = None
     max_diff_pressure_psi: Optional[float] = None
