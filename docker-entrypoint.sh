@@ -9,6 +9,17 @@ echo "=========================================="
 ALGO_VERSION="2.3.0"
 VERSION_FILE="/app/database/.algo_version"
 
+# Copy pre-built database from seed location if volume is empty
+# (Docker volume mounts hide files copied during build, so we keep a copy in /app/database_seed)
+if [ ! -f /app/database/products.db ] && [ -f /app/database_seed/products.db ]; then
+    echo ""
+    echo "[0/4] Seeding database volume from pre-built database..."
+    cp /app/database_seed/products.db /app/database/products.db
+    cp /app/database_seed/schema.sql /app/database/schema.sql 2>/dev/null || true
+    echo "$ALGO_VERSION" > "$VERSION_FILE"
+    echo "      Database seeded successfully!"
+fi
+
 # Check if database exists, if not, set it up
 if [ ! -f /app/database/products.db ]; then
     echo ""
