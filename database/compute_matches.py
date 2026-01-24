@@ -2091,7 +2091,10 @@ def compute_all_matches(db_path='database/products.db', min_score=10):
     print(f"{'='*70}")
     print(f"  Processed: {processed} competitor products")
     print(f"  Total matches stored: {total_matches}")
-    print(f"  Average matches per product: {total_matches/processed:.1f}")
+    if processed > 0:
+        print(f"  Average matches per product: {total_matches/processed:.1f}")
+    else:
+        print(f"  Average matches per product: N/A (no competitor products)")
     print(f"{'='*70}\n")
 
     return processed, total_matches
