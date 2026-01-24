@@ -64,7 +64,7 @@ def init_database(db_path='database/products.db'):
         print(f"\nManufacturers configured:")
         for name, display_name, is_primary in manufacturers:
             primary_marker = " * PRIMARY" if is_primary else ""
-            print(f"  - {name:15s} → {display_name}{primary_marker}")
+            print(f"  - {name:15s} -> {display_name}{primary_marker}")
 
         # Check refrigerants
         cursor.execute("SELECT COUNT(*) FROM refrigerants")
