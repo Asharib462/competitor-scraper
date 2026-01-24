@@ -9,24 +9,13 @@ echo "=========================================="
 ALGO_VERSION="2.3.0"
 VERSION_FILE="/app/database/.algo_version"
 
-# Copy pre-built database from seed location if volume is empty
-# (Docker volume mounts hide files copied during build, so we keep a copy in /app/database_seed)
-if [ ! -f /app/database/products.db ] && [ -f /app/database_seed/products.db ]; then
-    echo ""
-    echo "[0/4] Seeding database volume from pre-built database..."
-    cp /app/database_seed/products.db /app/database/products.db
-    cp /app/database_seed/schema.sql /app/database/schema.sql 2>/dev/null || true
-    echo "$ALGO_VERSION" > "$VERSION_FILE"
-    echo "      Database seeded successfully!"
-fi
-
-# Check if database exists, if not, set it up
+# Check if database exists, if not, build it from source data
 if [ ! -f /app/database/products.db ]; then
     echo ""
-    echo "[1/4] Database not found. Running initial setup..."
-    echo "      This may take ~2 minutes on first run."
+    echo "[1/4] Database not found. Building from source data files..."
+    echo "      This may take 2-3 minutes on first run."
     echo ""
-    python3 setup_database.py > /dev/null 2>&1
+    python3 setup_database.py
     echo "$ALGO_VERSION" > "$VERSION_FILE"
     echo ""
     echo "[1/4] Database setup complete!"
@@ -43,7 +32,7 @@ else
     if [ "$CURRENT_VERSION" != "$ALGO_VERSION" ]; then
         echo "      Algorithm version changed ($CURRENT_VERSION -> $ALGO_VERSION)"
         echo "      Recomputing product matches with improved algorithm..."
-        python3 database/compute_matches.py > /dev/null 2>&1
+        python3 database/compute_matches.py
         echo "$ALGO_VERSION" > "$VERSION_FILE"
         echo "      Matches recomputed!"
     else

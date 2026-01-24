@@ -31,7 +31,7 @@ def show_database_status(db_path='database/products.db'):
     print("Products by Manufacturer:")
     total_products = 0
     for display_name, is_primary, count in cursor.fetchall():
-        marker = " ⭐" if is_primary else ""
+        marker = " *" if is_primary else ""
         print(f"  - {display_name:30s}: {count:5d} products{marker}")
         total_products += count
 
@@ -168,7 +168,7 @@ def show_database_status(db_path='database/products.db'):
         for match_type, count in cursor.fetchall():
             print(f"  - {match_type:15s}: {count:5d}")
     else:
-        print(f"\n⚠️  No matches computed yet. Run: python database/compute_matches.py")
+        print(f"\n[WARN] No matches computed yet. Run: python database/compute_matches.py")
 
     print(f"\n{'='*70}\n")
 

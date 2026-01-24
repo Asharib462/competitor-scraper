@@ -135,7 +135,7 @@ def import_competitor_products(db_path, manufacturer, excel_path):
     cursor.execute("SELECT id FROM manufacturers WHERE name = ?", (manufacturer,))
     result = cursor.fetchone()
     if not result:
-        print(f"❌ Error: Manufacturer '{manufacturer}' not found in database")
+        print(f"[ERROR] Manufacturer '{manufacturer}' not found in database")
         print(f"Available: danfoss, parker, sporlan, sanhua, copeland")
         return 0, 0
 
@@ -336,8 +336,8 @@ def import_competitor_products(db_path, manufacturer, excel_path):
     print(f"\n{'='*70}")
     print(f"IMPORT COMPLETE")
     print(f"{'='*70}")
-    print(f"  ✅ Imported: {imported}")
-    print(f"  ⏭️  Skipped: {skipped}")
+    print(f"  [OK] Imported: {imported}")
+    print(f"  [SKIP] Skipped: {skipped}")
     print(f"{'='*70}\n")
 
     return imported, skipped
@@ -358,11 +358,11 @@ if __name__ == '__main__':
 
     # Check if files exist
     if not Path(excel_path).exists():
-        print(f"❌ Error: Excel file not found: {excel_path}")
+        print(f"[ERROR] Excel file not found: {excel_path}")
         sys.exit(1)
 
     if not Path(db_path).exists():
-        print(f"❌ Error: Database not found: {db_path}")
+        print(f"[ERROR] Database not found: {db_path}")
         print(f"Run 'python database/init_db.py' first to create the database")
         sys.exit(1)
 

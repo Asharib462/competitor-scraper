@@ -51,7 +51,7 @@ def init_database(db_path='database/products.db'):
         """)
         tables = [row[0] for row in cursor.fetchall()]
 
-        print(f"\n✅ Database initialized successfully!")
+        print(f"\n[OK] Database initialized successfully!")
         print(f"\nTables created ({len(tables)}):")
         for table in tables:
             cursor.execute(f"SELECT COUNT(*) FROM {table}")
@@ -63,7 +63,7 @@ def init_database(db_path='database/products.db'):
         manufacturers = cursor.fetchall()
         print(f"\nManufacturers configured:")
         for name, display_name, is_primary in manufacturers:
-            primary_marker = " ⭐ PRIMARY" if is_primary else ""
+            primary_marker = " * PRIMARY" if is_primary else ""
             print(f"  - {name:15s} → {display_name}{primary_marker}")
 
         # Check refrigerants
@@ -73,7 +73,7 @@ def init_database(db_path='database/products.db'):
 
         conn.close()
 
-        print(f"\n✅ Ready to import data!")
+        print(f"\n[OK] Ready to import data!")
         print(f"\nNext steps:")
         print(f"  1. Import Danfoss data:")
         print(f"     python database/import_danfoss.py")
@@ -85,7 +85,7 @@ def init_database(db_path='database/products.db'):
         return True
 
     except Exception as e:
-        print(f"\n❌ Error initializing database: {e}")
+        print(f"\n[ERROR] Error initializing database: {e}")
         import traceback
         traceback.print_exc()
         return False

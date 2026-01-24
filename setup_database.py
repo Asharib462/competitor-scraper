@@ -42,7 +42,7 @@ def print_step(step_num, total_steps, description):
 
 def run_command(cmd, description):
     """Run command and handle errors"""
-    print(f"🔄 {description}...")
+    print(f"[...] {description}...")
     try:
         result = subprocess.run(
             cmd,
@@ -53,10 +53,10 @@ def run_command(cmd, description):
         )
         if result.stdout:
             print(result.stdout)
-        print(f"✅ {description} - SUCCESS")
+        print(f"[OK] {description} - SUCCESS")
         return True
     except subprocess.CalledProcessError as e:
-        print(f"❌ {description} - FAILED")
+        print(f"[FAILED] {description} - FAILED")
         if e.stderr:
             print(f"Error: {e.stderr}")
         return False
@@ -65,7 +65,7 @@ def check_file_exists(file_path, description):
     """Check if file exists and print status"""
     path = Path(file_path)
     exists = path.exists()
-    status = "✅" if exists else "❌"
+    status = "[OK]" if exists else "[MISSING]"
     print(f"  {status} {description}: {file_path}")
     return exists
 
@@ -77,7 +77,7 @@ def main():
 
     # Check working directory
     if not Path("database").exists():
-        print("❌ Error: Must run from project root directory")
+        print("[ERROR] Must run from project root directory")
         print(f"Current directory: {Path.cwd()}")
         print("\nPlease run: cd /path/to/competitor-scraper")
         return 1
@@ -110,14 +110,14 @@ def main():
         check_file_exists(file_path, description)
 
     if missing_files:
-        print(f"\n❌ Missing {len(missing_files)} required file(s)!")
+        print(f"\n[ERROR] Missing {len(missing_files)} required file(s)!")
         print("\nPossible solutions:")
         print("  1. Ensure you cloned the complete repository with data files")
         print("  2. Run extraction: python3 demo_extraction_pipeline.py")
         print("  3. Check that processed_data/ and danfoss_data/ folders exist")
         return 1
 
-    print(f"\n✅ All required files present!")
+    print(f"\n[OK] All required files present!")
 
     # Step 1: Initialize database
     print("\n" + "="*70)
@@ -126,7 +126,7 @@ def main():
         "python3 database/init_db.py database/products.db",
         "Creating database schema and tables"
     ):
-        print("\n❌ Database initialization failed!")
+        print("\n[ERROR] Database initialization failed!")
         return 1
 
     # Step 2: Import Danfoss valves
@@ -135,7 +135,7 @@ def main():
         'python3 database/import_danfoss.py "danfoss_data/Solenoid_Valves extract_06102025.xlsx"',
         "Importing Danfoss valves"
     ):
-        print("\n❌ Danfoss import failed!")
+        print("\n[ERROR] Danfoss import failed!")
         return 1
 
     # Import Danfoss coils (optional)
@@ -145,9 +145,9 @@ def main():
             f'python3 database/import_danfoss.py "{coils_file}"',
             "Importing Danfoss coils"
         ):
-            print("⚠️  Coils import failed, continuing...")
+            print("[WARN] Coils import failed, continuing...")
     else:
-        print("ℹ️  Danfoss coils file not found, skipping...")
+        print("[INFO] Danfoss coils file not found, skipping...")
 
     # Step 3: Import Sporlan
     print_step(3, 9, "Import Sporlan Competitor Products")
@@ -155,7 +155,7 @@ def main():
         'python3 database/import_competitor.py sporlan "processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx"',
         "Importing Sporlan products"
     ):
-        print("\n❌ Sporlan import failed!")
+        print("\n[ERROR] Sporlan import failed!")
         return 1
 
     # Step 4: Import Parker (optional)
@@ -166,9 +166,9 @@ def main():
             'python3 database/import_competitor.py parker "processed_data/parker_products_extraction.xlsx"',
             "Importing Parker products"
         ):
-            print("⚠️  Parker import failed, continuing...")
+            print("[WARN] Parker import failed, continuing...")
     else:
-        print("ℹ️  Parker file not found, skipping...")
+        print("[INFO] Parker file not found, skipping...")
 
     # Step 5: Import Danfoss TXV (expansion valves)
     print_step(5, 9, "Import Danfoss TXV Products")
@@ -178,9 +178,9 @@ def main():
             f'python3 database/import_danfoss_txv.py "{danfoss_txv_file}"',
             "Importing Danfoss TXV products"
         ):
-            print("⚠️  Danfoss TXV import failed, continuing...")
+            print("[WARN] Danfoss TXV import failed, continuing...")
     else:
-        print("ℹ️  Danfoss TXV file not found, skipping...")
+        print("[INFO] Danfoss TXV file not found, skipping...")
 
     # Step 6: Import Sporlan TXV (expansion valves)
     print_step(6, 9, "Import Sporlan TXV Products")
@@ -190,9 +190,9 @@ def main():
             f'python3 database/import_sporlan_txv.py "{sporlan_txv_file}"',
             "Importing Sporlan TXV products"
         ):
-            print("⚠️  Sporlan TXV import failed, continuing...")
+            print("[WARN] Sporlan TXV import failed, continuing...")
     else:
-        print("ℹ️  Sporlan TXV file not found, skipping...")
+        print("[INFO] Sporlan TXV file not found, skipping...")
 
     # Step 7: Import Danfoss Filter Driers
     print_step(7, 9, "Import Danfoss Filter Driers")
@@ -202,9 +202,9 @@ def main():
             f'python3 database/import_danfoss_filter_driers.py "{danfoss_fd_file}"',
             "Importing Danfoss filter driers"
         ):
-            print("⚠️  Danfoss filter drier import failed, continuing...")
+            print("[WARN] Danfoss filter drier import failed, continuing...")
     else:
-        print("ℹ️  Danfoss filter drier file not found, skipping...")
+        print("[INFO] Danfoss filter drier file not found, skipping...")
 
     # Step 8: Import Sporlan Filter Driers
     print_step(8, 9, "Import Sporlan Filter Driers")
@@ -214,9 +214,9 @@ def main():
             f'python3 database/import_sporlan_filter_driers.py "{sporlan_fd_file}"',
             "Importing Sporlan filter driers"
         ):
-            print("⚠️  Sporlan filter drier import failed, continuing...")
+            print("[WARN] Sporlan filter drier import failed, continuing...")
     else:
-        print("ℹ️  Sporlan filter drier file not found, skipping...")
+        print("[INFO] Sporlan filter drier file not found, skipping...")
 
     # Step 9: Compute matches
     print_step(9, 9, "Compute Product Matches")
@@ -224,7 +224,7 @@ def main():
         "python3 database/compute_matches.py",
         "Computing similarity scores and product matches"
     ):
-        print("\n❌ Match computation failed!")
+        print("\n[ERROR] Match computation failed!")
         return 1
 
     # Get database statistics
@@ -243,7 +243,7 @@ def main():
             ORDER BY m.is_primary DESC, count DESC
         """)
 
-        print("\n📊 Database Statistics:")
+        print("\nDatabase Statistics:")
         print("-" * 70)
         total_products = 0
         for display_name, count in cursor.fetchall():
@@ -272,27 +272,27 @@ def main():
         conn.close()
 
     except Exception as e:
-        print(f"⚠️  Could not retrieve statistics: {e}")
+        print(f"[WARN] Could not retrieve statistics: {e}")
 
     # Next steps
     print("\n" + "="*70)
-    print("🎉 SUCCESS! Your database is ready to use.")
+    print("SUCCESS! Your database is ready to use.")
     print("="*70)
-    print("\n📋 NEXT STEPS:\n")
-    print("1️⃣  Start the API backend:")
+    print("\nNEXT STEPS:\n")
+    print("1. Start the API backend:")
     print("   python3 -m uvicorn api.main:app --host 0.0.0.0 --port 8001 --reload")
-    print("   → Available at: http://localhost:8001")
-    print("   → API docs: http://localhost:8001/docs\n")
+    print("   -> Available at: http://localhost:8001")
+    print("   -> API docs: http://localhost:8001/docs\n")
 
-    print("2️⃣  Start the frontend (in new terminal):")
+    print("2. Start the frontend (in new terminal):")
     print("   cd frontend && python3 -m http.server 8000")
-    print("   → Available at: http://localhost:8000\n")
+    print("   -> Available at: http://localhost:8000\n")
 
-    print("3️⃣  Open in browser:")
+    print("3. Open in browser:")
     print("   http://localhost:8000/spec-search.html\n")
 
     print("="*70)
-    print("\n💡 TIP: Use 'python3 database/db_status.py' to check database status anytime")
+    print("\nTIP: Use 'python3 database/db_status.py' to check database status anytime")
 
     return 0
 

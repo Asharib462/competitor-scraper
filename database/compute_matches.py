@@ -2072,9 +2072,9 @@ def compute_all_matches(db_path='database/products.db', min_score=10):
 
             top_score = matches_for_product[0]['score']
             top_type = matches_for_product[0]['match_type']
-            print(f"  ✅ [{comp_mfr:8s}] {comp_model:20s} - {len(top_matches)} matches stored (best: {top_score:.1f} {top_type})")
+            print(f"  [OK] [{comp_mfr:8s}] {comp_model:20s} - {len(top_matches)} matches stored (best: {top_score:.1f} {top_type})")
         else:
-            print(f"  ⚠️  [{comp_mfr:8s}] {comp_model:20s} - No Danfoss {comp_type}s to match")
+            print(f"  [WARN] [{comp_mfr:8s}] {comp_model:20s} - No Danfoss {comp_type}s to match")
 
         processed += 1
 
@@ -2102,7 +2102,7 @@ if __name__ == '__main__':
     min_score = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 
     if not Path(db_path).exists():
-        print(f"❌ Error: Database not found: {db_path}")
+        print(f"[ERROR] Database not found: {db_path}")
         sys.exit(1)
 
     compute_all_matches(db_path, min_score)

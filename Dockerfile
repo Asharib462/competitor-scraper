@@ -38,11 +38,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 # Copy application code
 COPY . .
 
-# Copy seed database to a separate location (so it's not hidden by volume mount)
-RUN mkdir -p /app/database_seed && \
-    cp /app/database_seed/products.db /app/database_seed/products.db 2>/dev/null || \
-    cp /app/database/products.db /app/database_seed/products.db 2>/dev/null || true
-RUN cp /app/database/schema.sql /app/database_seed/schema.sql 2>/dev/null || true
+# Ensure database directory exists (will be mounted as volume)
+RUN mkdir -p /app/database
 
 # Fix line endings and make entrypoint executable
 RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
