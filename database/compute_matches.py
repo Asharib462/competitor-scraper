@@ -2035,7 +2035,8 @@ def compute_all_matches(db_path='database/products.db', min_score=10):
 
             matches_for_product.append({
                 'danfoss_id': df_id,
-                'danfoss_model': df_product['model_number'],
+                'model_number': df_product['model_number'],
+                'series': df_product.get('series', ''),
                 'score': score,
                 'match_type': match_type,
                 'comparison': comparison,
@@ -2044,8 +2045,13 @@ def compute_all_matches(db_path='database/products.db', min_score=10):
 
         # Store top matches for this competitor product
         if matches_for_product:
-            # Sort by score descending
-            matches_for_product.sort(key=lambda x: x['score'], reverse=True)
+            # Sort by score descending, then prioritize DCL series, then by model_number length
+            matches_for_product.sort(key=lambda x: (
+                -x['score'],  # Higher score first
+                0 if x.get('series', '').startswith('DCL') else 1,  # DCL series first
+                len(x.get('model_number', '')),  # Shorter model numbers first
+                x.get('model_number', '')  # Alphabetical as final tiebreaker
+            ))
 
             # Delete existing matches
             cursor.execute("DELETE FROM product_matches WHERE source_product_id = ?", (comp_id,))

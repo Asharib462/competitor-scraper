@@ -293,7 +293,9 @@ def get_matches(cursor, source_product_id: int, limit: int = 10) -> List[dict]:
         JOIN products p ON pm.target_product_id = p.id
         WHERE pm.source_product_id = ?
         ORDER BY pm.match_score DESC,
-                 CASE WHEN p.series LIKE 'DCL%' THEN 0 ELSE 1 END
+                 CASE WHEN p.series LIKE 'DCL%' THEN 0 ELSE 1 END,
+                 LENGTH(p.model_number),
+                 p.model_number
         LIMIT ?
     """, (source_product_id, limit))
 
@@ -1175,7 +1177,9 @@ async def search_by_specifications(
                     JOIN products p ON pm.target_product_id = p.id
                     WHERE pm.source_product_id = ?
                     ORDER BY pm.match_score DESC,
-                             CASE WHEN p.series LIKE 'DCL%' THEN 0 ELSE 1 END
+                             CASE WHEN p.series LIKE 'DCL%' THEN 0 ELSE 1 END,
+                             LENGTH(p.model_number),
+                             p.model_number
                 """, (product_dict['id'],))
                 precomputed_matches = cursor.fetchall()
 
@@ -2095,7 +2099,9 @@ def search_danfoss_matches(cursor, model_number: str = None, brand: str = None, 
                 JOIN products p ON pm.target_product_id = p.id
                 WHERE pm.source_product_id = ?
                 ORDER BY pm.match_score DESC,
-                         CASE WHEN p.series LIKE 'DCL%' THEN 0 ELSE 1 END
+                         CASE WHEN p.series LIKE 'DCL%' THEN 0 ELSE 1 END,
+                         LENGTH(p.model_number),
+                         p.model_number
                 LIMIT ?
             """, (competitor_dict['id'], limit))
 
