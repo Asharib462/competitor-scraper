@@ -21,23 +21,10 @@ if [ ! -f /app/database/products.db ]; then
     echo "[1/4] Database setup complete!"
 else
     echo ""
-    echo "[1/4] Database already exists. Checking algorithm version..."
-
-    # Check if we need to recompute matches due to algorithm update
-    CURRENT_VERSION=""
-    if [ -f "$VERSION_FILE" ]; then
-        CURRENT_VERSION=$(cat "$VERSION_FILE")
-    fi
-
-    if [ "$CURRENT_VERSION" != "$ALGO_VERSION" ]; then
-        echo "      Algorithm version changed ($CURRENT_VERSION -> $ALGO_VERSION)"
-        echo "      Recomputing product matches with improved algorithm..."
-        python3 database/compute_matches.py
-        echo "$ALGO_VERSION" > "$VERSION_FILE"
-        echo "      Matches recomputed!"
-    else
-        echo "      Algorithm version is current ($ALGO_VERSION). Skipping recomputation."
-    fi
+    echo "[1/4] Database already exists. Recomputing matches..."
+    python3 database/compute_matches.py
+    echo "$ALGO_VERSION" > "$VERSION_FILE"
+    echo "      Matches recomputed!"
 fi
 
 # Run database migrations
