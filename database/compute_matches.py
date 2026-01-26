@@ -2036,7 +2036,7 @@ def compute_all_matches(db_path='database/products.db', min_score=10):
             matches_for_product.append({
                 'danfoss_id': df_id,
                 'model_number': df_product['model_number'],
-                'series': df_product.get('series', ''),
+                'series': df_product['series'] if df_product['series'] else '',
                 'score': score,
                 'match_type': match_type,
                 'comparison': comparison,
