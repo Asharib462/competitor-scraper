@@ -9,23 +9,17 @@ echo "=========================================="
 ALGO_VERSION="2.3.0"
 VERSION_FILE="/app/database/.algo_version"
 
-# Check if database exists, if not, build it from source data
-if [ ! -f /app/database/products.db ]; then
-    echo ""
-    echo "[1/4] Database not found. Building from source data files..."
-    echo "      This may take 2-3 minutes on first run."
-    echo ""
-    python3 setup_database.py
-    echo "$ALGO_VERSION" > "$VERSION_FILE"
-    echo ""
-    echo "[1/4] Database setup complete!"
-else
-    echo ""
-    echo "[1/4] Database already exists. Recomputing matches..."
-    python3 database/compute_matches.py
-    echo "$ALGO_VERSION" > "$VERSION_FILE"
-    echo "      Matches recomputed!"
-fi
+# Always rebuild database from scratch to ensure latest import scripts are used
+echo ""
+echo "[1/4] Building database from source data files..."
+echo "      This may take 2-3 minutes."
+echo ""
+# Remove existing database to ensure fresh build
+rm -f /app/database/products.db
+python3 setup_database.py
+echo "$ALGO_VERSION" > "$VERSION_FILE"
+echo ""
+echo "[1/4] Database setup complete!"
 
 # Run database migrations
 echo ""
