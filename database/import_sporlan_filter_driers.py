@@ -202,26 +202,25 @@ def import_sporlan_filter_driers(excel_path: str, db_path: str = 'database/produ
                     skipped += 1
                     continue
 
-                # Parse values - try multiple column names for connection size
-                conn_size = None
-                for col in ['connection_size (Inches)', 'connection_size (in)', 'connection_size (inches)', 'connection_size']:
-                    if col in exp_row.index:
-                        conn_size = parse_size_inches(exp_row.get(col))
-                        if conn_size is not None:
-                            break
+                # Parse inlet/outlet sizes from the mapped columns
+                inlet_size = parse_size_inches(exp_row.get('inlet_connection_size (in)'))
+                outlet_size = parse_size_inches(exp_row.get('outlet_connection_size (in)'))
 
-                # Use connection size as inlet/outlet since filter driers typically have same inlet/outlet
-                inlet_size = conn_size
-                outlet_size = conn_size
+                # Fallback to generic connection_size if inlet/outlet not available
+                if inlet_size is None:
+                    for col in ['connection_size (Inches)', 'connection_size (in)', 'connection_size (inches)', 'connection_size']:
+                        if col in exp_row.index:
+                            inlet_size = parse_size_inches(exp_row.get(col))
+                            if inlet_size is not None:
+                                break
+                if outlet_size is None:
+                    outlet_size = inlet_size
 
-                # Connection type
-                # NOTE: Sporlan's inlet_connection_type/outlet_connection_type columns contain
-                # gender info (Male/Female), NOT connection type. The actual connection type
-                # (ODF Solder, SAE FLARE, etc.) is in the connection_type column.
-                conn_type = clean_text(exp_row.get('connection_type'))
-                # Use conn_type for both inlet/outlet since filter driers typically have same type
-                inlet_conn_type = conn_type
-                outlet_conn_type = conn_type
+                # Connection type - use inlet_connection_type which has values like "Flare SAE"
+                inlet_conn_type = clean_text(exp_row.get('inlet_connection_type'))
+                outlet_conn_type = clean_text(exp_row.get('outlet_connection_type'))
+                # Use inlet as the general connection type
+                conn_type = inlet_conn_type
 
                 # Pressure - try multiple columns
                 max_pressure = None
@@ -252,9 +251,9 @@ def import_sporlan_filter_driers(excel_path: str, db_path: str = 'database/produ
                         outlet_size_in_val = parse_size_inches(exp_row.get(col))
                         if outlet_size_in_val is not None:
                             break
-                # If no outlet size, use connection size
+                # If no outlet size, use inlet_size
                 if outlet_size_in_val is None:
-                    outlet_size_in_val = conn_size
+                    outlet_size_in_val = outlet_size
                 outlet_size_mm = outlet_size_in_val * 25.4 if outlet_size_in_val else None
 
                 # connection_size - use the raw value from connection_size column (as text)
@@ -268,7 +267,7 @@ def import_sporlan_filter_driers(excel_path: str, db_path: str = 'database/produ
                 # connection_solder_size_in - connection size when type is solder
                 connection_solder_size_in = None
                 if conn_type and 'solder' in conn_type.lower():
-                    connection_solder_size_in = conn_size
+                    connection_solder_size_in = inlet_size
 
                 # connection_weld_size_in - Sporlan doesn't have weld connections, always None
                 connection_weld_size_in = None
