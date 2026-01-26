@@ -26,8 +26,18 @@ Output:
 
 import sys
 import subprocess
+import os
 from pathlib import Path
 import sqlite3
+
+# Get the directory where this script is located (project root)
+SCRIPT_DIR = Path(__file__).parent.resolve()
+
+# Change to project root directory to ensure relative paths work
+os.chdir(SCRIPT_DIR)
+
+# Use the current Python interpreter (works on both Windows and Unix)
+PYTHON = sys.executable
 
 def print_header(text):
     """Print formatted header"""
@@ -40,16 +50,23 @@ def print_step(step_num, total_steps, description):
     print(f"\n[STEP {step_num}/{total_steps}] {description}")
     print("-" * 70)
 
-def run_command(cmd, description):
-    """Run command and handle errors"""
+def run_command(cmd_args, description):
+    """Run command and handle errors
+
+    Args:
+        cmd_args: List of command arguments (e.g., ['database/init_db.py', 'database/products.db'])
+        description: Human-readable description of the command
+    """
     print(f"[...] {description}...")
     try:
+        # Build full command with Python interpreter
+        full_cmd = [PYTHON] + cmd_args
         result = subprocess.run(
-            cmd,
-            shell=True,
+            full_cmd,
             capture_output=True,
             text=True,
-            check=True
+            check=True,
+            cwd=SCRIPT_DIR  # Ensure we run from project root
         )
         if result.stdout:
             print(result.stdout)
@@ -59,6 +76,8 @@ def run_command(cmd, description):
         print(f"[FAILED] {description} - FAILED")
         if e.stderr:
             print(f"Error: {e.stderr}")
+        if e.stdout:
+            print(f"Output: {e.stdout}")
         return False
 
 def check_file_exists(file_path, description):
@@ -73,7 +92,8 @@ def main():
     """Main setup function"""
     print_header("PRODUCT MATCHING DATABASE SETUP")
     print("This script sets up the database from Excel files")
-    print("Estimated time: 1-2 minutes\n")
+    print("Estimated time: 1-2 minutes")
+    print(f"Working directory: {SCRIPT_DIR}\n")
 
     # Check working directory
     if not Path("database").exists():
@@ -123,7 +143,7 @@ def main():
     print("\n" + "="*70)
     print_step(1, 9, "Initialize Database Schema")
     if not run_command(
-        "python3 database/init_db.py database/products.db",
+        ["database/init_db.py", "database/products.db"],
         "Creating database schema and tables"
     ):
         print("\n[ERROR] Database initialization failed!")
@@ -132,7 +152,7 @@ def main():
     # Step 2: Import Danfoss valves
     print_step(2, 9, "Import Danfoss Products")
     if not run_command(
-        'python3 database/import_danfoss.py "danfoss_data/Solenoid_Valves extract_06102025.xlsx"',
+        ["database/import_danfoss.py", "danfoss_data/Solenoid_Valves extract_06102025.xlsx"],
         "Importing Danfoss valves"
     ):
         print("\n[ERROR] Danfoss import failed!")
@@ -142,7 +162,7 @@ def main():
     coils_file = Path("danfoss_data/Updated_Solenoid_coils extract_06102025.xlsx")
     if coils_file.exists():
         if not run_command(
-            f'python3 database/import_danfoss.py "{coils_file}"',
+            ["database/import_danfoss.py", str(coils_file)],
             "Importing Danfoss coils"
         ):
             print("[WARN] Coils import failed, continuing...")
@@ -152,7 +172,7 @@ def main():
     # Step 3: Import Sporlan
     print_step(3, 9, "Import Sporlan Competitor Products")
     if not run_command(
-        'python3 database/import_competitor.py sporlan "processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx"',
+        ["database/import_competitor.py", "sporlan", "processed_data/sporlan_extraction_gemini_pro_vision_ocr_context.xlsx"],
         "Importing Sporlan products"
     ):
         print("\n[ERROR] Sporlan import failed!")
@@ -163,7 +183,7 @@ def main():
     parker_file = Path("processed_data/parker_products_extraction.xlsx")
     if parker_file.exists():
         if not run_command(
-            'python3 database/import_competitor.py parker "processed_data/parker_products_extraction.xlsx"',
+            ["database/import_competitor.py", "parker", str(parker_file)],
             "Importing Parker products"
         ):
             print("[WARN] Parker import failed, continuing...")
@@ -175,7 +195,7 @@ def main():
     danfoss_txv_file = Path("danfoss_data/TXVData without TUA TCA.xlsx")
     if danfoss_txv_file.exists():
         if not run_command(
-            f'python3 database/import_danfoss_txv.py "{danfoss_txv_file}"',
+            ["database/import_danfoss_txv.py", str(danfoss_txv_file)],
             "Importing Danfoss TXV products"
         ):
             print("[WARN] Danfoss TXV import failed, continuing...")
@@ -187,7 +207,7 @@ def main():
     sporlan_txv_file = Path("data/thermostatic_expansion_valve/Sporlan/Scrapped/CompetitorTXV_CLEAN.xlsx")
     if sporlan_txv_file.exists():
         if not run_command(
-            f'python3 database/import_sporlan_txv.py "{sporlan_txv_file}"',
+            ["database/import_sporlan_txv.py", str(sporlan_txv_file)],
             "Importing Sporlan TXV products"
         ):
             print("[WARN] Sporlan TXV import failed, continuing...")
@@ -199,7 +219,7 @@ def main():
     danfoss_fd_file = Path("danfoss_data/FilterDrier_No-outdated-codes.xlsx")
     if danfoss_fd_file.exists():
         if not run_command(
-            f'python3 database/import_danfoss_filter_driers.py "{danfoss_fd_file}"',
+            ["database/import_danfoss_filter_driers.py", str(danfoss_fd_file)],
             "Importing Danfoss filter driers"
         ):
             print("[WARN] Danfoss filter drier import failed, continuing...")
@@ -211,7 +231,7 @@ def main():
     sporlan_fd_file = Path("data/filter_driers/Sporlan/Scrapped/Filter drier clean.xlsx")
     if sporlan_fd_file.exists():
         if not run_command(
-            f'python3 database/import_sporlan_filter_driers.py "{sporlan_fd_file}"',
+            ["database/import_sporlan_filter_driers.py", str(sporlan_fd_file)],
             "Importing Sporlan filter driers"
         ):
             print("[WARN] Sporlan filter drier import failed, continuing...")
@@ -221,7 +241,7 @@ def main():
     # Step 9: Compute matches
     print_step(9, 9, "Compute Product Matches")
     if not run_command(
-        "python3 database/compute_matches.py",
+        ["database/compute_matches.py"],
         "Computing similarity scores and product matches"
     ):
         print("\n[ERROR] Match computation failed!")

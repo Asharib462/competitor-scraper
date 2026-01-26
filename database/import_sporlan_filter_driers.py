@@ -143,6 +143,22 @@ def import_sporlan_filter_driers(excel_path: str, db_path: str = 'database/produ
     df = pd.read_excel(excel_path)
     print(f"Found {len(df)} rows in Excel file")
 
+    # Map Excel column names to expected column names
+    column_mapping = {
+        'Code': 'model_number',
+        'Type': 'series',
+        'Inlet Connection type': 'inlet_connection_type',
+        'Outlet Connection type': 'outlet_connection_type',
+        'Inlet Conn. Size (in.)': 'inlet_connection_size (in)',
+        'Outlet Conn. Size (in.)': 'outlet_connection_size (in)',
+        'Length (in.)': 'length_in',
+        'Drying Capacity (lbs refrigerant)': 'drying_capacity_lbs',
+        'Liquid Capacity (TR)': 'liquid_capacity_tr',
+        'Max. Working Pressure PS (psi)': 'maximum_rated_pressure (psig)',
+        'Competitor': 'competitor_name',
+    }
+    df = df.rename(columns=column_mapping)
+
     # Connect to database
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()

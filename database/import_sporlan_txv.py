@@ -253,6 +253,24 @@ def import_sporlan_txv(excel_path: str, db_path: str = 'database/products.db'):
     df = pd.read_excel(excel_path)
     print(f"Found {len(df)} rows in Excel file")
 
+    # Map Excel column names to expected column names
+    column_mapping = {
+        'Valve Code': 'model_number',
+        'Model': 'series',
+        'Inlet Sizes (in.)': 'inlet_size (in)',
+        'Outlet Sizes (in.)': 'outlet_size (in)',
+        'Connection Type': 'connection_type',
+        'Refrigerant': 'refrigerants',
+        'Nominal Capacity (Tons)': 'nominal_capacity (Tons)',
+        'Application': 'application',
+        'Style': 'style',
+        'Orifice/ Tonnage ID': 'orifice_id',
+        'Body Type': 'body_material',
+        'Pressure Equalization': 'equalizer_type',
+        'Max. Working Pressure PS (psi)': 'maximum_rated_pressure (psig)',
+    }
+    df = df.rename(columns=column_mapping)
+
     # Connect to database
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
