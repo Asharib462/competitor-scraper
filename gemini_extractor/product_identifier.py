@@ -89,18 +89,36 @@ class GeminiProductIdentifier:
     """
 
     # Vision extraction prompt
-    EXTRACTION_PROMPT = """You are an expert at reading industrial and technical product labels.
+    # TODO: DEMO-SPECIFIC - Review and simplify this prompt after demo
+    # Added detailed MODEL vs SERIAL distinction for playing card product labels
+    EXTRACTION_PROMPT = """You are an expert at reading industrial and technical product labels, nameplates, and product cards.
 Inspect the attached image carefully.
 
 TASK:
 Extract every piece of text that uniquely identifies the product — such as:
-- model number
+- model number (the PRIMARY product identifier used for ordering/searching)
 - product name
 - series or family
 - brand or manufacturer
 - catalog number / ordering code
-- serial number (if visible)
+- serial number (unique per unit, typically longer numeric sequence)
 - any other relevant identifiers (e.g., voltage, capacity) that may help confirm the model.
+
+CRITICAL - How to distinguish MODEL NUMBER from SERIAL NUMBER:
+- MODEL NUMBER: The product type identifier that is the same for all units of that product type.
+  Often printed prominently, sometimes in the CENTER of a label card.
+  Examples: "SBFN AAC", "C-052", "EVR 10", "068N5696", "023Z4516"
+  Usually alphanumeric, 4-15 characters, may include dashes/spaces.
+
+- SERIAL NUMBER: A UNIQUE identifier for each individual unit manufactured.
+  Usually a LONGER sequence (10+ digits), often includes date codes.
+  Examples: "2024010512345", "SN: 123456789012"
+
+- If you see a short alphanumeric code prominently displayed (especially in the center),
+  it is almost certainly the MODEL NUMBER, not a serial number.
+
+- If labeled "Type", "Model", "Part No", "Cat No", "Code" → it's the MODEL NUMBER
+- If labeled "Serial", "S/N", "Ser. No." → it's the SERIAL NUMBER
 
 Return a single JSON object strictly in this schema:
 
@@ -119,6 +137,8 @@ Rules:
 - Confidence ∈ [0,1]. Base it on text clarity and completeness.
 - If something isn't visible, set it to null.
 - source_text should contain the exact text you read from the label
+- PRIORITIZE identifying the model_number - this is the most important field for product matching.
+- When in doubt between model_number and serial_number, prefer model_number for shorter codes.
 - Output valid JSON only. No markdown or commentary.
 """
 
@@ -353,13 +373,31 @@ Rules:
             ValidationError: If validation fails
         """
         try:
+            model_number = data.get("model_number")
+            serial_number = data.get("serial_number")
+            catalog_number = data.get("catalog_number")
+
+            # TODO: DEMO-SPECIFIC - Remove this fallback logic after demo
+            # Fallback: If model_number is missing but we have other identifiers,
+            # check if they look like model numbers (short alphanumeric codes)
+            if not model_number:
+                # Check if serial_number looks like a model number (short code, not a long serial)
+                if serial_number and self._looks_like_model_number(serial_number):
+                    logger.info(f"Using serial_number '{serial_number}' as model_number (fallback)")
+                    model_number = serial_number
+                    serial_number = None
+                # Check if catalog_number could be used as model_number
+                elif catalog_number and self._looks_like_model_number(catalog_number):
+                    logger.info(f"Using catalog_number '{catalog_number}' as model_number (fallback)")
+                    model_number = catalog_number
+
             product_id = ProductIdentification(
-                model_number=data.get("model_number"),
+                model_number=model_number,
                 product_name=data.get("product_name"),
                 series=data.get("series"),
                 brand=data.get("brand"),
-                catalog_number=data.get("catalog_number"),
-                serial_number=data.get("serial_number"),
+                catalog_number=catalog_number,
+                serial_number=serial_number,
                 confidence=float(data.get("confidence", 0.0)),
                 source_text=data.get("source_text")
             )
@@ -371,6 +409,46 @@ Rules:
 
         except (KeyError, TypeError, ValueError) as e:
             raise ValidationError(f"Invalid response format: {e}") from e
+
+    # TODO: DEMO-SPECIFIC - Remove this helper function after demo
+    def _looks_like_model_number(self, value: str) -> bool:
+        """
+        Check if a value looks like a model number rather than a serial number.
+
+        Model numbers are typically:
+        - 4-15 characters
+        - Alphanumeric with possible dashes/spaces
+        - Not purely numeric long sequences
+
+        Serial numbers are typically:
+        - 10+ digit numeric sequences
+        - May include date codes
+        """
+        if not value:
+            return False
+
+        value = value.strip()
+
+        # Too short or too long for typical model numbers
+        if len(value) < 3 or len(value) > 20:
+            return False
+
+        # Long purely numeric strings are likely serial numbers
+        if value.isdigit() and len(value) > 8:
+            return False
+
+        # Contains typical model number patterns
+        import re
+        # Matches patterns like: C-052, SBFN AAC, 068N5696, EVR-10, etc.
+        model_pattern = r'^[A-Z0-9][A-Z0-9\-\s\.\/]{2,18}[A-Z0-9]?$'
+        if re.match(model_pattern, value.upper()):
+            return True
+
+        # Short alphanumeric codes are likely model numbers
+        if len(value) <= 15 and any(c.isalpha() for c in value):
+            return True
+
+        return False
 
     def _validate_product_id(self, product_id: ProductIdentification):
         """
