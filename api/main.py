@@ -2085,6 +2085,57 @@ def search_danfoss_matches(cursor, model_number: str = None, brand: str = None, 
             """, (f"%{model_number}%",))
             competitor = cursor.fetchone()
 
+        # TODO: DEMO-SPECIFIC - Added hyphen-insensitive matching (mirrors search-by-specs)
+        # Match AACE1-1/2ZW195 to AACE11/2ZW195 or similar variants
+        if not competitor:
+            normalized_model = model_number.replace('-', '').replace('/', '')
+            cursor.execute("""
+                SELECT p.*, m.display_name as manufacturer_name
+                FROM products p
+                JOIN manufacturers m ON p.manufacturer_id = m.id
+                WHERE REPLACE(REPLACE(p.model_number, '-', ''), '/', '') LIKE ?
+                AND m.is_primary = 0
+                ORDER BY
+                    CASE WHEN REPLACE(REPLACE(p.model_number, '-', ''), '/', '') = ? THEN 0 ELSE 1 END,
+                    (CASE WHEN p.orifice_size_mm IS NOT NULL OR p.port_size_in IS NOT NULL THEN 1 ELSE 0 END +
+                     CASE WHEN p.voltage_ac IS NOT NULL OR p.voltage_dc IS NOT NULL THEN 1 ELSE 0 END +
+                     CASE WHEN p.power_watts IS NOT NULL THEN 1 ELSE 0 END) DESC
+                LIMIT 1
+            """, (f"%{normalized_model}%", normalized_model))
+            competitor = cursor.fetchone()
+
+        # TODO: DEMO-SPECIFIC - Added hyphen-separated parts matching (mirrors search-by-specs)
+        # Match parts of model numbers like "AACE1-1/2ZW195" by splitting on "-" and "/"
+        if not competitor and ('-' in model_number or '/' in model_number):
+            import re
+            query_parts = [p.strip() for p in re.split(r'[-/]', model_number) if p.strip()]
+
+            if query_parts:
+                conditions = []
+                params = []
+                for part in query_parts:
+                    if part and len(part) >= 2:  # Skip very short parts
+                        conditions.append("(p.model_number LIKE ? OR p.series LIKE ?)")
+                        like_part = f"%{part}%"
+                        params.extend([like_part, like_part])
+
+                if conditions:
+                    query = f"""
+                        SELECT p.*, m.display_name as manufacturer_name
+                        FROM products p
+                        JOIN manufacturers m ON p.manufacturer_id = m.id
+                        WHERE ({" OR ".join(conditions)})
+                        AND m.is_primary = 0
+                        ORDER BY
+                            (CASE WHEN p.orifice_size_mm IS NOT NULL OR p.port_size_in IS NOT NULL THEN 1 ELSE 0 END +
+                             CASE WHEN p.voltage_ac IS NOT NULL OR p.voltage_dc IS NOT NULL THEN 1 ELSE 0 END +
+                             CASE WHEN p.power_watts IS NOT NULL THEN 1 ELSE 0 END +
+                             CASE WHEN p.inlet_size_in IS NOT NULL THEN 1 ELSE 0 END) DESC
+                        LIMIT 1
+                    """
+                    cursor.execute(query, params)
+                    competitor = cursor.fetchone()
+
         if competitor:
             competitor_dict = dict(competitor)
 
@@ -2193,15 +2244,20 @@ def parse_label_text(text: str) -> dict:
             break
 
     # Model number patterns (alphanumeric with common prefixes)
+    # NOTE: Order matters! More specific patterns should come first.
     model_patterns = [
-        r'\b([A-Z]{1,4}\d{1,3}[A-Z]?\d*[A-Z]?\d*)\b',  # e.g., OE14S250, B6F1
-        r'\bMODEL[:\s]+([A-Z0-9\-]+)',
-        r'\bTYPE[:\s]+([A-Z0-9\-]+)',
-        r'\bP/N[:\s]+([A-Z0-9\-]+)',
+        # TODO: DEMO-SPECIFIC - Sporlan TXV codes with fractions (must be first - most specific)
+        # e.g., AACE1-1/2ZW195, HCA-3-ZX200, HFES5-1/2HCA
+        r'^([A-Z]{2,5}\d*[-/\d]*[A-Z]*\d*)$',  # Full string match for codes with fractions/dashes
+        r'^([A-Z]{2,4}-\d+-[A-Z]+\d*)$',  # e.g., HCA-3-ZX200 (letters-digits-letters-digits)
+        r'\bMODEL[:\s]+([A-Z0-9\-/]+)',
+        r'\bTYPE[:\s]+([A-Z0-9\-/]+)',
+        r'\bP/N[:\s]+([A-Z0-9\-/]+)',
         # TODO: DEMO-SPECIFIC - Added patterns for TXV model numbers like "EBFN CC", "SBFN AAC"
         r'\b([A-Z]{3,4}[A-Z]?\s+[A-Z]{2,3})\b',  # e.g., EBFN CC, SBFN AAC (letters + space + letters)
         r'\b(C-\d{2,4}[A-Z]?)\b',  # e.g., C-052, C-304, C-084s (filter drier codes)
         r'\b([A-Z]{4,6}[A-Z]{2,3})\b',  # e.g., BFSECC, EBFJEAC (concatenated codes)
+        r'\b([A-Z]{1,4}\d{1,3}[A-Z]?\d*[A-Z]?\d*)\b',  # e.g., OE14S250, B6F1
     ]
     for pattern in model_patterns:
         match = re.search(pattern, text_upper)
@@ -2211,9 +2267,9 @@ def parse_label_text(text: str) -> dict:
 
     # TODO: DEMO-SPECIFIC - Fallback: if no model found, use entire text as model number (if it looks like one)
     if not result["model_number"]:
-        # If text is short and alphanumeric (possibly with spaces/dashes), treat it as model number
+        # If text is short and alphanumeric (possibly with spaces/dashes/slashes), treat it as model number
         clean_text = text.strip()
-        if len(clean_text) <= 20 and re.match(r'^[A-Za-z0-9\s\-]+$', clean_text):
+        if len(clean_text) <= 25 and re.match(r'^[A-Za-z0-9\s\-/]+$', clean_text):
             result["model_number"] = clean_text.upper()
 
     # Voltage pattern
