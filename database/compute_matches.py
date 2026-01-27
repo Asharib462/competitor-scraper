@@ -1050,6 +1050,21 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
             if comp_cap and df_cap:
                 unit = 'TR' if comp_tr else 'kW'
                 differences.append(f"Capacity: {comp_cap:.2f} vs {df_cap:.2f} {unit}")
+    elif has_comp_capacity and not has_df_capacity:
+        # Competitor has capacity but Danfoss is missing - apply penalty
+        weighted_score += 0.3 * capacity_weight
+        total_weight += capacity_weight
+        comparison['capacity'] = {
+            'status': 'danfoss_missing',
+            'competitor_kw': comp_kw,
+            'competitor_tr': comp_tr,
+            'danfoss_kw': df_kw,
+            'danfoss_tr': df_tr,
+            'score': 0.3
+        }
+        comp_cap = comp_tr or comp_kw
+        unit = 'TR' if comp_tr else 'kW'
+        differences.append(f"Capacity: {comp_cap:.2f} {unit} (Danfoss missing)")
     else:
         comparison['capacity'] = {
             'status': 'missing_data',
@@ -1144,6 +1159,17 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
         }
         if inlet_size_score < 0.9:
             differences.append(f"Inlet size: {comp_inlet_size:.3f}\" vs {df_inlet_size:.3f}\"")
+    elif comp_inlet_size is not None and df_inlet_size is None:
+        # Competitor has data but Danfoss is missing - apply penalty
+        weighted_score += 0.3 * inlet_size_weight
+        total_weight += inlet_size_weight
+        comparison['inlet_size'] = {
+            'status': 'danfoss_missing',
+            'competitor': comp_inlet_size,
+            'danfoss': df_inlet_size,
+            'score': 0.3
+        }
+        differences.append(f"Inlet size: {comp_inlet_size:.3f}\" (Danfoss missing)")
     else:
         comparison['inlet_size'] = {
             'status': 'missing_data',
@@ -1192,6 +1218,17 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
         }
         if outlet_size_score < 0.9:
             differences.append(f"Outlet size: {comp_outlet_size:.3f}\" vs {df_outlet_size:.3f}\"")
+    elif comp_outlet_size is not None and df_outlet_size is None:
+        # Competitor has data but Danfoss is missing - apply penalty
+        weighted_score += 0.3 * outlet_size_weight
+        total_weight += outlet_size_weight
+        comparison['outlet_size'] = {
+            'status': 'danfoss_missing',
+            'competitor': comp_outlet_size,
+            'danfoss': df_outlet_size,
+            'score': 0.3
+        }
+        differences.append(f"Outlet size: {comp_outlet_size:.3f}\" (Danfoss missing)")
     else:
         comparison['outlet_size'] = {
             'status': 'missing_data',
