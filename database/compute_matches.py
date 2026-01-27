@@ -1076,6 +1076,26 @@ def calculate_expansion_valve_match(competitor: Dict, danfoss: Dict,
         }
         if bleed_score < 0.9:
             differences.append(f"Bleed: {comp_bleed}% vs {df_bleed}%")
+    elif comp_bleed is None and df_bleed is None:
+        # Both have no bleed - give a small bonus for matching "no bleed" characteristic
+        weighted_score += 1.0 * bleed_weight
+        total_weight += bleed_weight
+        comparison['bleed_percent'] = {
+            'status': 'both_null',
+            'competitor': comp_bleed,
+            'danfoss': df_bleed,
+            'score': 1.0
+        }
+    elif comp_bleed is None and df_bleed is not None:
+        # Competitor has no bleed spec but Danfoss does - slight penalty
+        weighted_score += 0.5 * bleed_weight
+        total_weight += bleed_weight
+        comparison['bleed_percent'] = {
+            'status': 'competitor_missing',
+            'competitor': comp_bleed,
+            'danfoss': df_bleed,
+            'score': 0.5
+        }
     else:
         comparison['bleed_percent'] = {
             'status': 'missing_data',
