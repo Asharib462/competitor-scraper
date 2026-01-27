@@ -2198,12 +2198,23 @@ def parse_label_text(text: str) -> dict:
         r'\bMODEL[:\s]+([A-Z0-9\-]+)',
         r'\bTYPE[:\s]+([A-Z0-9\-]+)',
         r'\bP/N[:\s]+([A-Z0-9\-]+)',
+        # TODO: DEMO-SPECIFIC - Added patterns for TXV model numbers like "EBFN CC", "SBFN AAC"
+        r'\b([A-Z]{3,4}[A-Z]?\s+[A-Z]{2,3})\b',  # e.g., EBFN CC, SBFN AAC (letters + space + letters)
+        r'\b(C-\d{2,4}[A-Z]?)\b',  # e.g., C-052, C-304, C-084s (filter drier codes)
+        r'\b([A-Z]{4,6}[A-Z]{2,3})\b',  # e.g., BFSECC, EBFJEAC (concatenated codes)
     ]
     for pattern in model_patterns:
         match = re.search(pattern, text_upper)
         if match:
             result["model_number"] = match.group(1)
             break
+
+    # TODO: DEMO-SPECIFIC - Fallback: if no model found, use entire text as model number (if it looks like one)
+    if not result["model_number"]:
+        # If text is short and alphanumeric (possibly with spaces/dashes), treat it as model number
+        clean_text = text.strip()
+        if len(clean_text) <= 20 and re.match(r'^[A-Za-z0-9\s\-]+$', clean_text):
+            result["model_number"] = clean_text.upper()
 
     # Voltage pattern
     voltage_match = re.search(r'(\d+)\s*V(?:AC|DC)?', text_upper)
